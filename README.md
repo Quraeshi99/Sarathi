@@ -51,13 +51,17 @@ AI inference runs in the cloud through a provider chosen by the user, so process
 
 ## Repository layout
 
-```
+```text
+app/            Application module, Hilt entry point and composition root
+core-*/         Shared foundation modules (common, model, agent, data, network, design system)
+feature-*/      Screen-level modules for onboarding, chat, live, overlay, avatar, memory, settings
+service-*/      Accessibility, screen capture and live session services
 docs/           Product, architecture, design, development and release documentation
 docs/phases/    Phase-by-phase task checklists
 docs/adr/       Architecture decision records
 ```
 
-Application source code will be added in Phase 1 following the layout defined in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Application source code follows the module boundaries defined in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Phase 1 provides the buildable scaffold; features are implemented phase by phase.
 
 ## Documentation
 
@@ -79,7 +83,7 @@ Application source code will be added in Phase 1 following the layout defined in
 
 ## Status
 
-**Phase 0 — Planning and foundations.** The repository currently contains documentation only. Implementation begins with Phase 1.
+**Phase 1 — Project scaffold and build complete.** The repository contains a buildable, modular Android application with the design system foundation, CI, static analysis, formatting checks, and initial unit tests. Phase 2 begins next.
 
 ## License
 

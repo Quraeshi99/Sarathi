@@ -1,0 +1,2 @@
+# Do not commit this file. Copy to local.properties and set the SDK path for your machine.
+sdk.dir=/path/to/Android/Sdk

@@ -47,4 +47,15 @@
     <string name="settings_about_source_url" translatable="false">https://github.com/Quraeshi99/Sarathi</string>
 
     <string name="settings_placeholder_body">This section arrives in a later phase. The settings shell is ready and will link here.</string>
+    <string name="settings_section_screen_debug">What Sarathi sees</string>
+    <string name="settings_section_screen_debug_description">Check the screen snapshot when a command gets stuck.</string>
+
+    <string name="screen_debug_title">What Sarathi sees</string>
+    <string name="screen_debug_back">Back</string>
+    <string name="screen_debug_refresh">Refresh</string>
+    <string name="screen_debug_hint">A stuck command usually means I could not find the control you named. This is the exact snapshot I plan against.</string>
+    <string name="screen_debug_summary">App: %1$s · %2$d readable elements</string>
+    <string name="screen_debug_unknown_app">unknown</string>
+    <string name="screen_debug_secure">This screen is protected. I stay out of password fields.</string>
+    <string name="screen_debug_empty">Nothing readable yet. Open an app, then tap refresh.</string>
 </resources>

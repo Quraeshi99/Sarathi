@@ -104,7 +104,9 @@ private fun AccessibilityNodeInfo.centre(): Pair<Int, Int> {
 internal fun AccessibilityService.findTextTarget(): AccessibilityNodeInfo? = focusedEditable() ?: firstVisibleEditable()
 
 private fun AccessibilityService.focusedEditable(): AccessibilityNodeInfo? =
-    findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { node -> node.isEditable }
+    findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { node ->
+        node.isEditable && !node.isOwnWindow(packageName)
+    }
 
 private fun AccessibilityService.firstVisibleEditable(): AccessibilityNodeInfo? {
     val root = rootInActiveWindow ?: return null
@@ -113,7 +115,7 @@ private fun AccessibilityService.firstVisibleEditable(): AccessibilityNodeInfo? 
     queue.addLast(root)
     while (queue.isNotEmpty() && editable.size < MAX_TEXT_CANDIDATES) {
         val node = queue.removeFirst()
-        if (node.isEditable && node.isVisibleToUser && node.isEnabled) {
+        if (node.isTypeableField(packageName)) {
             editable += node
         }
         for (childIndex in 0 until node.childCount) {
@@ -122,6 +124,51 @@ private fun AccessibilityService.firstVisibleEditable(): AccessibilityNodeInfo? 
     }
     return editable.firstOrNull { node -> node.looksLikeSearchField() } ?: editable.firstOrNull()
 }
+
+/** True when the node belongs to Sarathi itself, which the agent must never type into. */
+private fun AccessibilityNodeInfo.isOwnWindow(ownPackage: String): Boolean = packageName?.toString() == ownPackage
+
+/** A field the agent is allowed to write into: visible, enabled, editable, not our own UI. */
+private fun AccessibilityNodeInfo.isTypeableField(ownPackage: String): Boolean =
+    isEditable && isVisibleToUser && isEnabled && !isOwnWindow(ownPackage)
+
+/**
+ * Finds a control that opens a search field, such as the magnifier in an app bar.
+ *
+ * Many apps keep the real text field off-screen until that control is tapped, so the executor
+ * taps it first and tries again.
+ */
+internal fun AccessibilityService.findSearchActivator(): AccessibilityNodeInfo? {
+    val root = rootInActiveWindow ?: return null
+    val queue = ArrayDeque<AccessibilityNodeInfo>()
+    queue.addLast(root)
+    var visited = 0
+    while (queue.isNotEmpty() && visited < MAX_TEXT_CANDIDATES) {
+        val node = queue.removeFirst()
+        visited++
+        if (node.isSearchActivator(packageName)) {
+            return node
+        }
+        for (childIndex in 0 until node.childCount) {
+            node.getChild(childIndex)?.let(queue::addLast)
+        }
+    }
+    return null
+}
+
+private fun AccessibilityNodeInfo.isSearchActivator(ownPackage: String): Boolean =
+    isClickable && isVisibleToUser && isSearchLike() && !isOwnWindow(ownPackage)
+
+private fun AccessibilityNodeInfo.isSearchLike(): Boolean {
+    val viewId = viewIdResourceName?.lowercase().orEmpty()
+    val label =
+        (text?.toString().orEmpty() + " " + contentDescription?.toString().orEmpty()).lowercase()
+    return viewId.contains("search") || label.contains("search") || label.contains("खोज")
+}
+
+/** Clicks a node through the framework action, which is safer than guessing coordinates. */
+internal fun AccessibilityService.clickNode(node: AccessibilityNodeInfo): Boolean =
+    node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
 
 private fun AccessibilityNodeInfo.looksLikeSearchField(): Boolean {
     val viewId = viewIdResourceName?.lowercase().orEmpty()

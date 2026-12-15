@@ -43,6 +43,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(project(":core-agent"))
     implementation(project(":core-common"))
     implementation(project(":core-model"))
     implementation(project(":core-data"))

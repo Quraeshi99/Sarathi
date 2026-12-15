@@ -48,6 +48,7 @@ import com.quraeshi.sarathi.feature.chat.HomeScreen
 import com.quraeshi.sarathi.feature.onboarding.OnboardingRoute
 import com.quraeshi.sarathi.feature.settings.AboutScreen
 import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
+import com.quraeshi.sarathi.feature.settings.ScreenDebugRoute
 import com.quraeshi.sarathi.feature.settings.SettingsPlaceholderScreen
 import com.quraeshi.sarathi.feature.settings.SettingsScreen
 import com.quraeshi.sarathi.feature.settings.SettingsSection
@@ -143,6 +144,8 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
                         navController.navigate(Routes.ASSISTANT_IDENTITY)
 
                     SettingsSection.ABOUT -> navController.navigate(Routes.ABOUT)
+
+                    SettingsSection.SCREEN_DEBUG -> navController.navigate(Routes.SCREEN_DEBUG)
                     else -> navController.navigate(Routes.settingsSection(section.name))
                 }
             },
@@ -153,6 +156,10 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
 private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     composable(Routes.ASSISTANT_IDENTITY) {
         AssistantIdentityRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.SCREEN_DEBUG) {
+        ScreenDebugRoute(onBack = { navController.popBackStack() })
     }
 
     composable(Routes.ABOUT) {
@@ -256,6 +263,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val ASSISTANT_IDENTITY = "settings/identity"
     const val ABOUT = "settings/about"
+    const val SCREEN_DEBUG = "settings/screen-debug"
     const val SECTION_ARGUMENT = "section"
     const val SETTINGS_SECTION = "settings/section/{$SECTION_ARGUMENT}"
 

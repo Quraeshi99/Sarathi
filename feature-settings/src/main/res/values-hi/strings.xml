@@ -46,4 +46,15 @@
     <string name="settings_about_source">GitHub पर सोर्स देखें</string>
 
     <string name="settings_placeholder_body">यह हिस्सा आगे के चरण में आएगा। सेटिंग्स शेल तैयार है और यहां जोड़ा जाएगा।</string>
+    <string name="settings_section_screen_debug">Sarathi ko kya dikhta hai</string>
+    <string name="settings_section_screen_debug_description">कमांड अटके तो देखें कि स्क्रीन पर क्या दिख रहा है।</string>
+
+    <string name="screen_debug_title">Sarathi ko kya dikhta hai</string>
+    <string name="screen_debug_back">वापस</string>
+    <string name="screen_debug_refresh">रिफ़्रेश</string>
+    <string name="screen_debug_hint">कमांड अटकने का मतलब आमतौर पर यह है कि नाम वाला बटन नहीं मिला। यह वही है जो Sarathi स्क्रीन पर देखता है।</string>
+    <string name="screen_debug_summary">ऐप: %1$s · %2$d पढ़ने योग्य तत्व</string>
+    <string name="screen_debug_unknown_app">अज्ञात</string>
+    <string name="screen_debug_secure">यह स्क्रीन सुरक्षित है। Sarathi पासवर्ड फ़ील्ड से दूर रहता है।</string>
+    <string name="screen_debug_empty">अभी कुछ नहीं दिखा। कोई ऐप खोलें और रिफ़्रेश दबाएं।</string>
 </resources>

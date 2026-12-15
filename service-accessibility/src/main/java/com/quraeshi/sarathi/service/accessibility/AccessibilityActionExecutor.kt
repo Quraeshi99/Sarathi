@@ -3,6 +3,7 @@ package com.quraeshi.sarathi.service.accessibility
 import android.accessibilityservice.AccessibilityService
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.view.accessibility.AccessibilityNodeInfo
 import com.quraeshi.sarathi.core.agent.ActionExecutionResult
 import com.quraeshi.sarathi.core.agent.ActionExecutor
 import com.quraeshi.sarathi.core.model.action.ActionTarget
@@ -122,27 +123,19 @@ class AccessibilityActionExecutor(
             ActionExecutionResult.Failure("The system did not accept the gesture.")
         }
 
-    private fun typeText(
+    private suspend fun typeText(
         service: AccessibilityService,
         action: AgentAction.TypeText,
     ): ActionExecutionResult {
-        val target =
-            service.findTextTarget()
-                ?: return ActionExecutionResult.Failure(
-                    "I cannot find a text box on this screen. Tap the search box yourself, then try again.",
-                )
-        if (!service.setTextInto(target, action.text)) {
-            return ActionExecutionResult.Failure("This screen does not accept typed text.")
-        }
-        if (!action.submit) {
-            return ActionExecutionResult.Success
-        }
-        return if (service.submit(target)) {
-            ActionExecutionResult.Success
-        } else {
-            ActionExecutionResult.Failure(
-                "The text was typed, but this Android version cannot submit it automatically. Tap the search button.",
-            )
+        val target = service.findTextTarget() ?: service.openSearchAndRetry()
+        return when {
+            target == null -> ActionExecutionResult.Failure(NO_TEXT_BOX)
+            !service.setTextInto(target, action.text) ->
+                ActionExecutionResult.Failure("This screen does not accept typed text.")
+
+            !action.submit -> ActionExecutionResult.Success
+            service.submit(target) -> ActionExecutionResult.Success
+            else -> ActionExecutionResult.Failure(SUBMIT_UNSUPPORTED)
         }
     }
 
@@ -200,6 +193,16 @@ class AccessibilityActionExecutor(
         }
     }
 
+    /** Taps a visible search control and looks for the text box again. */
+    private suspend fun AccessibilityService.openSearchAndRetry(): AccessibilityNodeInfo? {
+        val activator = findSearchActivator() ?: return null
+        if (!clickNode(activator)) {
+            return null
+        }
+        delay(SEARCH_OPEN_DELAY_MILLIS)
+        return findTextTarget()
+    }
+
     private fun notFound(): ActionExecutionResult =
         ActionExecutionResult.Failure("I could not find that on the current screen.")
 
@@ -214,6 +217,13 @@ class AccessibilityActionExecutor(
         const val TAP_MILLIS = 60L
         const val MIN_LONG_PRESS_MILLIS = 400L
         const val SCROLL_MILLIS = 300L
+        const val SEARCH_OPEN_DELAY_MILLIS = 400L
+        const val NO_TEXT_BOX =
+            "I cannot find a text box on this screen. Open the app you want to search in first, " +
+                "then try again."
+        const val SUBMIT_UNSUPPORTED =
+            "The text was typed, but this Android version cannot submit it automatically. " +
+                "Tap the search button."
         const val MIN_SCROLL_PERCENT = 1
         const val MAX_SCROLL_PERCENT = 100
         const val FULL_PERCENT = 100f

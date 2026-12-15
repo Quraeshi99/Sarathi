@@ -1,0 +1,45 @@
+package com.quraeshi.sarathi.feature.chat
+
+import android.content.Context
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Localized text the chat screen shows for runtime events that carry no message of their own.
+ * Keeping it behind an interface lets the view model stay free of Android resources.
+ */
+interface ChatStrings {
+    fun accessibilityOff(): String
+
+    fun stopped(): String
+
+    fun declined(): String
+}
+
+/** Resource-backed implementation used in the app. */
+@Singleton
+class AndroidChatStrings
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : ChatStrings {
+        override fun accessibilityOff(): String = context.getString(R.string.chat_accessibility_off)
+
+        override fun stopped(): String = context.getString(R.string.chat_stopped)
+
+        override fun declined(): String = context.getString(R.string.chat_declined)
+    }
+
+/** Binds the chat strings to their Android implementation. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class ChatStringsModule {
+    @Binds
+    @Singleton
+    abstract fun bindChatStrings(implementation: AndroidChatStrings): ChatStrings
+}

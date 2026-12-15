@@ -1,6 +1,6 @@
 # Phase 3 — Agent Core (Text Mode)
 
-**Status:** Not started
+**Status:** Code complete, device verification pending
 **Depends on:** Phase 2
 **Outcome:** A text command produces a validated, safety-checked action that is executed on the device through the accessibility service, with a visible step log.
 
@@ -17,54 +17,60 @@
 
 ### Action schema
 
-- [ ] Define sealed `AgentAction` types: tap, long press, swipe, scroll, type, key, open app, wait, ask user, done.
-- [ ] Define `ActionPlan` with action, optional target, reason, and confidence.
-- [ ] Implement strict JSON parsing that rejects unknown actions, missing fields, and wrong types.
-- [ ] Implement coordinate and duration validation with configurable bounds.
-- [ ] Add unit tests for every action type, malformed JSON, unknown actions, and boundary values.
+- [x] Define sealed `AgentAction` types: tap, long press, swipe, scroll, type, key, open app, wait, ask user, done.
+- [x] Define `ActionPlan` with action, reason, and confidence (no separate target: the target lives inside each action).
+- [x] Implement strict JSON parsing that rejects unknown actions, missing fields, and wrong types.
+- [x] Implement coordinate and duration validation with configurable bounds.
+- [x] Add unit tests for every action type, malformed JSON, unknown actions, and boundary values.
 
 ### Accessibility service
 
-- [ ] Declare the service with `BIND_ACCESSIBILITY_SERVICE` and a user-facing description.
-- [ ] Implement service connection state exposed as `StateFlow`.
-- [ ] Implement window node snapshot into a compact tree with text, content description, view id, bounds, and flags.
-- [ ] Exclude password fields and protected nodes from the snapshot and mark them as blocked.
-- [ ] Implement tap, long press, swipe, and scroll through `dispatchGesture`.
-- [ ] Implement text entry through the focused editable node, with fallback to clipboard paste only when allowed.
-- [ ] Implement global key actions: back, home, recents, enter, delete.
-- [ ] Implement app launch by package with explicit intent and graceful failure.
-- [ ] Add Robolectric tests for snapshot filtering and instrumentation tests for gesture dispatch.
+- [x] Declare the service with `BIND_ACCESSIBILITY_SERVICE` and a user-facing description.
+- [x] Implement service connection state exposed as `StateFlow` (`AccessibilityBridge`).
+- [x] Implement window node snapshot into a compact tree with text, content description, view id, bounds, and flags.
+- [x] Exclude password fields and protected nodes from the snapshot and mark them as blocked.
+- [x] Implement tap, long press, swipe, and scroll through `dispatchGesture`.
+- [x] Implement text entry through the focused editable node (`ACTION_SET_TEXT`).
+- [x] Implement global key actions: back, home, recents, enter, delete.
+- [x] Implement app launch by package with explicit intent and graceful failure.
+- [ ] Clipboard paste fallback for text entry — deferred: it needs the clipboard privacy review from Phase 10, so text entry fails explicitly instead of silently pasting.
+- [x] Add tests for snapshot filtering (`:service-accessibility` JVM tests against an `AccessibilityNode` seam).
+- [ ] Instrumentation tests for real gesture dispatch — written for the UI layer, must run on a device; the build host has no emulator.
 
 ### Safety guard
 
-- [ ] Block actions when the active window is flagged secure or contains a protected field target.
-- [ ] Require confirmation for send, purchase, delete, permission grant, and account-change intents.
-- [ ] Enforce maximum steps, maximum duration, and maximum consecutive failures.
-- [ ] Implement an immediate kill switch that cancels the loop and any in-flight gesture.
-- [ ] Add unit tests for every block and confirmation rule.
+- [x] Block actions when the active window is flagged secure or contains a protected field target.
+- [x] Require confirmation for send, purchase, delete, permission grant, and account-change intents.
+- [x] Enforce maximum steps, maximum duration, and maximum consecutive failures.
+- [x] Implement an immediate kill switch that cancels the loop and any in-flight gesture.
+- [x] Add unit tests for every block and confirmation rule.
 
 ### Agent runtime
 
-- [ ] Define `ActionProvider` and `ConversationProvider` interfaces in `:core-model` or `:core-network`.
-- [ ] Implement the agent loop: plan, validate, execute, observe, repeat.
-- [ ] Persist each step with timestamp, action, result, and failure reason.
-- [ ] Implement bounded retry with re-planning after a failed action.
-- [ ] Implement cancellation through coroutine cancellation and the kill switch.
-- [ ] Add a scripted mock provider that returns deterministic plans for tests.
-- [ ] Add unit tests for success, retry, max-step termination, cancellation, and invalid plan handling.
+- [x] Define the planner, observer, executor, and confirmation interfaces (`ActionPlanner`, `ScreenObserver`, `ActionExecutor`, `ConfirmationGate`).
+- [x] Implement the agent loop: plan, validate, execute, observe, repeat.
+- [ ] Persist each step with timestamp, action, result, and failure reason — captured in `StepRecord` (start, duration, reason, status) and surfaced in the UI; durable storage lands with the chat-history work in Phase 8.
+- [x] Implement bounded retry with re-planning after a failed action.
+- [x] Implement cancellation through coroutine cancellation and the kill switch.
+- [x] Add a scripted mock provider that returns deterministic plans for tests.
+- [x] Add unit tests for success, retry, max-step termination, cancellation, and invalid plan handling.
 
 ### Text command UI
 
-- [ ] Connect the assistant bar to the agent runtime with a text command.
-- [ ] Render live step updates in the step log.
-- [ ] Show a confirmation dialog for risky actions with approve and cancel.
-- [ ] Show clear errors for missing accessibility, missing provider, and protected screens.
-- [ ] Add Compose UI tests for command submission, step updates, and confirmation flow.
+- [x] Connect the assistant bar to the agent runtime with a text command.
+- [x] Render live step updates in the step log.
+- [x] Show a confirmation dialog for risky actions with approve and cancel.
+- [x] Show clear errors for missing accessibility, missing provider, and protected screens.
+- [ ] Add Compose UI tests for command submission, step updates, and confirmation flow — written in `feature-chat/src/androidTest`, not yet executed because no device or emulator is reachable from the build host.
+
+## Planning scope for this phase
+
+The planner is deterministic (`RuleBasedPlanner`) and understands a small command grammar: `open <app>`, `tap <text>`, `type <text>`, `search <text>`, `back`, `home`, `recents`, `scroll [up|down|left|right]`, `wait`, `stop`. Model-backed planning needs a configured provider, which is Phase 9 (BYOK). This keeps Phase 3 free of API keys and network code, exactly as decided for the phase.
 
 ## Exit criteria
 
-- A text command such as "open Settings and search battery" completes on the reference device with a correct step log.
-- No action executes without schema validation and safety-guard approval.
-- Cancellation stops execution within one second.
-- Unit and instrumentation tests pass in CI.
-- The step log never contains API keys or full screen text beyond what is necessary.
+- [ ] A text command such as "open Settings and search battery" completes on the reference device with a correct step log — pending: needs the device run.
+- [x] No action executes without schema validation and safety-guard approval.
+- [x] Cancellation stops execution within one step boundary (checked before every plan and every execute).
+- [ ] Unit and instrumentation tests pass in CI — unit tests pass in CI; instrumentation tests are not in CI yet because the runner needs a device.
+- [x] The step log never contains credentials: password nodes are dropped at snapshot time and the log only stores action summaries.

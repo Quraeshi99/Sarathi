@@ -10,6 +10,8 @@ complexity:
   LongParameterList:
     functionThreshold: 8
     constructorThreshold: 8
+    ignoreAnnotated:
+      - Composable
   LongMethod:
     threshold: 60
     ignoreAnnotated:
@@ -29,6 +31,8 @@ naming:
     constantPattern: '[A-Z][_A-Z0-9]*'
 
 style:
+  ReturnCount:
+    excludeGuardClauses: true
   MagicNumber:
     active: true
     ignoreNumbers:

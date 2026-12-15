@@ -14,7 +14,14 @@
     <string name="home_voice_placeholder">आवाज़ इनपुट अभी जुड़ा नहीं है। लाइव आवाज़ चरण में माइक्रोफ़ोन पाइपलाइन जुड़ेगी।</string>
     <string name="home_stop">रोकें</string>
     <string name="home_steps_title">कदम</string>
-    <string name="home_step_captured">कमांड मिल गई</string>
-    <string name="home_step_agent_pending">एजेंट रनटाइम का इंतज़ार</string>
-    <string name="home_agent_not_connected">टेक्स्ट एजेंट अभी जुड़ा नहीं है। प्रदाता सेटअप आगे के चरण में आएगा।</string>
+    <string name="home_confirm_title">इस कदम की पुष्टि करें</string>
+    <string name="home_confirm_step">कदम %1$d</string>
+    <string name="home_confirm_approve">स्वीकारें</string>
+    <string name="home_confirm_decline">रद्द करें</string>
+    <string name="home_accessibility_title">स्क्रीन नियंत्रण बंद है</string>
+    <string name="home_accessibility_body">स्क्रीन पढ़ने और उस पर काम करने के लिए Sarathi को एक्सेसिबिलिटी सेवा चाहिए। जब तक आप इसे चालू नहीं करते, कुछ नहीं चलेगा।</string>
+    <string name="home_accessibility_open">सेटिंग्स खोलें</string>
+    <string name="chat_accessibility_off">स्क्रीन नियंत्रित करने के लिए सेटिंग्स में Sarathi एक्सेसिबिलिटी सेवा चालू करें।</string>
+    <string name="chat_stopped">रुक गया।</string>
+    <string name="chat_declined">आपने मना किया, इसलिए वह कदम नहीं चलाया।</string>
 </resources>

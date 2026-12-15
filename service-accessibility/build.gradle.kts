@@ -23,6 +23,13 @@ android {
 }
 
 dependencies {
+    implementation(project(":core-agent"))
     implementation(project(":core-common"))
     implementation(project(":core-model"))
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }

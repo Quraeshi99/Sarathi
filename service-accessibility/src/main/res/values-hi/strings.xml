@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">Sarathi स्क्रीन नियंत्रण</string>
+    <string name="accessibility_service_description">Sarathi को मौजूदा स्क्रीन पढ़ने और आपके कहने पर टैप, स्क्रॉल और टाइप करने की अनुमति देता है। Sarathi अपने आप कुछ नहीं करता, पासवर्ड फ़ील्ड छोड़ देता है, और सुरक्षित स्क्रीन पर रुक जाता है।</string>
+</resources>

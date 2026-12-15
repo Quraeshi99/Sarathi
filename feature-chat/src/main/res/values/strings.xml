@@ -14,7 +14,14 @@
     <string name="home_voice_placeholder">Voice input is not connected yet. The live voice phase adds the microphone pipeline.</string>
     <string name="home_stop">Stop</string>
     <string name="home_steps_title">Steps</string>
-    <string name="home_step_captured">Command captured</string>
-    <string name="home_step_agent_pending">Waiting for the agent runtime</string>
-    <string name="home_agent_not_connected">The text agent is not connected yet. Provider setup arrives in a later phase.</string>
+    <string name="home_confirm_title">Confirm this step</string>
+    <string name="home_confirm_step">Step %1$d</string>
+    <string name="home_confirm_approve">Approve</string>
+    <string name="home_confirm_decline">Cancel</string>
+    <string name="home_accessibility_title">Screen control is off</string>
+    <string name="home_accessibility_body">Sarathi needs the accessibility service to read the screen and act on it. Nothing runs until you turn it on.</string>
+    <string name="home_accessibility_open">Open settings</string>
+    <string name="chat_accessibility_off">Turn on the Sarathi accessibility service in Settings so I can control the screen.</string>
+    <string name="chat_stopped">Stopped.</string>
+    <string name="chat_declined">I did not run that step because you declined it.</string>
 </resources>

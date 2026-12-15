@@ -24,6 +24,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -36,134 +39,57 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quraeshi.sarathi.core.designsystem.component.OrbArt
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiDimens
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
 
-/** A single conversation message in the local shell. */
-data class ChatMessage(
-    val id: Long,
-    val text: String,
-    val fromUser: Boolean,
-)
-
-/** Status of one agent step shown in the step log. */
-enum class StepStatus {
-    DONE,
-    PENDING,
-}
-
-/** One entry in the ordered agent step log. */
-data class StepEntry(
-    val label: String,
-    val status: StepStatus,
-)
-
-/** Callbacks raised by the stateless home content. */
-interface HomeCallbacks {
-    fun onInputChange(value: String)
-
-    fun onSend()
-
-    fun onStop()
-
-    fun onMicClick()
-
-    fun onSuggestionSelected(text: String)
-
-    fun onOpenSettings()
-}
-
-/** Root home screen with assistant bar, empty state, and step log. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Home screen wired to the agent runtime. */
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    var input by rememberSaveable { mutableStateOf("") }
-    var listening by remember { mutableStateOf(false) }
-    val messages = remember { mutableStateListOf<ChatMessage>() }
-    val steps = remember { mutableStateListOf<StepEntry>() }
-    var nextId by remember { mutableStateOf(0L) }
-    val notConnectedMessage = stringResource(R.string.home_agent_not_connected)
-    val stepCaptured = stringResource(R.string.home_step_captured)
-    val stepPending = stringResource(R.string.home_step_agent_pending)
-
-    val callbacks =
-        remember(onOpenSettings, notConnectedMessage, stepCaptured, stepPending) {
-            object : HomeCallbacks {
-                override fun onInputChange(value: String) {
-                    input = value
-                }
-
-                override fun onSend() {
-                    val text = input.trim()
-                    if (text.isEmpty()) {
-                        return
-                    }
-                    messages += ChatMessage(id = nextId++, text = text, fromUser = true)
-                    messages +=
-                        ChatMessage(
-                            id = nextId++,
-                            text = notConnectedMessage,
-                            fromUser = false,
-                        )
-                    steps.clear()
-                    steps += StepEntry(label = stepCaptured, status = StepStatus.DONE)
-                    steps += StepEntry(label = stepPending, status = StepStatus.PENDING)
-                    input = ""
-                }
-
-                override fun onStop() {
-                    listening = false
-                }
-
-                override fun onMicClick() {
-                    listening = !listening
-                }
-
-                override fun onSuggestionSelected(text: String) {
-                    input = text
-                }
-
-                override fun onOpenSettings() {
-                    onOpenSettings()
-                }
-            }
-        }
-
+    val state by viewModel.state.collectAsStateWithLifecycle()
     HomeContent(
-        messages = messages,
-        input = input,
-        listening = listening,
-        steps = steps,
-        callbacks = callbacks,
+        state = state,
+        onInputChange = viewModel::onInputChange,
+        onSend = viewModel::onSend,
+        onStop = viewModel::onStop,
+        onMicClick = viewModel::onMicClick,
+        onSuggestionSelected = viewModel::onSuggestionSelected,
+        onOpenSettings = onOpenSettings,
+        onConfirm = viewModel::onApprove,
+        onDecline = viewModel::onDecline,
         modifier = modifier,
     )
 }
 
+/** Stateless home content so previews and UI tests can drive every state directly. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
-    messages: List<ChatMessage>,
-    input: String,
-    listening: Boolean,
-    steps: List<StepEntry>,
-    callbacks: HomeCallbacks,
+    state: HomeUiState,
+    onInputChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onStop: () -> Unit,
+    onMicClick: () -> Unit,
+    onSuggestionSelected: (String) -> Unit,
+    onOpenSettings: () -> Unit,
+    onConfirm: () -> Unit,
+    onDecline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -172,7 +98,7 @@ fun HomeContent(
             CenterAlignedTopAppBar(
                 title = { Text(stringResource(R.string.home_title)) },
                 actions = {
-                    IconButton(onClick = callbacks::onOpenSettings) {
+                    IconButton(onClick = onOpenSettings) {
                         Icon(
                             imageVector = Icons.Filled.Settings,
                             contentDescription = stringResource(R.string.home_settings),
@@ -183,12 +109,12 @@ fun HomeContent(
         },
         bottomBar = {
             AssistantBar(
-                input = input,
-                listening = listening,
-                onInputChange = callbacks::onInputChange,
-                onSend = callbacks::onSend,
-                onStop = callbacks::onStop,
-                onMicClick = callbacks::onMicClick,
+                input = state.input,
+                listening = state.listening,
+                onInputChange = onInputChange,
+                onSend = onSend,
+                onStop = onStop,
+                onMicClick = onMicClick,
             )
         },
     ) { innerPadding ->
@@ -198,9 +124,12 @@ fun HomeContent(
                     .fillMaxSize()
                     .padding(innerPadding),
         ) {
-            if (messages.isEmpty()) {
+            if (!state.accessibilityEnabled) {
+                AccessibilityBanner(onOpenSettings = onOpenSettings)
+            }
+            if (state.messages.isEmpty()) {
                 EmptyConversation(
-                    onSuggestionSelected = callbacks::onSuggestionSelected,
+                    onSuggestionSelected = onSuggestionSelected,
                     modifier = Modifier.weight(1f),
                 )
             } else {
@@ -212,16 +141,87 @@ fun HomeContent(
                     contentPadding = PaddingValues(SarathiDimens.SpacingMd),
                     verticalArrangement = Arrangement.spacedBy(SarathiDimens.SpacingSm),
                 ) {
-                    items(items = messages, key = { message -> message.id }) { message ->
+                    items(items = state.messages, key = { message -> message.id }) { message ->
                         MessageBubble(message = message)
                     }
-                    if (steps.isNotEmpty()) {
+                    if (state.steps.isNotEmpty()) {
                         item {
-                            StepLog(entries = steps, modifier = Modifier.padding(top = SarathiDimens.SpacingSm))
+                            StepLog(
+                                entries = state.steps,
+                                modifier = Modifier.padding(top = SarathiDimens.SpacingSm),
+                            )
                         }
                     }
                 }
             }
+        }
+    }
+
+    state.pendingConfirmation?.let { confirmation ->
+        ConfirmationDialog(
+            confirmation = confirmation,
+            onConfirm = onConfirm,
+            onDecline = onDecline,
+        )
+    }
+}
+
+@Composable
+private fun ConfirmationDialog(
+    confirmation: PendingConfirmation,
+    onConfirm: () -> Unit,
+    onDecline: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDecline,
+        title = { Text(stringResource(R.string.home_confirm_title)) },
+        text = {
+            Column {
+                Text(confirmation.reason)
+                Text(
+                    text = stringResource(R.string.home_confirm_step, confirmation.step + 1),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = SarathiDimens.SpacingSm),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.home_confirm_approve)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDecline) { Text(stringResource(R.string.home_confirm_decline)) }
+        },
+    )
+}
+
+@Composable
+private fun AccessibilityBanner(onOpenSettings: () -> Unit) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    ) {
+        Column(modifier = Modifier.padding(SarathiDimens.SpacingMd)) {
+            Text(
+                text = stringResource(R.string.home_accessibility_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.home_accessibility_body),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = SarathiDimens.SpacingXs),
+            )
+            AssistChip(
+                onClick = onOpenSettings,
+                label = { Text(stringResource(R.string.home_accessibility_open)) },
+                modifier =
+                    Modifier
+                        .padding(top = SarathiDimens.SpacingSm)
+                        .heightIn(min = SarathiDimens.TouchTargetMin),
+            )
         }
     }
 }
@@ -330,19 +330,9 @@ fun StepLog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector =
-                            if (entry.status == StepStatus.DONE) {
-                                Icons.Filled.CheckCircle
-                            } else {
-                                Icons.Filled.Refresh
-                            },
+                        imageVector = entry.status.icon(),
                         contentDescription = null,
-                        tint =
-                            if (entry.status == StepStatus.DONE) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                        tint = entry.status.tint(),
                         modifier = Modifier.width(SarathiDimens.SpacingLg),
                     )
                     Text(text = entry.label, style = MaterialTheme.typography.bodySmall)
@@ -351,6 +341,21 @@ fun StepLog(
         }
     }
 }
+
+private fun StepStatus.icon() =
+    when (this) {
+        StepStatus.DONE -> Icons.Filled.CheckCircle
+        StepStatus.FAILED -> Icons.Filled.Warning
+        StepStatus.PENDING -> Icons.Filled.Refresh
+    }
+
+@Composable
+private fun StepStatus.tint() =
+    when (this) {
+        StepStatus.DONE -> MaterialTheme.colorScheme.primary
+        StepStatus.FAILED -> MaterialTheme.colorScheme.error
+        StepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
 
 @Composable
 private fun AssistantBar(
@@ -392,7 +397,10 @@ private fun AssistantBar(
                 OutlinedTextField(
                     value = input,
                     onValueChange = onInputChange,
-                    modifier = Modifier.weight(1f),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .testTag(COMMAND_FIELD_TAG),
                     placeholder = { Text(stringResource(R.string.home_input_placeholder)) },
                     maxLines = 4,
                     shape = RoundedCornerShape(SarathiDimens.PillCorner),
@@ -426,16 +434,23 @@ private fun AssistantBar(
     }
 }
 
+/** Stable handle used by Compose UI tests. */
+const val COMMAND_FIELD_TAG = "sarathi_command_field"
+
 @Preview(showBackground = true)
 @Composable
 internal fun HomeEmptyPreview() {
     SarathiTheme(dynamicColor = false) {
         HomeContent(
-            messages = emptyList(),
-            input = "",
-            listening = false,
-            steps = emptyList(),
-            callbacks = PreviewHomeCallbacks,
+            state = HomeUiState(accessibilityEnabled = true),
+            onInputChange = {},
+            onSend = {},
+            onStop = {},
+            onMicClick = {},
+            onSuggestionSelected = {},
+            onOpenSettings = {},
+            onConfirm = {},
+            onDecline = {},
         )
     }
 }
@@ -443,38 +458,55 @@ internal fun HomeEmptyPreview() {
 @Preview(showBackground = true)
 @Composable
 internal fun HomeConversationPreview() {
-    val notConnected = stringResource(R.string.home_agent_not_connected)
-    val captured = stringResource(R.string.home_step_captured)
-    val pending = stringResource(R.string.home_step_agent_pending)
     SarathiTheme(dynamicColor = false) {
         HomeContent(
-            messages =
-                listOf(
-                    ChatMessage(1, "Open YouTube and search for lofi music", fromUser = true),
-                    ChatMessage(2, notConnected, fromUser = false),
+            state =
+                HomeUiState(
+                    messages =
+                        listOf(
+                            ChatMessage(1, "Open YouTube and search for lofi music", fromUser = true),
+                            ChatMessage(2, "Opened com.google.android.youtube", fromUser = false),
+                        ),
+                    steps =
+                        listOf(
+                            StepEntry("Opened com.google.android.youtube", StepStatus.DONE),
+                            StepEntry("Searched for \"lofi music\"", StepStatus.PENDING),
+                            StepEntry("Tapped Send", StepStatus.FAILED),
+                        ),
+                    accessibilityEnabled = true,
                 ),
-            input = "",
-            listening = false,
-            steps =
-                listOf(
-                    StepEntry(captured, StepStatus.DONE),
-                    StepEntry(pending, StepStatus.PENDING),
-                ),
-            callbacks = PreviewHomeCallbacks,
+            onInputChange = {},
+            onSend = {},
+            onStop = {},
+            onMicClick = {},
+            onSuggestionSelected = {},
+            onOpenSettings = {},
+            onConfirm = {},
+            onDecline = {},
         )
     }
 }
 
-private object PreviewHomeCallbacks : HomeCallbacks {
-    override fun onInputChange(value: String) = Unit
-
-    override fun onSend() = Unit
-
-    override fun onStop() = Unit
-
-    override fun onMicClick() = Unit
-
-    override fun onSuggestionSelected(text: String) = Unit
-
-    override fun onOpenSettings() = Unit
+@Preview(showBackground = true)
+@Composable
+internal fun HomeConfirmationPreview() {
+    SarathiTheme(dynamicColor = false) {
+        HomeContent(
+            state =
+                HomeUiState(
+                    messages = listOf(ChatMessage(1, "tap Send", fromUser = true)),
+                    pendingConfirmation =
+                        PendingConfirmation(step = 0, reason = "This looks like a \"send\" action."),
+                    accessibilityEnabled = true,
+                ),
+            onInputChange = {},
+            onSend = {},
+            onStop = {},
+            onMicClick = {},
+            onSuggestionSelected = {},
+            onOpenSettings = {},
+            onConfirm = {},
+            onDecline = {},
+        )
+    }
 }

@@ -4,6 +4,28 @@ Operating rules for AI agents and automated contributors working in the Sarathi 
 
 Read this file completely before making any change. When in doubt, stop and ask instead of guessing.
 
+## 0. Public repository safety rule (non-negotiable)
+
+This repository is **public**. Every commit, branch, pull request, issue, release artifact, and CI log can be read by anyone, and deleted content may remain in Git history, forks, caches, and archives. Nothing sensitive may ever enter it.
+
+Never commit, paste, attach, log, or describe any of the following in the repository, its history, commit messages, issues, pull requests, CI output, or release files:
+
+- Credentials of any kind: passwords, passphrases, OTPs, recovery codes, API keys, access tokens, refresh tokens, session cookies, or authorization headers.
+- Keys: SSH private or public keys, signing or upload keystores, GPG keys, certificate private keys, service-account JSON files, or cloud credential files.
+- Personal or private data: the owner's or any user's personal information, phone numbers, addresses, identity numbers, financial details, private conversations, contacts, or real screen captures and transcripts.
+- Infrastructure details: server IP addresses, hostnames, SSH connection commands, private DNS names, internal URLs, firewall or tunnel details, usernames, and file paths that reveal private infrastructure.
+- Environment and configuration secrets: `.env` files, `local.properties`, `keystore.properties`, `google-services.json`, billing or Firebase configuration, database dumps, backups, or private logs.
+- Any material that could harm the owner, the owner's server, the owner's data, or any other person if published, including in the future after later changes.
+
+Rules:
+
+1. Use placeholders (`YOUR_API_KEY`, `example.com`, `<server-host>`) in documentation, tests, fixtures, and examples.
+2. Keep real keys and configuration outside the repository; CI secrets are stored only in encrypted repository secrets.
+3. Before every commit, inspect staged changes and run a secret scan. If anything sensitive is found, stop, remove it without committing, and inform the owner.
+4. If sensitive data is accidentally committed, treat it as compromised: stop, tell the owner to rotate or revoke it, and do not rewrite history without explicit approval.
+5. AI agents must never read secret files into the repository, copy server configuration into it, or use this repository as a backup or scratch location.
+6. When unsure whether a detail is sensitive, leave it out and ask.
+
 ## 1. Source of truth
 
 1. Read `README.md` and the relevant documents in `docs/` before touching code.

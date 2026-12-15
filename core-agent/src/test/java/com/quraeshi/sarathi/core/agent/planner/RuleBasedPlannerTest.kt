@@ -161,6 +161,75 @@ class RuleBasedPlannerTest {
         }
 
     @Test
+    fun `a chained command runs one part per step`() =
+        runTest {
+            val intent = "open settings and search battery"
+            val first = successPlan(planner.plan(context(intent)))
+            assertEquals(
+                "com.android.settings",
+                assertInstanceOf(AgentAction.OpenApp::class.java, first.action).packageName,
+            )
+
+            val second =
+                successPlan(
+                    planner.plan(
+                        context(
+                            intent,
+                            history =
+                                listOf(
+                                    StepRecord(
+                                        index = 0,
+                                        action = first.action,
+                                        reason = first.reason,
+                                        status = StepStatus.SUCCEEDED,
+                                    ),
+                                ),
+                        ),
+                    ),
+                )
+            val typed = assertInstanceOf(AgentAction.TypeText::class.java, second.action)
+            assertEquals("battery", typed.text)
+            assertTrue(typed.submit)
+
+            val third =
+                successPlan(
+                    planner.plan(
+                        context(
+                            intent,
+                            history =
+                                listOf(
+                                    StepRecord(0, first.action, first.reason, StepStatus.SUCCEEDED),
+                                    StepRecord(1, second.action, second.reason, StepStatus.SUCCEEDED),
+                                ),
+                        ),
+                    ),
+                )
+            assertInstanceOf(AgentAction.Done::class.java, third.action)
+        }
+
+    @Test
+    fun `tap falls back to a partial label match`() =
+        runTest {
+            val snapshot =
+                ScreenSnapshot(
+                    nodes =
+                        listOf(
+                            com.quraeshi.sarathi.core.model.action.NodeSnapshot(
+                                index = 0,
+                                text = "Battery saver",
+                            ),
+                        ),
+                )
+
+            val plan = successPlan(planner.plan(context("tap battery", snapshot = snapshot)))
+            val tap = assertInstanceOf(AgentAction.Tap::class.java, plan.action)
+            val target = assertInstanceOf(ActionTarget.Node::class.java, tap.target)
+
+            assertEquals("Battery saver", target.text)
+            assertTrue(plan.reason.contains("matched"))
+        }
+
+    @Test
     fun `a failed previous step reports the failure`() =
         runTest {
             val outcome =
@@ -186,7 +255,8 @@ class RuleBasedPlannerTest {
     private fun context(
         intent: String,
         history: List<StepRecord> = emptyList(),
-    ): PlanContext = PlanContext(intent = intent, snapshot = ScreenSnapshot(), completedSteps = history)
+        snapshot: ScreenSnapshot = ScreenSnapshot(),
+    ): PlanContext = PlanContext(intent = intent, snapshot = snapshot, completedSteps = history)
 
     private suspend fun actionOf(intent: String): AgentAction = successAction(planner.plan(context(intent)))
 

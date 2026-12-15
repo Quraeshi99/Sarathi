@@ -126,17 +126,22 @@ class AccessibilityActionExecutor(
         service: AccessibilityService,
         action: AgentAction.TypeText,
     ): ActionExecutionResult {
-        if (!service.setTextIntoFocus(action.text)) {
-            return ActionExecutionResult.Failure("No editable field has focus.")
+        val target =
+            service.findTextTarget()
+                ?: return ActionExecutionResult.Failure(
+                    "I cannot find a text box on this screen. Tap the search box yourself, then try again.",
+                )
+        if (!service.setTextInto(target, action.text)) {
+            return ActionExecutionResult.Failure("This screen does not accept typed text.")
         }
         if (!action.submit) {
             return ActionExecutionResult.Success
         }
-        return if (service.submitFocusedField()) {
+        return if (service.submit(target)) {
             ActionExecutionResult.Success
         } else {
             ActionExecutionResult.Failure(
-                "The text was typed, but this Android version cannot submit it automatically.",
+                "The text was typed, but this Android version cannot submit it automatically. Tap the search button.",
             )
         }
     }
@@ -150,17 +155,17 @@ class AccessibilityActionExecutor(
             KeyAction.HOME -> globalAction(service, AccessibilityService.GLOBAL_ACTION_HOME)
             KeyAction.RECENTS -> globalAction(service, AccessibilityService.GLOBAL_ACTION_RECENTS)
             KeyAction.ENTER ->
-                if (service.submitFocusedField()) {
+                if (service.findTextTarget()?.let(service::submit) == true) {
                     ActionExecutionResult.Success
                 } else {
                     ActionExecutionResult.Failure("No field is ready to submit.")
                 }
 
             KeyAction.DELETE ->
-                if (service.deleteFromFocus()) {
+                if (service.findTextTarget()?.let(service::deleteFrom) == true) {
                     ActionExecutionResult.Success
                 } else {
-                    ActionExecutionResult.Failure("No editable field has focus.")
+                    ActionExecutionResult.Failure("I cannot find a text box to edit on this screen.")
                 }
         }
 

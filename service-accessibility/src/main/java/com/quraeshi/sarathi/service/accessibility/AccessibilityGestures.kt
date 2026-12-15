@@ -94,36 +94,72 @@ private fun AccessibilityNodeInfo.centre(): Pair<Int, Int> {
     return rect.centerX() to rect.centerY()
 }
 
-/** Types into the focused editable field. */
-internal fun AccessibilityService.setTextIntoFocus(text: String): Boolean {
-    val focused = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-    if (!focused.isEditable) {
-        return false
+/**
+ * Finds the field to type into.
+ *
+ * The focused field wins, but many screens (the Settings search bar, for example) do not focus
+ * their input until it is tapped. Falling back to a visible editable node means a plain
+ * "search battery" still works right after an app opens.
+ */
+internal fun AccessibilityService.findTextTarget(): AccessibilityNodeInfo? = focusedEditable() ?: firstVisibleEditable()
+
+private fun AccessibilityService.focusedEditable(): AccessibilityNodeInfo? =
+    findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { node -> node.isEditable }
+
+private fun AccessibilityService.firstVisibleEditable(): AccessibilityNodeInfo? {
+    val root = rootInActiveWindow ?: return null
+    val editable = mutableListOf<AccessibilityNodeInfo>()
+    val queue = ArrayDeque<AccessibilityNodeInfo>()
+    queue.addLast(root)
+    while (queue.isNotEmpty() && editable.size < MAX_TEXT_CANDIDATES) {
+        val node = queue.removeFirst()
+        if (node.isEditable && node.isVisibleToUser && node.isEnabled) {
+            editable += node
+        }
+        for (childIndex in 0 until node.childCount) {
+            node.getChild(childIndex)?.let(queue::addLast)
+        }
     }
+    return editable.firstOrNull { node -> node.looksLikeSearchField() } ?: editable.firstOrNull()
+}
+
+private fun AccessibilityNodeInfo.looksLikeSearchField(): Boolean {
+    val viewId = viewIdResourceName?.lowercase().orEmpty()
+    val label =
+        (text?.toString().orEmpty() + " " + contentDescription?.toString().orEmpty()).lowercase()
+    return viewId.contains("search") || label.contains("search") || label.contains("खोज")
+}
+
+/** Writes text into a field, focusing it first so the keyboard and cursor agree. */
+internal fun AccessibilityService.setTextInto(
+    node: AccessibilityNodeInfo,
+    text: String,
+): Boolean {
+    node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
     val arguments =
         Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
         }
-    return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+    return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
 }
 
-/** Submits the focused field, or types there when the platform supports it. */
-internal fun AccessibilityService.submitFocusedField(): Boolean {
+/** Submits a field through the IME, falling back to whatever currently holds input focus. */
+internal fun AccessibilityService.submit(node: AccessibilityNodeInfo): Boolean =
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-        return false
+        false
+    } else {
+        val action = AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id
+        node.performAction(action) || (findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.performAction(action) == true)
     }
-    val focused = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-    return focused.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
-}
 
-/** Deletes one character from the focused field by rewriting its text. */
-internal fun AccessibilityService.deleteFromFocus(): Boolean {
-    val focused = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-    val current = focused.text?.toString() ?: return false
-    val reduced = current.dropLast(1)
+/** Deletes one character from a field by rewriting its text. */
+internal fun AccessibilityService.deleteFrom(node: AccessibilityNodeInfo): Boolean {
+    val current = node.text?.toString() ?: return false
     val arguments =
         Bundle().apply {
-            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, reduced)
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, current.dropLast(1))
         }
-    return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+    return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
 }
+
+private const val MAX_TEXT_CANDIDATES = 40

@@ -2,6 +2,7 @@ package com.quraeshi.sarathi.core.agent.planner
 
 import com.quraeshi.sarathi.core.agent.ActionPlanner
 import com.quraeshi.sarathi.core.agent.PlanContext
+import com.quraeshi.sarathi.core.agent.StepRecord
 import com.quraeshi.sarathi.core.agent.StepStatus
 import com.quraeshi.sarathi.core.common.result.AppError
 import com.quraeshi.sarathi.core.common.result.ErrorCode
@@ -10,6 +11,7 @@ import com.quraeshi.sarathi.core.model.action.ActionPlan
 import com.quraeshi.sarathi.core.model.action.ActionTarget
 import com.quraeshi.sarathi.core.model.action.AgentAction
 import com.quraeshi.sarathi.core.model.action.KeyAction
+import com.quraeshi.sarathi.core.model.action.ScreenSnapshot
 import com.quraeshi.sarathi.core.model.action.ScrollDirection
 
 /**
@@ -21,22 +23,52 @@ class RuleBasedPlanner(
 ) : ActionPlanner {
     override suspend fun plan(context: PlanContext): Outcome<ActionPlan> {
         val previous = context.completedSteps.lastOrNull()
-        if (previous != null) {
-            return if (previous.status == StepStatus.SUCCEEDED) {
-                Outcome.Success(
-                    ActionPlan(
-                        action = AgentAction.Done(summary = ActionSummary.of(previous.action)),
-                        reason = "The command finished.",
-                    ),
-                )
-            } else {
+        val next = splitIntent(context.intent).getOrNull(context.completedSteps.size)
+        return when {
+            previous != null && previous.status != StepStatus.SUCCEEDED ->
                 failure(previous.failureReason ?: "The previous step did not succeed.")
-            }
+
+            next != null -> parseIntent(next, context.snapshot)
+            previous != null -> finished(previous)
+            else -> failure("Type a command first.")
         }
-        return parseIntent(context.intent)
     }
 
-    private fun parseIntent(rawIntent: String): Outcome<ActionPlan> {
+    private fun finished(step: StepRecord): Outcome<ActionPlan> =
+        Outcome.Success(
+            ActionPlan(
+                action = AgentAction.Done(summary = ActionSummary.of(step.action)),
+                reason = "The command finished.",
+            ),
+        )
+
+    /**
+     * Splits a chained command such as "open settings and search battery" into one intent per
+     * step, so a single sentence can drive more than one action.
+     */
+    private fun splitIntent(rawIntent: String): List<String> {
+        val parts = mutableListOf<String>()
+        var rest = rawIntent.trim()
+        while (rest.isNotEmpty()) {
+            val separator = SEPARATORS.firstOrNull { candidate -> rest.contains(candidate, ignoreCase = true) }
+            if (separator == null) {
+                parts += rest
+                break
+            }
+            val index = rest.indexOf(separator, ignoreCase = true)
+            val head = rest.substring(0, index).trim()
+            if (head.isNotEmpty()) {
+                parts += head
+            }
+            rest = rest.substring(index + separator.length).trim()
+        }
+        return parts.ifEmpty { listOf(rawIntent.trim()) }
+    }
+
+    private fun parseIntent(
+        rawIntent: String,
+        snapshot: ScreenSnapshot,
+    ): Outcome<ActionPlan> {
         val intent = rawIntent.trim()
         if (intent.isEmpty()) {
             return failure("Type a command first.")
@@ -53,7 +85,7 @@ class RuleBasedPlanner(
             hasAnyPrefix(lower, OPEN_PREFIXES) -> openApp(intent)
             hasAnyPrefix(lower, SEARCH_PREFIXES) -> typeText(intent, submit = true)
             hasAnyPrefix(lower, TYPE_PREFIXES) -> typeText(intent, submit = false)
-            hasAnyPrefix(lower, TAP_PREFIXES) -> tap(intent)
+            hasAnyPrefix(lower, TAP_PREFIXES) -> tap(intent, snapshot)
             else -> failure(UNSUPPORTED_MESSAGE)
         }
     }
@@ -80,15 +112,25 @@ class RuleBasedPlanner(
         "I do not know an app called \"$name\". Try \"open settings\", \"open youtube\", " +
             "or the app's package name."
 
-    private fun tap(intent: String): Outcome<ActionPlan> {
+    private fun tap(
+        intent: String,
+        snapshot: ScreenSnapshot,
+    ): Outcome<ActionPlan> {
         val label = intent.substringAfter(' ', "").trim()
         if (label.isEmpty()) {
             return failure("Tell me what to tap.")
         }
-        return allow(
-            AgentAction.Tap(ActionTarget.Node(text = label)),
-            "Tap \"$label\".",
-        )
+        val exact = snapshot.nodes.any { node -> node.label().equals(label, ignoreCase = true) }
+        val partial =
+            snapshot.nodes.firstOrNull { node -> node.label().contains(label, ignoreCase = true) }
+        val target = if (!exact && partial != null) partial.label() else label
+        val reason =
+            if (target != label) {
+                "Tap \"$target\" (matched \"$label\")."
+            } else {
+                "Tap \"$label\"."
+            }
+        return allow(AgentAction.Tap(ActionTarget.Node(text = target)), reason)
     }
 
     private fun typeText(
@@ -130,6 +172,8 @@ class RuleBasedPlanner(
         Outcome.Failure(AppError(code = ErrorCode.VALIDATION, message = message))
 
     private companion object {
+        val SEPARATORS = listOf(" and then ", " then ", " and ", ", ", " फिर ", " aur ", " और ")
+
         val BACK_COMMANDS = setOf("back", "go back", "wapas", "पीछे")
         val HOME_COMMANDS = setOf("home", "go home", "होम")
         val RECENTS_COMMANDS = setOf("recents", "recent apps", "recent", "हाल के ऐप्स")

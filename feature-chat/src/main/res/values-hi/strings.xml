@@ -18,10 +18,15 @@
     <string name="home_confirm_step">कदम %1$d</string>
     <string name="home_confirm_approve">स्वीकारें</string>
     <string name="home_confirm_decline">रद्द करें</string>
-    <string name="home_accessibility_title">स्क्रीन नियंत्रण बंद है</string>
-    <string name="home_accessibility_body">स्क्रीन पढ़ने और उस पर काम करने के लिए Sarathi को एक्सेसिबिलिटी सेवा चाहिए। जब तक आप इसे चालू नहीं करते, कुछ नहीं चलेगा।</string>
-    <string name="home_accessibility_open">सेटिंग्स खोलें</string>
-    <string name="chat_accessibility_off">स्क्रीन नियंत्रित करने के लिए सेटिंग्स में Sarathi एक्सेसिबिलिटी सेवा चालू करें।</string>
+    <string name="chat_accessibility_off">स्क्रीन नियंत्रण बंद है। इस स्क्रीन पर दिए गाइड कार्ड को दबाएं, या Settings → Accessibility → Downloaded apps → "Sarathi screen control" खोलें।</string>
     <string name="chat_stopped">रुक गया।</string>
     <string name="chat_declined">आपने मना किया, इसलिए वह कदम नहीं चलाया।</string>
+    <string name="home_accessibility_title">स्क्रीन नियंत्रण चालू करें</string>
+    <string name="home_accessibility_intro">Android इसे अपने आप चालू नहीं होने देता। बस 3 टैप:</string>
+    <string name="home_accessibility_step_open">1. नीचे वाला बटन दबाएं। एक्सेसिबिलिटी सेटिंग्स खुल जाएंगी।</string>
+    <string name="home_accessibility_step_find">2. "Downloaded apps" (कुछ फोन में "Installed services") खोलें और "Sarathi screen control" चालू करें।</string>
+    <string name="home_accessibility_step_allow">3. Allow दबाएं और यहां वापस आएं। यह कार्ड अपने आप हट जाएगा।</string>
+    <string name="home_accessibility_open">एक्सेसिबिलिटी सेटिंग्स खोलें</string>
+    <string name="home_accessibility_tip">न मिले? फोन की सेटिंग्स में "Sarathi" सर्च करें।</string>
+    <string name="home_accessibility_note">Sarathi सिर्फ आपके कमांड पर काम करता है, अपने आप नहीं।</string>
 </resources>

@@ -18,10 +18,15 @@
     <string name="home_confirm_step">Step %1$d</string>
     <string name="home_confirm_approve">Approve</string>
     <string name="home_confirm_decline">Cancel</string>
-    <string name="home_accessibility_title">Screen control is off</string>
-    <string name="home_accessibility_body">Sarathi needs the accessibility service to read the screen and act on it. Nothing runs until you turn it on.</string>
-    <string name="home_accessibility_open">Open settings</string>
-    <string name="chat_accessibility_off">Turn on the Sarathi accessibility service in Settings so I can control the screen.</string>
+    <string name="chat_accessibility_off">Screen control is off. Tap the guide card on this screen, or open Settings → Accessibility → Downloaded apps → "Sarathi screen control".</string>
     <string name="chat_stopped">Stopped.</string>
     <string name="chat_declined">I did not run that step because you declined it.</string>
+    <string name="home_accessibility_title">Turn on screen control</string>
+    <string name="home_accessibility_intro">Android does not let the app switch this on by itself. It takes 3 taps:</string>
+    <string name="home_accessibility_step_open">1. Tap the button below. Accessibility settings open.</string>
+    <string name="home_accessibility_step_find">2. Open "Downloaded apps" (some phones say "Installed services") and turn on "Sarathi screen control".</string>
+    <string name="home_accessibility_step_allow">3. Tap Allow, then come back here. This card disappears on its own.</string>
+    <string name="home_accessibility_open">Open accessibility settings</string>
+    <string name="home_accessibility_tip">Cannot find it? Search "Sarathi" in phone Settings.</string>
+    <string name="home_accessibility_note">Sarathi only acts when you send a command, never on its own.</string>
 </resources>

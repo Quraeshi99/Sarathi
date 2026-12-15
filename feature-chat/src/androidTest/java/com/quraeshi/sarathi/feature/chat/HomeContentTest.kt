@@ -32,6 +32,7 @@ class HomeContentTest {
                 onMicClick = {},
                 onSuggestionSelected = {},
                 onOpenSettings = {},
+                onOpenAccessibilitySettings = {},
                 onConfirm = {},
                 onDecline = {},
             )
@@ -55,12 +56,38 @@ class HomeContentTest {
                 onMicClick = {},
                 onSuggestionSelected = {},
                 onOpenSettings = {},
+                onOpenAccessibilitySettings = {},
                 onConfirm = {},
                 onDecline = {},
             )
         }
 
-        composeRule.onNodeWithText("Screen control is off").assertIsDisplayed()
+        composeRule.onNodeWithText("Turn on screen control").assertIsDisplayed()
+    }
+
+    @Test
+    fun theGuideExplainsEveryStepAndOpensAccessibilitySettings() {
+        var opened = false
+
+        composeRule.setContent {
+            HomeContent(
+                state = HomeUiState(accessibilityEnabled = false),
+                onInputChange = {},
+                onSend = {},
+                onStop = {},
+                onMicClick = {},
+                onSuggestionSelected = {},
+                onOpenSettings = {},
+                onOpenAccessibilitySettings = { opened = true },
+                onConfirm = {},
+                onDecline = {},
+            )
+        }
+
+        composeRule.onNodeWithText("1. Tap the button below. Accessibility settings open.").assertIsDisplayed()
+        composeRule.onNodeWithText("Open accessibility settings").performClick()
+
+        assertTrue(opened)
     }
 
     @Test
@@ -82,6 +109,7 @@ class HomeContentTest {
                 onMicClick = {},
                 onSuggestionSelected = {},
                 onOpenSettings = {},
+                onOpenAccessibilitySettings = {},
                 onConfirm = { approved = true },
                 onDecline = { declined = true },
             )
@@ -116,6 +144,7 @@ class HomeContentTest {
                 onMicClick = {},
                 onSuggestionSelected = {},
                 onOpenSettings = {},
+                onOpenAccessibilitySettings = {},
                 onConfirm = {},
                 onDecline = {},
             )

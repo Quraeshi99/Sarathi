@@ -60,7 +60,7 @@
 - [x] Connect the assistant bar to the agent runtime with a text command.
 - [x] Render live step updates in the step log.
 - [x] Show a confirmation dialog for risky actions with approve and cancel.
-- [x] Show clear errors for missing accessibility, missing provider, and protected screens.
+- [x] Show clear errors for missing accessibility, missing provider, and protected screens (the home screen shows a 3-step setup guide that opens the system accessibility screen).
 - [ ] Add Compose UI tests for command submission, step updates, and confirmation flow — written in `feature-chat/src/androidTest`, not yet executed because no device or emulator is reachable from the build host.
 
 ## Planning scope for this phase

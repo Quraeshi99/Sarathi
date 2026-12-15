@@ -26,7 +26,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -59,6 +59,7 @@ import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -71,6 +72,7 @@ fun HomeScreen(
         onMicClick = viewModel::onMicClick,
         onSuggestionSelected = viewModel::onSuggestionSelected,
         onOpenSettings = onOpenSettings,
+        onOpenAccessibilitySettings = onOpenAccessibilitySettings,
         onConfirm = viewModel::onApprove,
         onDecline = viewModel::onDecline,
         modifier = modifier,
@@ -88,6 +90,7 @@ fun HomeContent(
     onMicClick: () -> Unit,
     onSuggestionSelected: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
     onConfirm: () -> Unit,
     onDecline: () -> Unit,
     modifier: Modifier = Modifier,
@@ -125,7 +128,7 @@ fun HomeContent(
                     .padding(innerPadding),
         ) {
             if (!state.accessibilityEnabled) {
-                AccessibilityBanner(onOpenSettings = onOpenSettings)
+                AccessibilityGuide(onOpenAccessibilitySettings = onOpenAccessibilitySettings)
             }
             if (state.messages.isEmpty()) {
                 EmptyConversation(
@@ -196,34 +199,61 @@ private fun ConfirmationDialog(
 }
 
 @Composable
-private fun AccessibilityBanner(onOpenSettings: () -> Unit) {
+private fun AccessibilityGuide(onOpenAccessibilitySettings: () -> Unit) {
     Card(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(modifier = Modifier.padding(SarathiDimens.SpacingMd)) {
             Text(
                 text = stringResource(R.string.home_accessibility_title),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = stringResource(R.string.home_accessibility_body),
+                text = stringResource(R.string.home_accessibility_intro),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = SarathiDimens.SpacingXs),
             )
-            AssistChip(
-                onClick = onOpenSettings,
-                label = { Text(stringResource(R.string.home_accessibility_open)) },
+            GuideStep(stringResource(R.string.home_accessibility_step_open))
+            GuideStep(stringResource(R.string.home_accessibility_step_find))
+            GuideStep(stringResource(R.string.home_accessibility_step_allow))
+            Button(
+                onClick = onOpenAccessibilitySettings,
                 modifier =
                     Modifier
-                        .padding(top = SarathiDimens.SpacingSm)
+                        .fillMaxWidth()
+                        .padding(top = SarathiDimens.SpacingMd)
                         .heightIn(min = SarathiDimens.TouchTargetMin),
+            ) {
+                Text(stringResource(R.string.home_accessibility_open))
+            }
+            Text(
+                text = stringResource(R.string.home_accessibility_tip),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = SarathiDimens.SpacingSm),
+            )
+            Text(
+                text = stringResource(R.string.home_accessibility_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = SarathiDimens.SpacingXs),
             )
         }
     }
+}
+
+@Composable
+private fun GuideStep(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = SarathiDimens.SpacingSm),
+    )
 }
 
 @Composable
@@ -449,6 +479,7 @@ internal fun HomeEmptyPreview() {
             onMicClick = {},
             onSuggestionSelected = {},
             onOpenSettings = {},
+            onOpenAccessibilitySettings = {},
             onConfirm = {},
             onDecline = {},
         )
@@ -481,6 +512,7 @@ internal fun HomeConversationPreview() {
             onMicClick = {},
             onSuggestionSelected = {},
             onOpenSettings = {},
+            onOpenAccessibilitySettings = {},
             onConfirm = {},
             onDecline = {},
         )
@@ -505,6 +537,7 @@ internal fun HomeConfirmationPreview() {
             onMicClick = {},
             onSuggestionSelected = {},
             onOpenSettings = {},
+            onOpenAccessibilitySettings = {},
             onConfirm = {},
             onDecline = {},
         )

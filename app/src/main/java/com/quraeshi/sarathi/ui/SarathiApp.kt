@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,6 +51,7 @@ import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
 import com.quraeshi.sarathi.feature.settings.SettingsPlaceholderScreen
 import com.quraeshi.sarathi.feature.settings.SettingsScreen
 import com.quraeshi.sarathi.feature.settings.SettingsSection
+import com.quraeshi.sarathi.service.accessibility.AccessibilitySettings
 
 /** Root navigation shell for the application. */
 @Composable
@@ -112,7 +114,11 @@ private fun NavGraphBuilder.onboardingGraph(navController: NavHostController) {
 
 private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
     composable(Routes.HOME) {
-        HomeScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) })
+        val context = LocalContext.current
+        HomeScreen(
+            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+            onOpenAccessibilitySettings = { AccessibilitySettings.open(context) },
+        )
     }
 
     composable(Routes.LIVE) {

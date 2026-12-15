@@ -8,7 +8,7 @@ Sarathi is built phase by phase. Each phase has a dedicated checklist with small
 | --- | --- | --- | --- |
 | 0 | Foundations | Complete | [phase-00-foundations.md](phases/phase-00-foundations.md) |
 | 1 | Project scaffold and build | Complete | [phase-01-scaffold.md](phases/phase-01-scaffold.md) |
-| 2 | Onboarding and shell UI | Not started | [phase-02-onboarding.md](phases/phase-02-onboarding.md) |
+| 2 | Onboarding and shell UI | Complete (device smoke test pending) | [phase-02-onboarding.md](phases/phase-02-onboarding.md) |
 | 3 | Agent core (text mode) | Not started | [phase-03-agent-core.md](phases/phase-03-agent-core.md) |
 | 4 | Vision loop | Not started | [phase-04-vision.md](phases/phase-04-vision.md) |
 | 5 | Live voice | Not started | [phase-05-live-voice.md](phases/phase-05-live-voice.md) |

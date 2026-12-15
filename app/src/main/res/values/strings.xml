@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sarathi</string>
-    <string name="home_placeholder">Sarathi is getting ready.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_memory">Memory</string>
+    <string name="nav_settings">Settings</string>
+    <string name="live_placeholder_body">Realtime voice conversation, transcripts, and avatar states arrive in a later update.</string>
+    <string name="memory_placeholder_body">Local chat history, persona memory, and side chats arrive in a later update.</string>
 </resources>

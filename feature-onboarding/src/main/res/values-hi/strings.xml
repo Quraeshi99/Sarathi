@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step_indicator">चरण %1$d / %2$d</string>
+    <string name="onboarding_back">पीछे</string>
+    <string name="onboarding_continue">आगे</string>
+    <string name="onboarding_get_started">शुरू करें</string>
+    <string name="onboarding_finish">पूरा करें</string>
+    <string name="onboarding_loading">Sarathi लोड हो रहा है</string>
+
+    <string name="onboarding_welcome_title">मिलिए Sarathi से</string>
+    <string name="onboarding_welcome_body">एक निजी, डिवाइस पर चलने वाला सहायक जो आपकी स्क्रीन देख सकता है, आपसे बात कर सकता है, और कहने पर आपका फोन चला सकता है।</string>
+    <string name="onboarding_welcome_feature_voice">लाइव आवाज़ में स्वाभाविक बातचीत</string>
+    <string name="onboarding_welcome_feature_screen">आपकी अनुमति से स्क्रीन देखकर काम करता है</string>
+    <string name="onboarding_welcome_feature_memory">आपको लोकल याद रखता है, क्लाउड में नहीं</string>
+    <string name="onboarding_welcome_feature_control">रोकने का साफ़ बटन, नियंत्रण आपके पास</string>
+
+    <string name="onboarding_personalize_title">इसे अपना बनाएं</string>
+    <string name="onboarding_personalize_subtitle">अपने सहायक को नाम और भूमिका दें। हर जानकारी वैकल्पिक है और बाद में Settings में बदली जा सकती है।</string>
+    <string name="onboarding_assistant_name">सहायक का नाम</string>
+    <string name="onboarding_assistant_name_hint">Sarathi</string>
+    <string name="onboarding_role">भूमिका</string>
+    <string name="onboarding_tone">बोलने का अंदाज़</string>
+    <string name="onboarding_user_name">आपको क्या कहकर बुलाए?</string>
+    <string name="onboarding_user_name_hint">आपका नाम</string>
+    <string name="onboarding_custom_instructions">खास निर्देश</string>
+    <string name="onboarding_custom_instructions_hint">कोई भी बात जो सहायक को हमेशा ध्यान रखनी है</string>
+    <string name="onboarding_role_personal_assistant">निजी सहायक</string>
+    <string name="onboarding_role_study_partner">पढ़ाई का साथी</string>
+    <string name="onboarding_role_coach">कोच</string>
+    <string name="onboarding_role_companion">साथी</string>
+    <string name="onboarding_role_custom">अपना चुनाव</string>
+    <string name="onboarding_tone_friendly">दोस्ताना</string>
+    <string name="onboarding_tone_professional">पेशेवर</string>
+    <string name="onboarding_tone_calm">शांत</string>
+    <string name="onboarding_tone_playful">मज़ेदार</string>
+
+    <string name="onboarding_voice_provider_title">आवाज़ चुनें</string>
+    <string name="onboarding_voice_provider_subtitle">जिस रियलटाइम आवाज़ प्रदाता से बात करनी है उसे चुनें। API key बाद में जोड़ सकते हैं।</string>
+    <string name="onboarding_action_provider_title">प्लानर चुनें</string>
+    <string name="onboarding_action_provider_subtitle">वह मॉडल चुनें जो आपकी स्क्रीन देखकर तय करेगा कि क्या करना है।</string>
+    <string name="onboarding_provider_openai_realtime">OpenAI Realtime</string>
+    <string name="onboarding_provider_openai_realtime_description">कम देरी वाली आवाज़ से आवाज़ बातचीत</string>
+    <string name="onboarding_provider_gemini_live">Gemini Live</string>
+    <string name="onboarding_provider_gemini_live_description">Google की रियलटाइम मल्टीमॉडल आवाज़</string>
+    <string name="onboarding_provider_openai">OpenAI</string>
+    <string name="onboarding_provider_openai_description">GPT विज़न मॉडल</string>
+    <string name="onboarding_provider_gemini">Google Gemini</string>
+    <string name="onboarding_provider_gemini_description">Gemini विज़न मॉडल</string>
+    <string name="onboarding_provider_anthropic">Anthropic Claude</string>
+    <string name="onboarding_provider_anthropic_description">Claude विज़न मॉडल</string>
+    <string name="onboarding_provider_custom">अपना एंडपॉइंट</string>
+    <string name="onboarding_provider_custom_description">कोई भी OpenAI-संगत HTTPS एंडपॉइंट</string>
+    <string name="onboarding_configure_later">बाद में सेट करें</string>
+    <string name="onboarding_provider_keys_note">API key इस डिवाइस पर एन्क्रिप्ट होकर रहती है और सिर्फ आपके चुने प्रदाता को भेजी जाती है।</string>
+
+    <string name="onboarding_permissions_title">अनुमतियां</string>
+    <string name="onboarding_permissions_subtitle">टेक्स्ट मोड बिना किसी अनुमति के काम करता है। सिर्फ वही दें जो आप चाहें, और Android settings से कभी भी हटा सकते हैं।</string>
+    <string name="onboarding_permission_microphone">माइक्रोफ़ोन</string>
+    <string name="onboarding_permission_microphone_description">लाइव आवाज़ बातचीत के लिए</string>
+    <string name="onboarding_permission_notifications">सूचनाएं</string>
+    <string name="onboarding_permission_notifications_description">दिखने वाले सेशन संकेत, रिमाइंडर और अलर्ट के लिए</string>
+    <string name="onboarding_permission_accessibility">एक्सेसिबिलिटी सेवा</string>
+    <string name="onboarding_permission_accessibility_description">आपके लिए ऐप्स में टैप, टाइप और नेविगेट करने के लिए</string>
+    <string name="onboarding_permission_overlay">दूसरे ऐप्स के ऊपर दिखाना</string>
+    <string name="onboarding_permission_overlay_description">फ़्लोटिंग सहायक बबल के लिए</string>
+    <string name="onboarding_permission_screen_capture">स्क्रीन कैप्चर</string>
+    <string name="onboarding_permission_screen_capture_description">हर सेशन शुरू होने पर पूछा जाता है, पीछे से रिकॉर्ड नहीं होता</string>
+    <string name="onboarding_permission_granted">मिल गई</string>
+    <string name="onboarding_permission_not_granted">नहीं मिली</string>
+    <string name="onboarding_permission_allow">अनुमति दें</string>
+    <string name="onboarding_permission_open_settings">सेटिंग्स खोलें</string>
+    <string name="onboarding_permission_session_start">सेशन शुरू होने पर पूछा जाएगा</string>
+
+    <string name="onboarding_avatar_title">अवतार चुनें</string>
+    <string name="onboarding_avatar_subtitle">दोनों अवतार सहायक की स्थिति दिखाते हैं। आप कभी भी बदल सकते हैं।</string>
+    <string name="onboarding_avatar_orb">Orb</string>
+    <string name="onboarding_avatar_orb_description">हल्का चमकता गोला जो आवाज़ के साथ हिलता है</string>
+    <string name="onboarding_avatar_character">कैरेक्टर</string>
+    <string name="onboarding_avatar_character_description">लिप-सिंक और भाव वाला 2D कैरेक्टर</string>
+    <string name="onboarding_avatar_selected">चुना गया</string>
+
+    <string name="onboarding_ready_title">सब तैयार है</string>
+    <string name="onboarding_ready_body">Sarathi तैयार है। टेक्स्ट कमांड से शुरू करें, या आवाज़ प्रदाता जोड़कर बोलकर बात करें।</string>
+    <string name="onboarding_ready_sample_label">ऐसा कुछ आज़माएं</string>
+    <string name="onboarding_ready_sample_command">YouTube खोलो और lofi संगीत खोजो</string>
+    <string name="onboarding_ready_permissions_note">आपने कुछ अनुमतियां छोड़ दीं। टेक्स्ट मोड चलता रहेगा; आवाज़ और स्क्रीन नियंत्रण के लिए वे ज़रूरी हैं।</string>
+</resources>

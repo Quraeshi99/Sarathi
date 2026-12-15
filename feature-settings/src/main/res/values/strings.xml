@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_section_identity">Assistant identity</string>
+    <string name="settings_section_identity_description">Name, role, tone, and how it addresses you</string>
+    <string name="settings_section_providers">Providers and keys</string>
+    <string name="settings_section_providers_description">Connect model providers and store API keys</string>
+    <string name="settings_section_models">Models and voices</string>
+    <string name="settings_section_models_description">Choose models, voices, and routing</string>
+    <string name="settings_section_avatar">Avatar</string>
+    <string name="settings_section_avatar_description">Switch between the Orb and the 2D character</string>
+    <string name="settings_section_scheduled">Scheduled tasks</string>
+    <string name="settings_section_scheduled_description">Review, pause, and edit reminders and tasks</string>
+    <string name="settings_section_safety">Safety limits</string>
+    <string name="settings_section_safety_description">Step limits, session time, and confirmations</string>
+    <string name="settings_section_privacy">Privacy and data</string>
+    <string name="settings_section_privacy_description">Memory, chat history, export, and deletion</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_section_about_description">Version, license, and source code</string>
+
+    <string name="settings_identity_name">Assistant name</string>
+    <string name="settings_identity_role">Role</string>
+    <string name="settings_identity_tone">Tone</string>
+    <string name="settings_identity_user_name">Your preferred name</string>
+    <string name="settings_identity_instructions">Custom instructions</string>
+    <string name="settings_identity_save">Save changes</string>
+    <string name="settings_identity_saved">Assistant identity saved</string>
+    <string name="settings_identity_preview_greeting">Hi, %1$s</string>
+    <string name="settings_identity_preview_anonymous">Hi there</string>
+
+    <string name="settings_role_personal_assistant">Personal assistant</string>
+    <string name="settings_role_study_partner">Study partner</string>
+    <string name="settings_role_coach">Coach</string>
+    <string name="settings_role_companion">Companion</string>
+    <string name="settings_role_custom">Custom</string>
+    <string name="settings_tone_friendly">Friendly</string>
+    <string name="settings_tone_professional">Professional</string>
+    <string name="settings_tone_calm">Calm</string>
+    <string name="settings_tone_playful">Playful</string>
+
+    <string name="settings_about_version">Version %1$s</string>
+    <string name="settings_about_app_name">Sarathi</string>
+    <string name="settings_about_description">A private, on-device Android assistant that can see your screen, talk with you, and operate your phone when you ask.</string>
+    <string name="settings_about_license">License: MIT</string>
+    <string name="settings_about_source">View source on GitHub</string>
+    <string name="settings_about_source_url" translatable="false">https://github.com/Quraeshi99/Sarathi</string>
+
+    <string name="settings_placeholder_body">This section arrives in a later phase. The settings shell is ready and will link here.</string>
+</resources>

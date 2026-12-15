@@ -1,0 +1,60 @@
+package com.quraeshi.sarathi.feature.settings
+
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.ui.graphics.vector.ImageVector
+
+/** Sections of the settings shell, matching docs/DESIGN.md. */
+enum class SettingsSection(
+    @StringRes val titleRes: Int,
+    @StringRes val descriptionRes: Int,
+    val icon: ImageVector,
+) {
+    ASSISTANT_IDENTITY(
+        titleRes = R.string.settings_section_identity,
+        descriptionRes = R.string.settings_section_identity_description,
+        icon = Icons.Filled.Person,
+    ),
+    PROVIDERS(
+        titleRes = R.string.settings_section_providers,
+        descriptionRes = R.string.settings_section_providers_description,
+        icon = Icons.Filled.Lock,
+    ),
+    MODELS(
+        titleRes = R.string.settings_section_models,
+        descriptionRes = R.string.settings_section_models_description,
+        icon = Icons.Filled.Star,
+    ),
+    AVATAR(
+        titleRes = R.string.settings_section_avatar,
+        descriptionRes = R.string.settings_section_avatar_description,
+        icon = Icons.Filled.Face,
+    ),
+    SCHEDULED(
+        titleRes = R.string.settings_section_scheduled,
+        descriptionRes = R.string.settings_section_scheduled_description,
+        icon = Icons.Filled.DateRange,
+    ),
+    SAFETY(
+        titleRes = R.string.settings_section_safety,
+        descriptionRes = R.string.settings_section_safety_description,
+        icon = Icons.Filled.Warning,
+    ),
+    PRIVACY(
+        titleRes = R.string.settings_section_privacy,
+        descriptionRes = R.string.settings_section_privacy_description,
+        icon = Icons.Filled.Info,
+    ),
+    ABOUT(
+        titleRes = R.string.settings_section_about,
+        descriptionRes = R.string.settings_section_about_description,
+        icon = Icons.Filled.Info,
+    ),
+}

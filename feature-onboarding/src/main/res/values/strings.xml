@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step_indicator">Step %1$d of %2$d</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_finish">Finish</string>
+    <string name="onboarding_loading">Loading Sarathi</string>
+
+    <string name="onboarding_welcome_title">Meet Sarathi</string>
+    <string name="onboarding_welcome_body">A private, on-device assistant that can see your screen, talk with you, and operate your phone when you ask.</string>
+    <string name="onboarding_welcome_feature_voice">Talk naturally with live voice</string>
+    <string name="onboarding_welcome_feature_screen">Acts on what it sees, with your permission</string>
+    <string name="onboarding_welcome_feature_memory">Remembers you locally, never in the cloud</string>
+    <string name="onboarding_welcome_feature_control">You stay in control with a visible stop</string>
+
+    <string name="onboarding_personalize_title">Make it yours</string>
+    <string name="onboarding_personalize_subtitle">Give your assistant a name and a role. Every field is optional and can be changed later in Settings.</string>
+    <string name="onboarding_assistant_name">Assistant name</string>
+    <string name="onboarding_assistant_name_hint">Sarathi</string>
+    <string name="onboarding_role">Role</string>
+    <string name="onboarding_tone">Tone</string>
+    <string name="onboarding_user_name">What should it call you?</string>
+    <string name="onboarding_user_name_hint">Your name</string>
+    <string name="onboarding_custom_instructions">Custom instructions</string>
+    <string name="onboarding_custom_instructions_hint">Anything the assistant should always keep in mind</string>
+    <string name="onboarding_role_personal_assistant">Personal assistant</string>
+    <string name="onboarding_role_study_partner">Study partner</string>
+    <string name="onboarding_role_coach">Coach</string>
+    <string name="onboarding_role_companion">Companion</string>
+    <string name="onboarding_role_custom">Custom</string>
+    <string name="onboarding_tone_friendly">Friendly</string>
+    <string name="onboarding_tone_professional">Professional</string>
+    <string name="onboarding_tone_calm">Calm</string>
+    <string name="onboarding_tone_playful">Playful</string>
+
+    <string name="onboarding_voice_provider_title">Choose a voice</string>
+    <string name="onboarding_voice_provider_subtitle">Pick the realtime voice provider you want to talk with. You can add API keys later.</string>
+    <string name="onboarding_action_provider_title">Choose a planner</string>
+    <string name="onboarding_action_provider_subtitle">Pick the model that looks at your screen and decides what to do.</string>
+    <string name="onboarding_provider_openai_realtime">OpenAI Realtime</string>
+    <string name="onboarding_provider_openai_realtime_description">Low-latency speech to speech</string>
+    <string name="onboarding_provider_gemini_live">Gemini Live</string>
+    <string name="onboarding_provider_gemini_live_description">Google realtime multimodal voice</string>
+    <string name="onboarding_provider_openai">OpenAI</string>
+    <string name="onboarding_provider_openai_description">GPT vision models</string>
+    <string name="onboarding_provider_gemini">Google Gemini</string>
+    <string name="onboarding_provider_gemini_description">Gemini vision models</string>
+    <string name="onboarding_provider_anthropic">Anthropic Claude</string>
+    <string name="onboarding_provider_anthropic_description">Claude vision models</string>
+    <string name="onboarding_provider_custom">Custom endpoint</string>
+    <string name="onboarding_provider_custom_description">Any OpenAI-compatible HTTPS endpoint</string>
+    <string name="onboarding_configure_later">Configure later</string>
+    <string name="onboarding_provider_keys_note">API keys are stored encrypted on this device and are only sent to the provider you choose.</string>
+
+    <string name="onboarding_permissions_title">Permissions</string>
+    <string name="onboarding_permissions_subtitle">Sarathi works without any permission in text mode. Grant only what you want, and revoke it any time in Android settings.</string>
+    <string name="onboarding_permission_microphone">Microphone</string>
+    <string name="onboarding_permission_microphone_description">For live voice conversation</string>
+    <string name="onboarding_permission_notifications">Notifications</string>
+    <string name="onboarding_permission_notifications_description">For the visible session indicator, reminders, and alerts</string>
+    <string name="onboarding_permission_accessibility">Accessibility service</string>
+    <string name="onboarding_permission_accessibility_description">To tap, type, and navigate apps for you</string>
+    <string name="onboarding_permission_overlay">Display over other apps</string>
+    <string name="onboarding_permission_overlay_description">For the floating assistant bubble</string>
+    <string name="onboarding_permission_screen_capture">Screen capture</string>
+    <string name="onboarding_permission_screen_capture_description">Asked each time a session starts and never recorded in the background</string>
+    <string name="onboarding_permission_granted">Granted</string>
+    <string name="onboarding_permission_not_granted">Not granted</string>
+    <string name="onboarding_permission_allow">Allow</string>
+    <string name="onboarding_permission_open_settings">Open settings</string>
+    <string name="onboarding_permission_session_start">Asked at session start</string>
+
+    <string name="onboarding_avatar_title">Pick an avatar</string>
+    <string name="onboarding_avatar_subtitle">Both avatars show the assistant state. You can switch at any time.</string>
+    <string name="onboarding_avatar_orb">Orb</string>
+    <string name="onboarding_avatar_orb_description">Lightweight glow that pulses with the voice</string>
+    <string name="onboarding_avatar_character">Character</string>
+    <string name="onboarding_avatar_character_description">2D character with lip-sync and expressions</string>
+    <string name="onboarding_avatar_selected">Selected</string>
+
+    <string name="onboarding_ready_title">You are all set</string>
+    <string name="onboarding_ready_body">Sarathi is ready. Start with a text command, or talk once you connect a voice provider.</string>
+    <string name="onboarding_ready_sample_label">Try something like</string>
+    <string name="onboarding_ready_sample_command">Open YouTube and search for lofi music</string>
+    <string name="onboarding_ready_permissions_note">You skipped some permissions. Text mode still works; voice and screen control need them.</string>
+</resources>

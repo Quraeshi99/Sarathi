@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Sarathi</string>
+    <string name="home_settings">सेटिंग्स</string>
+    <string name="home_empty_title">मैं क्या मदद करूं?</string>
+    <string name="home_empty_body">अभी टेक्स्ट में पूछें। आवाज़ और स्क्रीन नियंत्रण अनुमति देने पर चालू होंगे।</string>
+    <string name="home_suggestion_screen">मेरी स्क्रीन पर क्या है?</string>
+    <string name="home_suggestion_youtube">YouTube खोलो और lofi संगीत खोजो</string>
+    <string name="home_suggestion_remind">8 बजे पानी पीने का याद दिलाओ</string>
+    <string name="home_input_placeholder">Sarathi से पूछें...</string>
+    <string name="home_send">भेजें</string>
+    <string name="home_mic">आवाज़ इनपुट शुरू करें</string>
+    <string name="home_mic_active">आवाज़ इनपुट प्लेसहोल्डर चालू</string>
+    <string name="home_voice_placeholder">आवाज़ इनपुट अभी जुड़ा नहीं है। लाइव आवाज़ चरण में माइक्रोफ़ोन पाइपलाइन जुड़ेगी।</string>
+    <string name="home_stop">रोकें</string>
+    <string name="home_steps_title">कदम</string>
+    <string name="home_step_captured">कमांड मिल गई</string>
+    <string name="home_step_agent_pending">एजेंट रनटाइम का इंतज़ार</string>
+    <string name="home_agent_not_connected">टेक्स्ट एजेंट अभी जुड़ा नहीं है। प्रदाता सेटअप आगे के चरण में आएगा।</string>
+</resources>

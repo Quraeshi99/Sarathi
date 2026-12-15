@@ -10,8 +10,15 @@ complexity:
   LongParameterList:
     functionThreshold: 8
     constructorThreshold: 8
+  LongMethod:
+    threshold: 60
+    ignoreAnnotated:
+      - Composable
   TooManyFunctions:
     thresholdInFiles: 20
+    thresholdInClasses: 20
+    thresholdInInterfaces: 20
+    thresholdInObjects: 20
 
 naming:
   FunctionNaming:

@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
-import com.quraeshi.sarathi.ui.HomePlaceholder
+import com.quraeshi.sarathi.ui.SarathiApp
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SarathiTheme {
-                HomePlaceholder()
+                SarathiApp()
             }
         }
     }

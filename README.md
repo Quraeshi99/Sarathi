@@ -87,7 +87,7 @@ Application source code follows the module boundaries defined in [docs/ARCHITECT
 
 ## Status
 
-**Phase 1 — Project scaffold and build complete.** The repository contains a buildable, modular Android application with the design system foundation, CI, static analysis, formatting checks, and initial unit tests. Phase 2 begins next.
+**Phase 2 — Onboarding and shell UI complete.** The app now has a first-run onboarding wizard (welcome, personalization, provider choice, permission checklist, avatar, ready), a home shell with the assistant bar and step log, a settings shell with an assistant identity editor and About screen, and DataStore-backed settings with corruption recovery. `26` JVM unit tests pass, Detekt, Spotless, Android Lint and the debug build are green; the on-device smoke test is still pending because the build host has no emulator.
 
 ## License
 

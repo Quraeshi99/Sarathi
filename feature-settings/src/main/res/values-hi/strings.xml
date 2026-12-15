@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_back">पीछे</string>
+    <string name="settings_section_identity">सहायक की पहचान</string>
+    <string name="settings_section_identity_description">नाम, भूमिका, अंदाज़ और आपको कैसे बुलाए</string>
+    <string name="settings_section_providers">प्रदाता और कुंजियां</string>
+    <string name="settings_section_providers_description">मॉडल प्रदाता जोड़ें और API key सुरक्षित रखें</string>
+    <string name="settings_section_models">मॉडल और आवाज़ें</string>
+    <string name="settings_section_models_description">मॉडल, आवाज़ और रूटिंग चुनें</string>
+    <string name="settings_section_avatar">अवतार</string>
+    <string name="settings_section_avatar_description">Orb और 2D कैरेक्टर के बीच बदलें</string>
+    <string name="settings_section_scheduled">शेड्यूल किए काम</string>
+    <string name="settings_section_scheduled_description">रिमाइंडर और काम देखें, रोकें, बदलें</string>
+    <string name="settings_section_safety">सुरक्षा सीमाएं</string>
+    <string name="settings_section_safety_description">कदम सीमा, सेशन समय और पुष्टि</string>
+    <string name="settings_section_privacy">गोपनीयता और डेटा</string>
+    <string name="settings_section_privacy_description">मेमोरी, चैट इतिहास, निर्यात और मिटाना</string>
+    <string name="settings_section_about">ऐप के बारे में</string>
+    <string name="settings_section_about_description">वर्ज़न, लाइसेंस और सोर्स कोड</string>
+
+    <string name="settings_identity_name">सहायक का नाम</string>
+    <string name="settings_identity_role">भूमिका</string>
+    <string name="settings_identity_tone">अंदाज़</string>
+    <string name="settings_identity_user_name">आपका पसंदीदा नाम</string>
+    <string name="settings_identity_instructions">खास निर्देश</string>
+    <string name="settings_identity_save">बदलाव सहेजें</string>
+    <string name="settings_identity_saved">सहायक की पहचान सहेजी गई</string>
+    <string name="settings_identity_preview_greeting">नमस्ते, %1$s</string>
+    <string name="settings_identity_preview_anonymous">नमस्ते</string>
+
+    <string name="settings_role_personal_assistant">निजी सहायक</string>
+    <string name="settings_role_study_partner">पढ़ाई का साथी</string>
+    <string name="settings_role_coach">कोच</string>
+    <string name="settings_role_companion">साथी</string>
+    <string name="settings_role_custom">अपना चुनाव</string>
+    <string name="settings_tone_friendly">दोस्ताना</string>
+    <string name="settings_tone_professional">पेशेवर</string>
+    <string name="settings_tone_calm">शांत</string>
+    <string name="settings_tone_playful">मज़ेदार</string>
+
+    <string name="settings_about_version">वर्ज़न %1$s</string>
+    <string name="settings_about_app_name">Sarathi</string>
+    <string name="settings_about_description">एक निजी, डिवाइस पर चलने वाला Android सहायक जो आपकी स्क्रीन देख सकता है, आपसे बात कर सकता है, और कहने पर फोन चला सकता है।</string>
+    <string name="settings_about_license">लाइसेंस: MIT</string>
+    <string name="settings_about_source">GitHub पर सोर्स देखें</string>
+
+    <string name="settings_placeholder_body">यह हिस्सा आगे के चरण में आएगा। सेटिंग्स शेल तैयार है और यहां जोड़ा जाएगा।</string>
+</resources>

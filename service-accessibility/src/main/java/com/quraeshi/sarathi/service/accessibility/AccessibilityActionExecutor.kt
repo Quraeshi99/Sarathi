@@ -180,7 +180,7 @@ class AccessibilityActionExecutor(
     ): ActionExecutionResult {
         val intent = service.packageManager.getLaunchIntentForPackage(packageName)
         if (intent == null) {
-            return ActionExecutionResult.Failure("I could not find an app with that package.")
+            return ActionExecutionResult.Failure("That app is not installed on this phone ($packageName).")
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {

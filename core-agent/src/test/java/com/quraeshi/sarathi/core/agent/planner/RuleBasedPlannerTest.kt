@@ -34,6 +34,29 @@ class RuleBasedPlannerTest {
         }
 
     @Test
+    fun `open accepts the singular form of an app name`() =
+        runTest {
+            assertEquals("com.android.settings", packageOf("open setting"))
+        }
+
+    @Test
+    fun `open corrects a small typo and says so`() =
+        runTest {
+            val outcome = planner.plan(context("open youtub"))
+            val plan = successPlan(outcome)
+            assertEquals("com.google.android.youtube", assertInstanceOf(AgentAction.OpenApp::class.java, plan.action).packageName)
+            assertTrue(plan.reason.contains("you wrote"))
+        }
+
+    @Test
+    fun `open suggests valid commands when the app is unknown`() =
+        runTest {
+            val outcome = planner.plan(context("open foobar"))
+            val failure = assertInstanceOf(Outcome.Failure::class.java, outcome)
+            assertTrue(failure.error.message.contains("open settings"))
+        }
+
+    @Test
     fun `open accepts a raw package name`() =
         runTest {
             assertEquals("com.example.custom", packageOf("launch com.example.custom"))
@@ -172,6 +195,12 @@ class RuleBasedPlannerTest {
 
     private suspend fun scrollOf(intent: String): ScrollDirection =
         assertInstanceOf(AgentAction.Scroll::class.java, actionOf(intent)).direction
+
+    private fun successPlan(outcome: Outcome<ActionPlan>): ActionPlan =
+        when (outcome) {
+            is Outcome.Success -> outcome.value
+            is Outcome.Failure -> throw AssertionError("expected success but got ${outcome.error.message}")
+        }
 
     private fun successAction(outcome: Outcome<ActionPlan>): AgentAction =
         when (outcome) {

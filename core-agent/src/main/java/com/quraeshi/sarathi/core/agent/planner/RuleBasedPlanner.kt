@@ -61,12 +61,24 @@ class RuleBasedPlanner(
     private fun openApp(intent: String): Outcome<ActionPlan> {
         val name = intent.substringAfter(' ', "").trim()
         val packageName = catalog.resolve(name)
+        val correction = if (packageName == null) catalog.correctedLabel(name) else null
+        val correctedPackage = correction?.let(catalog::resolve)
         return when {
             name.isEmpty() -> failure("Tell me which app to open.")
-            packageName == null -> failure("I do not know an app called \"$name\".")
-            else -> allow(AgentAction.OpenApp(packageName), "Open $name.")
+            packageName != null -> allow(AgentAction.OpenApp(packageName), "Open $name.")
+            correction != null && correctedPackage != null ->
+                allow(
+                    AgentAction.OpenApp(correctedPackage),
+                    "Open $correction (you wrote \"$name\").",
+                )
+
+            else -> failure(unknownAppMessage(name))
         }
     }
+
+    private fun unknownAppMessage(name: String): String =
+        "I do not know an app called \"$name\". Try \"open settings\", \"open youtube\", " +
+            "or the app's package name."
 
     private fun tap(intent: String): Outcome<ActionPlan> {
         val label = intent.substringAfter(' ', "").trim()

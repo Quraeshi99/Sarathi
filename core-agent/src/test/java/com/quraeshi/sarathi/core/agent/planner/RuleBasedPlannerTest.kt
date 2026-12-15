@@ -44,7 +44,10 @@ class RuleBasedPlannerTest {
         runTest {
             val outcome = planner.plan(context("open youtub"))
             val plan = successPlan(outcome)
-            assertEquals("com.google.android.youtube", assertInstanceOf(AgentAction.OpenApp::class.java, plan.action).packageName)
+            assertEquals(
+                "com.google.android.youtube",
+                assertInstanceOf(AgentAction.OpenApp::class.java, plan.action).packageName,
+            )
             assertTrue(plan.reason.contains("you wrote"))
         }
 

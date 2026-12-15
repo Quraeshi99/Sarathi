@@ -61,6 +61,7 @@ Dependencies point inward: presentation to domain to data. Platform services are
  ├── :service-accessibility
  ├── :service-capture
  ├── :service-live
+ ├── :service-scheduler
  ├── :core-agent
  ├── :core-data
  ├── :core-network
@@ -74,6 +75,7 @@ Rules:
 - `feature-*` depends on `core-*` and `service-*` interfaces, never on another feature.
 - `service-*` modules expose interfaces through `core-model` or their own `api` package.
 - `core-agent` owns the agent loop, safety guard, and prompt construction; it depends on `core-model` and provider interfaces, never on Android UI.
+- `service-scheduler` owns WorkManager integration, notification dispatch, and rescheduling after reboot; it depends on `core-data`, `core-model`, and `core-agent` interfaces.
 - `core-common` has no Android UI dependency.
 
 ## 5. Core components
@@ -109,6 +111,7 @@ The schema is defined once in `core-model` and shared by providers, the validato
 
 - Blocks actions that would interact with password fields, payment sheets, or system dialogs marked as protected.
 - Requires explicit confirmation for destructive or financial actions.
+- Scheduled automations must pass the same guard with stricter unattended rules and must stop if the device is locked.
 - Enforces a per-task step budget and a global kill switch.
 - Never fabricates coordinates: out-of-bounds or stale targets are rejected and re-planned.
 
@@ -143,27 +146,72 @@ interface SpeechSynthesizer { suspend fun speak(text: String): Flow<AudioChunk> 
 
 Adapters: Gemini Live, OpenAI Realtime, OpenRouter, OpenAI-compatible custom endpoint, optional local endpoint on the LAN.
 
-### 5.8 Memory
+### 5.8 Persona and memory
 
-- Room tables: `sessions`, `messages`, `actions`, `memory_items`.
-- Summaries generated after each session and stored as memory items.
-- Retrieval in phase 1 is keyword and recency based; embeddings are a later phase.
-- All memory is deletable and exportable by the user.
+- **Assistant profile:** name, role, tone, and custom instructions stored in DataStore and exposed as `Flow<AssistantProfile>`. Injected into every conversation and action prompt.
+- **User profile and memory:** Room tables `memory_items` with category, content, source session, pinned flag, timestamps, and optional expiry. Categories: identity, preference, relationship, routine, task, and fact.
+- **Chat history:** `sessions` has a `threadType` (`MAIN` or `SIDE`), title, timestamps, and summary; `messages` stores role, content, and timestamp; `actions` stores step outcome. All tables are local-only and excluded from cloud backup.
+- **Write path:** explicit "remember this" commands and post-session summaries create or update items after redaction; conflicts are resolved by recency and pinned priority.
+- **Read path:** retrieval selects pinned items first, then category and recency matches, then keyword matches, trimmed to a fixed token budget and injected into prompts.
+- **Controls:** list, search, edit, pin, delete, export, disable automatic memory, and clear all. Memory is never uploaded unless it is part of a provider request context the user initiated or a scheduled task the user created.
 
-### 5.9 Avatar engine
+### 5.9 Scheduled task runner
+
+- `ScheduledTask` model: id, title, trigger time or recurrence rule, task kind (`REMINDER` or `AUTOMATION`), optional payload, status, and last run result.
+- `TaskScheduler` interface in `core-model`; `service-scheduler` implements it with WorkManager one-time and periodic work.
+- Reminders post a notification and open the relevant thread when tapped. Automations invoke the agent runtime through a foreground-safe entry point.
+- Automations run only when the device is unlocked, the required permissions are present, and the safety guard approves the action class. Financial, destructive, and account-changing actions are blocked when unattended.
+- Missed work is reported to the user with the reason; exact alarm access is not requested by default.
+
+### 5.10 Conversation threads
+
+- Each session belongs to exactly one `threadType`: `MAIN` or `SIDE`.
+- The main thread is the default destination for assistant replies and memory summaries.
+- Side threads are independent contexts with their own messages, actions, and provider metadata.
+- Merging moves selected messages into the main thread after explicit confirmation and leaves an audit record in the session summary.
+
+### 5.11 Avatar engine
 
 - `AvatarRenderer` interface with two implementations: `OrbRenderer` and `CharacterRenderer`.
 - State comes from the session: idle, listening, thinking, speaking, acting, error.
 - Lip-sync uses the amplitude envelope of the audio being played.
 - Rendered in Compose; the overlay uses the same renderer at a smaller size.
 
-## 6. Data flow: voice command to action
+### 5.12 Credential vault
+
+- `CredentialVault` interface in `core-model`; implementation in `core-data` uses Android Keystore-backed AES-GCM storage separate from Room memory and DataStore settings.
+- Entry metadata: id, label, username or identifier, package name, website domain or origin, notes, timestamps. Secret field is stored encrypted and never exposed to UI state or logs.
+- `VaultGate` requires biometric or device credential authentication before secret retrieval or vault editing; the vault screen sets `FLAG_SECURE`.
+- The planner can emit only a `use_credential` intent with entry id, target package or domain, and field role. The safety guard verifies target binding and user approval, then the executor asks the vault to fill the focused field without returning the secret to the caller.
+- Secrets never enter prompts, memory, transcripts, step logs, notifications, crash reports, backups, or exports.
+- Clipboard fallback is disabled by default; when enabled it clears after a short timeout and is never readable by the agent runtime.
+
+## 6. Data flows
+
+### 6.1 Voice command to action
 
 ```
 Mic -> Live provider -> transcript -> Agent runtime
      -> screen capture -> action provider -> action JSON
      -> safety guard -> accessibility executor -> result
      -> memory log -> avatar state -> user feedback
+```
+
+### 6.2 Scheduled task to notification or action
+
+```
+User command -> scheduled task parser -> confirmation -> ScheduledTask saved
+WorkManager trigger -> unlock + permission + safety check
+     -> reminder notification OR agent runtime (unattended-safe actions only)
+     -> result saved -> notification -> chat history updated
+```
+
+### 6.3 Memory write and recall
+
+```
+User message / session end -> redaction -> extraction -> memory_items
+Next prompt -> pinned + recency + category + keyword retrieval -> token budget
+     -> persona profile + retrieved memory + recent thread messages -> provider
 ```
 
 ## 7. Threading and lifecycle
@@ -178,8 +226,10 @@ Mic -> Live provider -> transcript -> Agent runtime
 | Asset | Protection |
 | --- | --- |
 | API keys | Android Keystore-backed encrypted storage; never logged |
+| Vault credentials | Separate Keystore-backed encrypted store outside Room/DataStore; never sent to providers, prompts, memory, logs, backups, or exports |
 | Screen frames | In memory only; optional on-disk cache disabled by default |
-| Transcripts | Local database; export requires explicit user action |
+| Memory and persona | Local Room/DataStore only; excluded from cloud backup; export only on explicit user action |
+| Scheduled tasks | Local WorkManager storage; notifications contain minimal content on the lock screen |
 | Provider traffic | TLS only; custom endpoints must use HTTPS unless explicitly allowed for localhost |
 
 ## 9. Performance budgets
@@ -213,9 +263,10 @@ com.quraeshi.sarathi
 ├── feature.settings
 ├── service.accessibility
 ├── service.capture
-└── service.live
+├── service.live
+└── service.scheduler
 ```
 
 ## 11. Related decisions
 
-See `docs/adr/` for the rationale behind the stack, permissions, model routing, key storage, avatar strategy, and licensing.
+See `docs/adr/` for the rationale behind the stack, permissions, model routing, key storage, avatar strategy, persona and memory, scheduling, conversation threads, and licensing.

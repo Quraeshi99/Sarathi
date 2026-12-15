@@ -75,6 +75,7 @@ dependencies {
     implementation(project(":service-accessibility"))
     implementation(project(":service-capture"))
     implementation(project(":service-live"))
+    implementation(project(":service-scheduler"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

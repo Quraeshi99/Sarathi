@@ -33,7 +33,7 @@ core/data/               Repositories, Room, DataStore, keystore access
 core/network/            HTTP and WebSocket clients, provider adapters
 core/designsystem/       Theme, tokens, shared composables
 feature-*/               Screen-level modules with their own ViewModels
-service-*/               Accessibility, capture, and live session services
+service-*/               Accessibility, capture, live session, and scheduling services
 docs/                    Documentation and phase checklists
 ```
 

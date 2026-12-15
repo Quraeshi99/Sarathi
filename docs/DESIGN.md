@@ -30,6 +30,7 @@ Motion rules:
 ```
 Onboarding
  ├── Welcome
+ ├── Personalize (assistant name, role, user name; all optional)
  ├── Choose voice provider
  ├── Choose action provider
  ├── Permissions checklist
@@ -37,26 +38,30 @@ Onboarding
  └── Ready
 
 Home
+ ├── Thread switcher (Main chat + Side chats)
  ├── Assistant bar (text and push-to-talk)
  ├── Conversation view
  ├── Step log
  └── Quick actions
 
-Live session
- ├── Avatar and status
- ├── Transcript
- ├── Stop control
- └── Screen sharing indicator
+Scheduled
+ ├── Upcoming list
+ ├── Task detail and edit
+ └── History and missed runs
 
 Memory
  ├── Sessions list
  ├── Session detail
- └── Memory items
+ ├── Memory items by category
+ └── Assistant and user profile
 
 Settings
+ ├── Assistant identity
+ ├── Credential vault
  ├── Providers and keys
  ├── Models and voices
  ├── Avatar
+ ├── Scheduled tasks
  ├── Safety limits
  ├── Privacy and data
  └── About
@@ -67,10 +72,11 @@ Settings
 The wizard must finish in under two minutes and never block the user:
 
 1. Explain what Sarathi does and what it can access.
-2. Provider selection with a recommended preset and a "configure later" path.
-3. Permission checklist with live status and a direct shortcut to each Android settings page.
-4. Avatar choice, defaulting to the Orb.
-5. Ready screen with a first suggested command.
+2. Optional personalization: assistant name, role, user preferred name; every field has a clear default and can be changed later.
+3. Provider selection with a recommended preset and a "configure later" path.
+4. Permission checklist with live status and a direct shortcut to each Android settings page.
+5. Avatar choice, defaulting to the Orb.
+6. Ready screen with a first suggested command.
 
 Permissions are always optional at onboarding; the app remains usable in text-only, read-only mode.
 
@@ -138,13 +144,29 @@ Done
 
 Each entry has a timestamp, a status icon, and an optional expandable detail. Failed steps show the reason and the recovery attempt.
 
-## 10. Empty, loading and error states
+## 10. Threads and side chat
+
+- The chat top bar shows the active thread name and a thread switcher icon.
+- Main chat is the default; side chats appear in a bottom sheet grouped by recent activity.
+- Side chat is visually distinguished by a subtle accent border on the assistant bar and a "Side chat" label.
+- A side chat can be renamed, searched, deleted, or merged into the main chat with an explicit confirmation dialog.
+- New side chat is one tap from the thread switcher and starts with an empty composer.
+
+## 11. Scheduled tasks and reminders
+
+- Upcoming list groups tasks by Today, Tomorrow, and Later, each row showing time, title, and recurrence.
+- Running tasks show a progress indicator in the list and a stop action in the notification.
+- A missed or blocked run shows the reason in plain language and offers retry or edit.
+- Creating a reminder by voice or text opens a confirmation card showing exact time, recurrence, and a cancel action.
+- Lock-screen notifications show only the minimum content chosen by the user; sensitive details are hidden by default.
+
+## 12. Empty, loading and error states
 
 - Empty: suggested commands relevant to the current screen.
 - Loading: skeleton with the avatar in thinking state.
 - Error: plain language, one retry action, and a link to diagnostics that contains no sensitive content.
 
-## 11. Accessibility and localization
+## 13. Accessibility and localization
 
 - All interactive elements have content descriptions.
 - Minimum touch target 48 dp.
@@ -152,12 +174,13 @@ Each entry has a timestamp, a status icon, and an optional expandable detail. Fa
 - Strings live in `res/values/strings.xml`; Hindi and English ship first.
 - The avatar state is announced to screen readers.
 
-## 12. Design deliverables per phase
+## 14. Design deliverables per phase
 
 | Phase | Deliverable |
 | --- | --- |
-| 2 | Design tokens, component library, onboarding and settings screens |
+| 2 | Design tokens, component library, onboarding (including personalization), settings shell |
 | 5 | Live session layout and audio states |
 | 6 | Overlay states and interaction spec |
 | 7 | Orb and Character assets, state machine, picker |
+| 8 | Persona profile, memory manager, thread switcher, side chat, scheduled tasks screens |
 | 10 | Polish pass, accessibility audit, localization review |

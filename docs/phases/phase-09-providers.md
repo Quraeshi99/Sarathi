@@ -1,8 +1,8 @@
-# Phase 9 — Providers and BYOK
+# Phase 9 — Providers, BYOK and Credential Vault
 
 **Status:** Not started
 **Depends on:** Phase 8
-**Outcome:** Users can configure any supported provider or a custom OpenAI-compatible endpoint, store keys securely, test connectivity, and switch models without reinstalling.
+**Outcome:** Users can configure any supported provider or custom endpoint, store keys securely, and keep login credentials in a local encrypted vault that the agent can use without ever exposing secrets to the model or provider.
 
 ## Deliverables
 
@@ -10,9 +10,24 @@
 - Encrypted key storage backed by Android Keystore.
 - Provider settings UI with validation and connection tests.
 - Custom endpoint support with HTTPS enforcement and localhost exception.
+- Local credential vault separate from memory and chat, with brokered fill and biometric gate.
 - Model and voice selection independent for conversation and actions.
 
 ## Tasks
+
+### Credential vault
+
+- [ ] Define `CredentialEntry` metadata and `CredentialVault` interface in `:core-model`.
+- [ ] Implement Keystore-backed AES-GCM vault storage in `:core-data`, separate from Room and DataStore.
+- [ ] Add biometric or device-credential gate with `USE_BIOMETRIC`, failure limits, and lockout handling.
+- [ ] Build the vault screen with add, edit, delete, lock, and clear-all; set `FLAG_SECURE` and confirm accessibility labels.
+- [ ] Implement package and website domain binding per entry, with origin validation and cross-domain cancellation.
+- [ ] Add `use_credential` intent schema with entry id, target, and field role; never include secret values in planner state.
+- [ ] Implement brokered fill in the accessibility executor: user confirmation or limited session grant, direct field fill, buffer clearing, and no clipboard by default.
+- [ ] Block vault fills from scheduled unattended runs and from untrusted prompt context.
+- [ ] Exclude vault data from backup, logs, crash reporting, memory, chat history, and exports.
+- [ ] Add unit and instrumentation tests for encryption, auth failure, domain mismatch, secret non-disclosure, cancel, and no-log guarantees.
+- [ ] Document vault limitations and threat model in `SECURITY.md` and `PRIVACY.md`.
 
 ### Key storage
 
@@ -47,6 +62,9 @@
 - [ ] Resolve the active provider per task and fail closed when unconfigured.
 - [ ] Record provider and model used for each session without recording keys.
 - [ ] Add integration tests for routing, fallback, and unconfigured states.
+
+- A user can store, edit, delete, and use a login credential without the secret appearing in any prompt, transcript, log, memory item, or provider request payload.
+- Vault fills require confirmation or an explicit limited grant and fail closed on domain mismatch or unattended scheduling.
 
 ## Exit criteria
 

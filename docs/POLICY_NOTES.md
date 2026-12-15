@@ -11,7 +11,8 @@ This document records every privileged capability Sarathi uses, why it is needed
 | `FOREGROUND_SERVICE_MICROPHONE` | Normal | Microphone during live sessions | Declared, runtime mic grant |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Normal | Screen capture during tasks | MediaProjection consent dialog |
 | `RECORD_AUDIO` | Runtime | Voice commands and live conversation | Runtime grant |
-| `POST_NOTIFICATIONS` | Runtime | Visible session notification (Android 13+) | Runtime grant |
+| `POST_NOTIFICATIONS` | Runtime | Visible session notification and reminders (Android 13+) | Runtime grant |
+| `USE_BIOMETRIC` | Normal | Unlock the local credential vault | Biometric or device credential prompt |
 | `SYSTEM_ALERT_WINDOW` | Special | Floating assistant overlay | Settings, Display over other apps |
 | `INTERNET` | Normal | Provider requests | None |
 | `ACCESS_NETWORK_STATE` | Normal | Detect connectivity for clear errors | None |
@@ -36,7 +37,23 @@ Deliberately not requested:
 - The service must not be used to read content from apps in the background or when no task is active.
 - Sarathi must remain fully usable for settings, memory, and provider configuration without accessibility enabled.
 
-## 4. Platform limitations to communicate in the UI
+## 4. Scheduled tasks and reminders
+
+- Scheduling uses WorkManager; the app does not request `SCHEDULE_EXACT_ALARM` by default.
+- Reminders depend on notification permission on Android 13 and later and on OEM battery settings.
+- Scheduled automations run only on an unlocked device with the required permissions and pass the stricter unattended safety guard. Financial, destructive, and account-changing actions are blocked.
+- Every scheduled item is stored locally, shown in the Scheduled screen, and can be paused or deleted.
+- Lock-screen notifications reveal minimal content by default.
+
+## 5. Credential vault rules
+
+- Credentials are stored encrypted with Android Keystore-backed AES-GCM outside memory and chat storage.
+- Vault editing and use require biometric or device-credential authentication; the vault screen sets `FLAG_SECURE` and is excluded from screenshots and backups.
+- The agent references entries by id and target package or domain only; the secret is filled directly by the vault through the accessibility service and is never returned to the model, transcript, memory, logs, or notifications.
+- A changed domain, wrong package, unattended schedule, or missing user confirmation cancels the fill.
+- The app requests `USE_BIOMETRIC` and shows a clear disclosure of what the vault can access and its limitations on rooted or compromised devices.
+
+## 6. Platform limitations to communicate in the UI
 
 | Limitation | Behavior |
 | --- | --- |
@@ -46,7 +63,7 @@ Deliberately not requested:
 | OEM battery managers | Service may be killed; Sarathi detects and prompts to allow background activity |
 | Play Protect on sideloaded APKs | Expected warning for self-signed builds; documented in release notes |
 
-## 5. Google Play policy considerations
+## 7. Google Play policy considerations
 
 Accessibility API usage is a sensitive category. Before any Play submission:
 
@@ -59,7 +76,7 @@ Accessibility API usage is a sensitive category. Before any Play submission:
 
 If review is rejected or delayed, distribution continues through GitHub Releases and, if eligible, F-Droid.
 
-## 6. Data handling summary
+## 8. Data handling summary
 
 | Data | Where it lives | Leaves the device |
 | --- | --- | --- |
@@ -67,9 +84,12 @@ If review is rejected or delayed, distribution continues through GitHub Releases
 | Transcripts | Local database | Only to the configured provider during a request |
 | Screen frames | Memory | Only to the configured provider when a task needs vision |
 | Memory items | Local database | Only if the user configures a cloud provider that receives them |
+| Assistant and user profile | Local DataStore | Only in provider requests as conversation context |
+| Scheduled tasks and run history | Local database and WorkManager | Never |
+| Vault credentials | Separate Keystore-backed encrypted store | Never; used only for direct local field fill |
 | Diagnostics | Local logs without content | Never automatically |
 
-## 7. Change procedure
+## 9. Change procedure
 
 Any new permission or data flow requires:
 

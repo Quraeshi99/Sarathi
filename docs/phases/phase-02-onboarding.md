@@ -16,14 +16,16 @@
 
 ### Settings foundation
 
-- [ ] Define `UserSettings` model: provider choices, model names, voice, avatar type, onboarding completion, safety limits.
-- [ ] Implement `SettingsRepository` backed by DataStore with `Flow` observation.
-- [ ] Add unit tests for defaults, updates, and corrupt-data recovery.
+- [ ] Define `AssistantProfile` in `:core-model`: assistant name, role, tone, custom instructions, and user preferred name.
+- [ ] Define `UserSettings` model: provider choices, model names, voice, avatar type, assistant profile, onboarding completion, safety limits.
+- [ ] Implement `SettingsRepository` backed by DataStore with `Flow` observation for settings and assistant profile.
+- [ ] Add unit tests for defaults, updates, missing profile fallback, and corrupt-data recovery.
 - [ ] Store onboarding completion and skip any completed step on relaunch.
 
 ### Onboarding
 
 - [ ] Build Welcome screen explaining capabilities and limits with a Get started action.
+- [ ] Build Personalize step for assistant name, assistant role, tone, and user preferred name; all fields optional and skippable.
 - [ ] Build voice provider selection step with provider cards and a Configure later option.
 - [ ] Build action provider selection step with the same structure.
 - [ ] Build permissions checklist showing live status for accessibility, microphone, notifications, overlay, and screen capture.
@@ -44,15 +46,16 @@
 
 ### Settings
 
-- [ ] Build the Settings shell with sections: Providers and keys, Models and voices, Avatar, Safety limits, Privacy and data, About.
+- [ ] Build the Settings shell with sections: Assistant identity, Providers and keys, Models and voices, Avatar, Scheduled tasks, Safety limits, Privacy and data, About.
+- [ ] Build Assistant identity settings screen editing the assistant profile with live preview and save.
 - [ ] Add placeholder destinations for sections delivered in later phases.
 - [ ] Add an About screen with version, license, and source link.
-- [ ] Add unit tests for settings view models and UI tests for section navigation.
+- [ ] Add unit tests for settings view models and UI tests for section navigation and profile persistence.
 
 ## Exit criteria
 
 - A new user can finish onboarding in under two minutes without granting any permission.
-- Settings survive process death and app restart.
+- Settings and the assistant profile survive process death and app restart.
 - Text-only mode remains usable with all permissions denied.
 - All screens have previews and accessibility labels.
 - CI is green and manual smoke test passes on the reference device.

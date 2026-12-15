@@ -11,8 +11,10 @@ Sarathi is an open-source Android application. It has no developer-operated back
 | Voice recordings and transcripts | Understand commands and hold live conversations | Local database; audio is not stored by default |
 | Screen frames | Let the action model see the current screen | Processed in memory; not stored by default |
 | Task steps and action log | Show what the assistant did and support recovery | Local database |
-| Memory items | Remember user preferences and recurring tasks | Local database |
+| Memory items | Remember user preferences, relationships, routines, and recurring tasks | Local database |
+| Scheduled tasks and reminders | Deliver local reminders and user-approved automations | Local database and WorkManager |
 | Provider API keys and settings | Authenticate requests to the provider chosen by the user | Android Keystore-backed encrypted storage |
+| Vault credentials | Sign in to apps and websites on user request | Separate Android Keystore-backed encrypted store; never sent to the developer or AI provider |
 | Diagnostics | Help the user troubleshoot failures | Local only; no content or secrets |
 
 The app does not request location, contacts, SMS, call logs, or external storage access.
@@ -42,7 +44,9 @@ Full details are in `docs/POLICY_NOTES.md`.
 ## 4. User control
 
 - Every capability can be revoked in Android settings; the app degrades gracefully when a permission is missing.
-- Sessions, transcripts, and memory items can be deleted in the app.
+- Sessions, transcripts, memory items, assistant and user profiles, scheduled tasks, and vault entries can be deleted in the app.
+- Vault credentials are never included in provider requests, chat history, memory, logs, notifications, or exports.
+- No chat history, memory, or scheduled task is synced to a cloud service by the developer; all of it stays on the device unless included in a provider request.
 - Uninstalling the app removes its local database. Keystore entries are removed by the operating system.
 - No data is retained by the developer because none is received.
 

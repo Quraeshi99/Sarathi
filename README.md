@@ -24,7 +24,11 @@ The project is inspired by the idea of desktop agent tools such as Opensky and O
 - Two-brain model routing: a realtime voice model for conversation and a vision model for precise actions
 - Selectable voice and model providers, with a setup wizard and no forced defaults
 - Avatar system with two options: a lightweight **Orb** and an animated **2D Character** with lip-sync
-- Sessions and long-term memory
+- Named assistant persona and user profile with configurable role, tone, and instructions
+- Local-only chat history and long-term memory with review, export, and deletion controls
+- Main chat plus parallel side chats with explicit merge
+- Local scheduled reminders and user-approved tasks with fail-closed safety
+- Local encrypted credential vault with biometric lock and brokered fill so passwords never reach the model or provider
 - Floating assistant overlay
 
 ## Platform requirements

@@ -34,4 +34,5 @@ include(
     ":service-accessibility",
     ":service-capture",
     ":service-live",
+    ":service-scheduler",
 )

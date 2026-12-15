@@ -19,6 +19,10 @@ This directory records significant technical decisions for Sarathi. Each record 
 | [0011](0011-single-action-schema.md) | Single shared action schema | Accepted |
 | [0012](0012-live-audio-websocket.md) | Live audio over WebSocket | Accepted |
 | [0013](0013-custom-endpoint-policy.md) | Custom endpoint policy | Accepted |
+| [0014](0014-local-first-persona-memory.md) | Local-first persona and memory model | Accepted |
+| [0015](0015-local-scheduling-workmanager.md) | Local scheduling with WorkManager | Accepted |
+| [0016](0016-conversation-threads.md) | Main and side conversation threads | Accepted |
+| [0017](0017-local-credential-vault.md) | Local credential vault with brokered fill | Accepted |
 
 ## Creating a record
 

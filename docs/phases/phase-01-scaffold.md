@@ -35,7 +35,7 @@
 - [x] Create `:core-network` with HTTP client and provider interface placeholders.
 - [x] Create `:core-designsystem` with Material 3 theme and tokens from `docs/DESIGN.md`.
 - [x] Create `feature-*` modules: onboarding, chat, live, overlay, avatar, memory, settings.
-- [x] Create `service-*` modules: accessibility, capture, live.
+- [x] Create `service-*` modules: accessibility, capture, live, scheduler.
 - [x] Add module dependency rules to the build and verify no feature depends on another feature.
 
 ### Quality gates

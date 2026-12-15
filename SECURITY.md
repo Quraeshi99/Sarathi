@@ -33,6 +33,7 @@ Out of scope:
 | Asset | Control |
 | --- | --- |
 | API keys | Stored in Android Keystore-backed encrypted storage; never logged, included in diagnostics, or committed |
+| Vault credentials | Separate Keystore-backed encrypted store outside Room/DataStore; biometric gate; never sent to providers, prompts, memory, logs, backups, or exports |
 | Screen content | Processed in memory; on-disk frame caching disabled by default |
 | Transcripts and memory | Local app-private storage; export only on explicit user action |
 | Provider traffic | TLS only; cleartext permitted only for explicit localhost endpoints |
@@ -50,6 +51,8 @@ The following are security-relevant and must have tests:
 - Require confirmation before sending messages, making purchases, changing account settings, or deleting content.
 - Enforce step and time budgets and honor the stop control immediately.
 - Stop capture and microphone when a session ends, the app is killed, or permission is revoked.
+- Run scheduled automations only on an unlocked device with required permissions, block financial, destructive, and account-changing actions unattended, and fail closed with a user-visible reason.
+- Broker vault fills by entry id and verified package or domain with explicit user approval or a limited grant; never return secrets to the planner and cancel on target mismatch or unattended scheduling.
 
 ## 5. Dependency and release security
 

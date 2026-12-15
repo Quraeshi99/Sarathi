@@ -28,6 +28,10 @@
 | Live session | Session start and stop, microphone release, reconnection, error surfacing |
 | Provider adapters | Request shape, streaming parse, auth failure, rate limit, timeout |
 | Memory | Session persistence, summarization, deletion, export |
+| Persona and context | Assistant name, role, tone, user profile injection, token budget truncation, side-thread isolation |
+| Threads | Main and side chat creation, switching, search, merge audit, deletion |
+| Scheduler | Recurrence and time zone math, pause and resume, reminder delivery, unlocked-device check, blocked unattended actions |
+| Credential vault | Encryption, biometric gate, domain and package binding, secret non-disclosure, cancelled fills, no-log guarantees |
 | Avatar | State transitions, fallback to Orb on asset failure |
 
 ## 4. Test data rules
@@ -59,6 +63,11 @@ Emulators cover API 26, 30, 33, and 36 for UI tests. Instrumented service tests 
 8. Kill the app from recents during a task; verify no microphone or projection leak.
 9. Verify overlay stop control works during an action.
 10. Verify memory deletion removes sessions and summaries.
+11. Schedule a one-time reminder two minutes ahead; verify delivery, notification actions, and history entry.
+12. Schedule an unattended automation; verify it fails closed with a clear reason when the screen is locked or permissions are missing.
+13. Switch between main and side chat; verify context isolation and explicit merge confirmation.
+14. Save a test credential in the vault, fill it into a test login form after confirmation, and verify the secret never appears in chat, memory, logs, or screen capture.
+15. Attempt a vault fill on a mismatched domain and during a locked screen; verify both are cancelled.
 
 ## 7. Regression policy
 

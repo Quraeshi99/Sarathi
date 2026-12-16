@@ -18,9 +18,9 @@
 
 - [ ] Define Room entities for sessions, messages, actions, memory items, and scheduled tasks with indices and foreign keys.
 - [x] Add `threadType` (`MAIN` or `SIDE`), title, and summary to sessions.
-- [ ] Add category, pinned flag, source session, timestamps, and optional expiry to memory items.
+- [x] Add category, pinned flag, source session, timestamps, and optional expiry to memory items.
 - [ ] Implement DAOs with paging for session lists, messages, memory lists, and scheduled tasks (the session list is limited, not paged yet).
-- [ ] Implement migrations from version 1 onward and export the schema directory.
+- [x] Implement migrations from version 1 onward and export the schema directory (version 2 adds `memory_items`, with a JVM migration test on real SQLite).
 - [x] Implement repository interfaces in `:core-data` and Room implementations with injected dispatchers.
 - [ ] Add unit tests for CRUD, ordering, paging boundaries, cascade delete, and migration.
 - [x] Verify Room databases and DataStore files are excluded from cloud backup (`android:allowBackup="false"`).

@@ -10,6 +10,7 @@ The format follows Keep a Changelog and the project uses semantic versioning.
 
 - Appearance settings: light, dark and system mode plus seven Material 3 palettes (wallpaper, Sarathi indigo, violet, ocean, forest, sunset, rose) generated from seed colours, applied live across the app, persisted in DataStore, and verified for WCAG AA contrast in unit tests.
 - Settings now hosts a Memory section for persona and saved facts, and the bottom navigation shows History instead of Memory.
+- Memory store schema: `memory_items` with category, pinned flag, source session, timestamps and optional expiry, a `MemoryDao`, database version 2 with a `1 -> 2` migration, the exported `2.json` schema, and a JVM migration test that runs the same SQL on real SQLite.
 - Repository documentation: product definition, architecture, design, roadmap, phase checklists, development guide, testing strategy, release guide, permission and policy notes.
 - Architecture decision records for stack, modularity, accessibility control, screen capture, dual-brain model routing, key storage, avatar strategy, memory, licensing, action schema, and live audio transport.
 - Repository policies: privacy policy, security policy, contributing guide, changelog, and agent rules.

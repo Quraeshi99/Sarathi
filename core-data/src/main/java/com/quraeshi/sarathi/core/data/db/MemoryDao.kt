@@ -1,0 +1,48 @@
+package com.quraeshi.sarathi.core.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+/** Read and write access to the memory store. */
+@Dao
+interface MemoryDao {
+    @Insert
+    suspend fun insert(item: MemoryItemEntity): Long
+
+    /** Every memory that has not expired yet, pinned first and then newest first. */
+    @Query(
+        """
+        SELECT * FROM memory_items
+         WHERE expiresAt IS NULL OR expiresAt > :now
+         ORDER BY pinned DESC, createdAt DESC, id DESC
+        """,
+    )
+    fun observeActive(now: Long): Flow<List<MemoryItemEntity>>
+
+    /** Case-insensitive substring search over the memory text. */
+    @Query(
+        """
+        SELECT * FROM memory_items
+         WHERE content LIKE '%' || :query || '%' COLLATE NOCASE
+         ORDER BY pinned DESC, createdAt DESC, id DESC
+        """,
+    )
+    fun search(query: String): Flow<List<MemoryItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM memory_items")
+    suspend fun count(): Int
+
+    @Query("UPDATE memory_items SET pinned = :pinned WHERE id = :id")
+    suspend fun setPinned(
+        id: Long,
+        pinned: Boolean,
+    )
+
+    @Query("DELETE FROM memory_items WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM memory_items")
+    suspend fun deleteAll()
+}

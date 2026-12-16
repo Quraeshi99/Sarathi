@@ -27,4 +27,10 @@ class ConversationConverters {
 
     @TypeConverter
     fun fromStepOutcome(value: StepOutcome?): String? = value?.name
+
+    @TypeConverter
+    fun toMemoryCategory(value: String?): MemoryCategory? = value?.let { MemoryCategory.valueOf(it) }
+
+    @TypeConverter
+    fun fromMemoryCategory(value: MemoryCategory?): String? = value?.name
 }

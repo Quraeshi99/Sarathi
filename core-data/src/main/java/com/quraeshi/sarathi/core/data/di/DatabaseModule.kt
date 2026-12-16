@@ -2,6 +2,8 @@ package com.quraeshi.sarathi.core.data.di
 
 import android.content.Context
 import androidx.room.Room
+import com.quraeshi.sarathi.core.data.db.MIGRATION_1_2
+import com.quraeshi.sarathi.core.data.db.MemoryDao
 import com.quraeshi.sarathi.core.data.db.MessageDao
 import com.quraeshi.sarathi.core.data.db.SarathiDatabase
 import com.quraeshi.sarathi.core.data.db.SessionDao
@@ -29,10 +31,14 @@ object DatabaseModule {
     ): SarathiDatabase =
         Room
             .databaseBuilder(context, SarathiDatabase::class.java, DATABASE_NAME)
+            .addMigrations(MIGRATION_1_2)
             .build()
 
     @Provides
     fun provideSessionDao(database: SarathiDatabase): SessionDao = database.sessionDao()
+
+    @Provides
+    fun provideMemoryDao(database: SarathiDatabase): MemoryDao = database.memoryDao()
 
     @Provides
     fun provideMessageDao(database: SarathiDatabase): MessageDao = database.messageDao()

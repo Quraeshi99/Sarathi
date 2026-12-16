@@ -8,8 +8,13 @@ import androidx.room.TypeConverters
  * The on-device database. Everything Sarathi remembers lives here and never leaves the phone.
  */
 @Database(
-    entities = [SessionEntity::class, MessageEntity::class, StepEntity::class],
-    version = 1,
+    entities = [
+        SessionEntity::class,
+        MessageEntity::class,
+        StepEntity::class,
+        MemoryItemEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(ConversationConverters::class)
@@ -19,4 +24,6 @@ abstract class SarathiDatabase : RoomDatabase() {
     abstract fun messageDao(): MessageDao
 
     abstract fun stepDao(): StepDao
+
+    abstract fun memoryDao(): MemoryDao
 }

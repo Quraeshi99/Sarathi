@@ -19,7 +19,7 @@
 - [ ] Define Room entities for sessions, messages, actions, memory items, and scheduled tasks with indices and foreign keys.
 - [x] Add `threadType` (`MAIN` or `SIDE`), title, and summary to sessions.
 - [x] Add category, pinned flag, source session, timestamps, and optional expiry to memory items.
-- [ ] Implement DAOs with paging for session lists, messages, memory lists, and scheduled tasks (the session list is limited, not paged yet).
+- [ ] Implement DAOs with paging for session lists, messages, memory lists, and scheduled tasks (the session and memory lists are limited, not paged yet).
 - [x] Implement migrations from version 1 onward and export the schema directory (version 2 adds `memory_items`, with a JVM migration test on real SQLite).
 - [x] Implement repository interfaces in `:core-data` and Room implementations with injected dispatchers.
 - [ ] Add unit tests for CRUD, ordering, paging boundaries, cascade delete, and migration.
@@ -36,7 +36,7 @@
 ### Memory
 
 - [ ] Parse explicit memory commands such as "remember that..." and create or update a memory item with visible confirmation.
-- [ ] Redact API keys, passwords, and protected field values before any memory or transcript write.
+- [ ] Redact API keys, passwords, and protected field values before any memory or transcript write (memory writes are redacted; transcript writes are not yet).
 - [ ] Generate a bounded session summary after a session ends, with a local fallback on provider failure.
 - [ ] Extract durable memory items by category: identity, preference, relationship, routine, task, fact.
 - [ ] Resolve memory conflicts using pinned priority and recency; add tests for update and conflict cases.

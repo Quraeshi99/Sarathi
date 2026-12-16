@@ -1,5 +1,8 @@
 package com.quraeshi.sarathi.core.data.db
 
+import java.io.File
+import java.sql.Connection
+import java.sql.DriverManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -11,9 +14,6 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.io.File
-import java.sql.Connection
-import java.sql.DriverManager
 
 /**
  * Verifies the version 1 to 2 migration against a real SQLite database.
@@ -233,11 +233,10 @@ class MemoryMigrationTest {
             when (character) {
                 '(' -> depth++
                 ')' -> depth--
-                ',' ->
-                    if (depth == 0) {
-                        parts += body.substring(start, index)
-                        start = index + 1
-                    }
+                ',' -> if (depth == 0) {
+                    parts += body.substring(start, index)
+                    start = index + 1
+                }
             }
         }
         parts += body.substring(start)

@@ -17,7 +17,7 @@ interface MemoryDao {
         SELECT * FROM memory_items
          WHERE expiresAt IS NULL OR expiresAt > :now
          ORDER BY pinned DESC, createdAt DESC, id DESC
-        """,
+        """
     )
     fun observeActive(now: Long): Flow<List<MemoryItemEntity>>
 
@@ -27,7 +27,7 @@ interface MemoryDao {
         SELECT * FROM memory_items
          WHERE content LIKE '%' || :query || '%' COLLATE NOCASE
          ORDER BY pinned DESC, createdAt DESC, id DESC
-        """,
+        """
     )
     fun search(query: String): Flow<List<MemoryItemEntity>>
 

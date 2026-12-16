@@ -2,14 +2,16 @@ package com.quraeshi.sarathi.core.data.di
 
 import android.content.Context
 import androidx.room.Room
-import com.quraeshi.sarathi.core.data.db.MIGRATION_1_2
 import com.quraeshi.sarathi.core.data.db.MemoryDao
 import com.quraeshi.sarathi.core.data.db.MessageDao
+import com.quraeshi.sarathi.core.data.db.MIGRATION_1_2
 import com.quraeshi.sarathi.core.data.db.SarathiDatabase
 import com.quraeshi.sarathi.core.data.db.SessionDao
 import com.quraeshi.sarathi.core.data.db.StepDao
 import com.quraeshi.sarathi.core.data.repository.ConversationRepository
+import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import com.quraeshi.sarathi.core.data.repository.RoomConversationRepository
+import com.quraeshi.sarathi.core.data.repository.RoomMemoryRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -54,4 +56,8 @@ abstract class DatabaseBindingModule {
     @Binds
     @Singleton
     abstract fun bindConversationRepository(implementation: RoomConversationRepository): ConversationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMemoryRepository(implementation: RoomMemoryRepository): MemoryRepository
 }

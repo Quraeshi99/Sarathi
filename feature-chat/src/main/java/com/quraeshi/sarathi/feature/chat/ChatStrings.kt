@@ -19,6 +19,14 @@ interface ChatStrings {
     fun stopped(): String
 
     fun declined(): String
+
+    fun memorySaved(redacted: Boolean): String
+
+    fun memoryRejected(): String
+
+    fun memoryFailed(): String
+
+    fun memoryForgotten(): String
 }
 
 /** Resource-backed implementation used in the app. */
@@ -33,6 +41,17 @@ class AndroidChatStrings
         override fun stopped(): String = context.getString(R.string.chat_stopped)
 
         override fun declined(): String = context.getString(R.string.chat_declined)
+
+        override fun memorySaved(redacted: Boolean): String =
+            context.getString(
+                if (redacted) R.string.chat_memory_saved_redacted else R.string.chat_memory_saved,
+            )
+
+        override fun memoryRejected(): String = context.getString(R.string.chat_memory_rejected)
+
+        override fun memoryFailed(): String = context.getString(R.string.chat_memory_failed)
+
+        override fun memoryForgotten(): String = context.getString(R.string.chat_memory_forgotten)
     }
 
 /** Binds the chat strings to their Android implementation. */

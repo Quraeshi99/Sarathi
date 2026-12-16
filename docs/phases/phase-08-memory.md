@@ -1,6 +1,6 @@
 # Phase 8 — Persona, Memory, Threads and Scheduling
 
-**Status:** In progress — storage foundation and chat history landed; persona, memory extraction, threads and scheduling pending
+**Status:** In progress — storage foundation, chat history and explicit memory landed; persona, automatic extraction, threads and scheduling pending
 **Depends on:** Phase 7
 **Outcome:** A persistent, local-only personal assistant: named persona, chat history, main and side threads, long-term memory, and scheduled reminders and tasks.
 
@@ -35,7 +35,7 @@
 
 ### Memory
 
-- [ ] Parse explicit memory commands such as "remember that..." and create or update a memory item with visible confirmation.
+- [x] Parse explicit memory commands such as "remember that..." and create or update a memory item with visible confirmation (creates a new item and shows an undoable card; updating an existing item is not implemented yet).
 - [ ] Redact API keys, passwords, and protected field values before any memory or transcript write (memory writes are redacted; transcript writes are not yet).
 - [ ] Generate a bounded session summary after a session ends, with a local fallback on provider failure.
 - [ ] Extract durable memory items by category: identity, preference, relationship, routine, task, fact.
@@ -46,7 +46,7 @@
 - [ ] Build assistant and user profile screens backed by local storage.
 - [ ] Implement delete-all with confirmation and verified removal from all related tables.
 - [ ] Implement export of memory and chat history to a user-chosen file after explicit confirmation.
-- [ ] Add unit and UI tests for extraction, retrieval ranking, redaction, deletion, and export.
+- [ ] Add unit and UI tests for extraction, retrieval ranking, redaction, deletion, and export (the intent parser and the redactor have JVM tests; the memory screen, ranking and export do not yet).
 
 ### Chat history and threads
 

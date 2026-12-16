@@ -26,6 +26,21 @@ data class PendingConfirmation(
     val reason: String,
 )
 
+/**
+ * The result of a "remember ..." request, shown above the conversation.
+ *
+ * It carries the id so the card can offer an undo without a second database read, and the stored
+ * text so the user sees exactly what was kept after redaction.
+ */
+data class MemoryNotice(
+    val memoryId: Long?,
+    val text: String,
+    val redacted: Boolean,
+) {
+    val saved: Boolean
+        get() = memoryId != null
+}
+
 /** Everything the home screen renders. */
 data class HomeUiState(
     val input: String = "",
@@ -35,4 +50,5 @@ data class HomeUiState(
     val listening: Boolean = false,
     val accessibilityEnabled: Boolean = false,
     val pendingConfirmation: PendingConfirmation? = null,
+    val memoryNotice: MemoryNotice? = null,
 )

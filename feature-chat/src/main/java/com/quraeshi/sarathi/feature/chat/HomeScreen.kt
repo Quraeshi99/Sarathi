@@ -78,6 +78,8 @@ fun HomeScreen(
         onOpenAccessibilitySettings = onOpenAccessibilitySettings,
         onConfirm = viewModel::onApprove,
         onDecline = viewModel::onDecline,
+        onMemoryUndo = viewModel::onMemoryUndo,
+        onMemoryDismiss = viewModel::onMemoryDismiss,
         modifier = modifier,
     )
 }
@@ -97,6 +99,8 @@ fun HomeContent(
     onOpenAccessibilitySettings: () -> Unit,
     onConfirm: () -> Unit,
     onDecline: () -> Unit,
+    onMemoryUndo: () -> Unit = {},
+    onMemoryDismiss: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -139,6 +143,13 @@ fun HomeContent(
         ) {
             if (!state.accessibilityEnabled) {
                 AccessibilityGuide(onOpenAccessibilitySettings = onOpenAccessibilitySettings)
+            }
+            state.memoryNotice?.let { notice ->
+                MemoryNoticeCard(
+                    notice = notice,
+                    onUndo = onMemoryUndo,
+                    onDismiss = onMemoryDismiss,
+                )
             }
             if (state.messages.isEmpty()) {
                 EmptyConversation(
@@ -206,6 +217,69 @@ private fun ConfirmationDialog(
             TextButton(onClick = onDecline) { Text(stringResource(R.string.home_confirm_decline)) }
         },
     )
+}
+
+/**
+ * Confirms what a "remember ..." message stored.
+ *
+ * It shows the exact text that reached the database, because the redactor may have replaced part
+ * of it, and it offers an undo while the confirmation is still on screen.
+ */
+@Composable
+private fun MemoryNoticeCard(
+    notice: MemoryNotice,
+    onUndo: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(modifier = Modifier.padding(SarathiDimens.SpacingMd)) {
+            Text(
+                text =
+                    stringResource(
+                        if (notice.saved) {
+                            R.string.home_memory_saved_title
+                        } else {
+                            R.string.home_memory_rejected_title
+                        },
+                    ),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            if (notice.text.isNotEmpty()) {
+                Text(
+                    text = notice.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = SarathiDimens.SpacingXs),
+                )
+            }
+            if (notice.redacted) {
+                Text(
+                    text = stringResource(R.string.home_memory_masked),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = SarathiDimens.SpacingXs),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                if (notice.saved) {
+                    TextButton(onClick = onUndo) {
+                        Text(stringResource(R.string.home_memory_undo))
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.home_memory_dismiss))
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -490,6 +564,40 @@ internal fun HomeEmptyPreview() {
     SarathiTheme(dynamicColor = false) {
         HomeContent(
             state = HomeUiState(accessibilityEnabled = true),
+            onInputChange = {},
+            onSend = {},
+            onStop = {},
+            onMicClick = {},
+            onSuggestionSelected = {},
+            onNewChat = {},
+            onOpenSettings = {},
+            onOpenAccessibilitySettings = {},
+            onConfirm = {},
+            onDecline = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+internal fun HomeMemoryNoticePreview() {
+    SarathiTheme(dynamicColor = false) {
+        HomeContent(
+            state =
+                HomeUiState(
+                    messages =
+                        listOf(
+                            ChatMessage(1, "remember that I like filter coffee", fromUser = true),
+                            ChatMessage(2, "Saved to memory.", fromUser = false),
+                        ),
+                    accessibilityEnabled = true,
+                    memoryNotice =
+                        MemoryNotice(
+                            memoryId = 7,
+                            text = "I like filter coffee",
+                            redacted = false,
+                        ),
+                ),
             onInputChange = {},
             onSend = {},
             onStop = {},

@@ -111,17 +111,26 @@ class HomeViewModel
             }
         }
 
-        /** Clears the conversation so the next message starts a fresh one. */
+        /**
+         * Clears the screen at once and starts a fresh conversation.
+         *
+         * The visible state is reset before the database call so a tap on "new chat" can never be
+         * swallowed by a slow write, and the previous conversation is closed afterwards.
+         */
         fun onNewChat() {
             if (task?.isActive == true) {
                 return
             }
-            viewModelScope.launch {
-                activeSession.startNewChat()
-                _state.update { current ->
-                    current.copy(steps = emptyList(), pendingConfirmation = null)
-                }
+            _state.update { current ->
+                current.copy(
+                    input = "",
+                    messages = emptyList(),
+                    steps = emptyList(),
+                    running = false,
+                    pendingConfirmation = null,
+                )
             }
+            viewModelScope.launch { activeSession.startNewChat() }
         }
 
         fun onApprove() {

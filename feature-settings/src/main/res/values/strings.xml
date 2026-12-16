@@ -58,4 +58,24 @@
     <string name="screen_debug_unknown_app">unknown</string>
     <string name="screen_debug_secure">This screen is protected. I stay out of password fields.</string>
     <string name="screen_debug_empty">Nothing readable yet. Open an app, then tap refresh.</string>
+    <string name="settings_section_memory">Memory</string>
+    <string name="settings_section_memory_description">Persona, saved facts and preferences Sarathi keeps about you.</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_back">Back</string>
+    <string name="appearance_mode">Mode</string>
+    <string name="appearance_mode_system">System</string>
+    <string name="appearance_mode_light">Light</string>
+    <string name="appearance_mode_dark">Dark</string>
+    <string name="appearance_palette">Colour palette</string>
+    <string name="appearance_palette_wallpaper">Wallpaper (Material You)</string>
+    <string name="appearance_palette_sarathi">Sarathi indigo</string>
+    <string name="appearance_palette_violet">Violet</string>
+    <string name="appearance_palette_ocean">Ocean</string>
+    <string name="appearance_palette_forest">Forest</string>
+    <string name="appearance_palette_sunset">Sunset</string>
+    <string name="appearance_palette_rose">Rose</string>
+    <string name="appearance_hint">Wallpaper colours follow your Material You palette and change with your wallpaper.</string>
+    <string name="appearance_wallpaper_unavailable">Wallpaper colours need Android 12 or newer. Every other palette works on this phone.</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_appearance_description">Light or dark mode, and every Material 3 colour palette.</string>
 </resources>

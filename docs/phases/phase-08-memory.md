@@ -53,6 +53,7 @@
 - [x] Record every session with provider and model metadata, thread type, start and end time, and outcome (provider and model stay null until Phase 9).
 - [x] Record messages with role, content, timestamp, and available metadata.
 - [x] Record agent steps with action, result, and failure reason, excluding sensitive content.
+- [x] List stored conversations in a History tab with previews, resume and two-step delete, and keep persona memory under Settings > Memory.
 - [ ] Build searchable chat history with date grouping and thread filter.
 - [ ] Build the thread switcher showing main chat and side chats.
 - [ ] Implement side chat creation, rename, deletion, and search.

@@ -45,4 +45,6 @@ data class UserSettings(
     val onboardingStep: OnboardingStep = OnboardingStep.WELCOME,
     val onboardingCompleted: Boolean = false,
     val safetyLimits: SafetyLimits = SafetyLimits(),
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val appTheme: AppTheme = AppTheme.DYNAMIC,
 )

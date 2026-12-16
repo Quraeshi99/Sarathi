@@ -5,9 +5,11 @@ import com.quraeshi.sarathi.core.model.domain.AvatarChoice
 import com.quraeshi.sarathi.core.model.domain.RoutingMode
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
 import com.quraeshi.sarathi.core.model.profile.AssistantRole
+import com.quraeshi.sarathi.core.model.settings.AppTheme
 import com.quraeshi.sarathi.core.model.settings.OnboardingStep
 import com.quraeshi.sarathi.core.model.settings.ProviderSelection
 import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -180,5 +182,13 @@ private class FakeSettingsRepository(
 
     override suspend fun updateSafetyLimits(limits: SafetyLimits) {
         state.update { it.copy(safetyLimits = limits) }
+    }
+
+    override suspend fun updateThemeMode(mode: ThemeMode) {
+        state.update { it.copy(themeMode = mode) }
+    }
+
+    override suspend fun updateAppTheme(theme: AppTheme) {
+        state.update { it.copy(appTheme = theme) }
     }
 }

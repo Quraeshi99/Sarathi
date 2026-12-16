@@ -39,14 +39,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiDimens
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
 
-/** Chat history and saved conversations, all stored on this phone. */
+/** Chat history, stored only on this phone. */
 @Composable
-fun MemoryRoute(
+fun HistoryRoute(
     onOpenConversation: () -> Unit,
-    viewModel: MemoryViewModel = hiltViewModel(),
+    viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    MemoryScreen(
+    HistoryScreen(
         state = state,
         onOpen = { item ->
             viewModel.open(item.id)
@@ -60,8 +60,8 @@ fun MemoryRoute(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MemoryScreen(
-    state: MemoryUiState,
+fun HistoryScreen(
+    state: HistoryUiState,
     onOpen: (ConversationItem) -> Unit,
     onDeleteRequested: (ConversationItem) -> Unit,
     onDeleteConfirmed: () -> Unit,
@@ -70,7 +70,7 @@ fun MemoryScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.memory_title)) }) },
+        topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.history_title)) }) },
     ) { innerPadding ->
         if (!state.loading && state.conversations.isEmpty()) {
             EmptyHistory(
@@ -100,19 +100,19 @@ fun MemoryScreen(
         }
     }
 
-    state.pendingDelete?.let { target ->
+    state.pendingDelete?.let { _ ->
         AlertDialog(
             onDismissRequest = onDeleteCancelled,
-            title = { Text(stringResource(R.string.memory_delete_title)) },
-            text = { Text(stringResource(R.string.memory_delete_body)) },
+            title = { Text(stringResource(R.string.history_delete_title)) },
+            text = { Text(stringResource(R.string.history_delete_body)) },
             confirmButton = {
                 TextButton(onClick = onDeleteConfirmed) {
-                    Text(stringResource(R.string.memory_delete_confirm))
+                    Text(stringResource(R.string.history_delete_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDeleteCancelled) {
-                    Text(stringResource(R.string.memory_cancel))
+                    Text(stringResource(R.string.history_cancel))
                 }
             },
             modifier = Modifier.heightIn(min = SarathiDimens.TouchTargetMin),
@@ -141,7 +141,7 @@ private fun ConversationRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = item.title.ifBlank { stringResource(R.string.memory_untitled) },
+                    text = item.title.ifBlank { stringResource(R.string.history_untitled) },
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -159,7 +159,7 @@ private fun ConversationRow(
                 Text(
                     text =
                         stringResource(
-                            R.string.memory_meta,
+                            R.string.history_meta,
                             DateUtils.getRelativeTimeSpanString(item.startedAt).toString(),
                             item.messageCount,
                         ),
@@ -171,7 +171,7 @@ private fun ConversationRow(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.memory_delete),
+                    contentDescription = stringResource(R.string.history_delete),
                 )
             }
         }
@@ -188,11 +188,11 @@ private fun EmptyHistory(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = stringResource(R.string.memory_empty_title),
+            text = stringResource(R.string.history_empty_title),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = stringResource(R.string.memory_empty_body),
+            text = stringResource(R.string.history_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = SarathiDimens.SpacingSm),
@@ -202,11 +202,11 @@ private fun EmptyHistory(modifier: Modifier = Modifier) {
 
 @Preview(showBackground = true)
 @Composable
-internal fun MemoryScreenPreview() {
+internal fun HistoryScreenPreview() {
     SarathiTheme(dynamicColor = false) {
-        MemoryScreen(
+        HistoryScreen(
             state =
-                MemoryUiState(
+                HistoryUiState(
                     loading = false,
                     conversations =
                         listOf(

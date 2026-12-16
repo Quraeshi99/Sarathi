@@ -57,4 +57,24 @@
     <string name="screen_debug_unknown_app">अज्ञात</string>
     <string name="screen_debug_secure">यह स्क्रीन सुरक्षित है। Sarathi पासवर्ड फ़ील्ड से दूर रहता है।</string>
     <string name="screen_debug_empty">अभी कुछ नहीं दिखा। कोई ऐप खोलें और रिफ़्रेश दबाएं।</string>
+    <string name="settings_section_memory">मेमोरी</string>
+    <string name="settings_section_memory_description">पर्सोना, याद रखी बातें और आपकी पसंद जो Sarathi याद रखता है।</string>
+    <string name="appearance_title">रूप-रंग</string>
+    <string name="appearance_back">वापस</string>
+    <string name="appearance_mode">मोड</string>
+    <string name="appearance_mode_system">सिस्टम</string>
+    <string name="appearance_mode_light">लाइट</string>
+    <string name="appearance_mode_dark">डार्क</string>
+    <string name="appearance_palette">रंग पैलेट</string>
+    <string name="appearance_palette_wallpaper">वॉलपेपर (Material You)</string>
+    <string name="appearance_palette_sarathi">Sarathi इंडिगो</string>
+    <string name="appearance_palette_violet">वायलेट</string>
+    <string name="appearance_palette_ocean">ओशन</string>
+    <string name="appearance_palette_forest">फ़ॉरेस्ट</string>
+    <string name="appearance_palette_sunset">सनसेट</string>
+    <string name="appearance_palette_rose">रोज़</string>
+    <string name="appearance_hint">वॉलपेपर वाले रंग आपके Material You पैलेट से आते हैं और वॉलपेपर बदलने पर बदल जाते हैं।</string>
+    <string name="appearance_wallpaper_unavailable">वॉलपेपर रंगों के लिए Android 12 या नया चाहिए। बाकी सारे पैलेट इस फोन पर चलेंगे।</string>
+    <string name="settings_section_appearance">रूप-रंग</string>
+    <string name="settings_section_appearance_description">लाइट या डार्क मोड, और Material 3 के सारे रंग पैलेट।</string>
 </resources>

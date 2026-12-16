@@ -12,9 +12,11 @@ import com.quraeshi.sarathi.core.model.domain.RoutingMode
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
 import com.quraeshi.sarathi.core.model.profile.AssistantRole
 import com.quraeshi.sarathi.core.model.profile.AssistantTone
+import com.quraeshi.sarathi.core.model.settings.AppTheme
 import com.quraeshi.sarathi.core.model.settings.OnboardingStep
 import com.quraeshi.sarathi.core.model.settings.ProviderSelection
 import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -85,6 +87,14 @@ class DataStoreSettingsRepository
             }
         }
 
+        override suspend fun updateThemeMode(mode: ThemeMode) {
+            dataStore.edit { preferences -> preferences[Keys.THEME_MODE] = mode.name }
+        }
+
+        override suspend fun updateAppTheme(theme: AppTheme) {
+            dataStore.edit { preferences -> preferences[Keys.APP_THEME] = theme.name }
+        }
+
         override suspend fun updateSafetyLimits(limits: SafetyLimits) {
             dataStore.edit { preferences ->
                 preferences[Keys.MAX_STEPS] = limits.maxStepsPerTask.coerceIn(1, MAX_ALLOWED_STEPS)
@@ -93,26 +103,18 @@ class DataStoreSettingsRepository
             }
         }
 
-        private fun Preferences.toUserSettings(): UserSettings =
-            UserSettings(
-                assistantProfile =
-                    AssistantProfile(
-                        assistantName =
-                            this[Keys.ASSISTANT_NAME]?.takeIf { it.isNotBlank() }
-                                ?: AssistantProfile.DEFAULT_ASSISTANT_NAME,
-                        role =
-                            enumOrDefault(
-                                value = this[Keys.ASSISTANT_ROLE],
-                                default = AssistantRole.PERSONAL_ASSISTANT,
-                            ),
-                        tone =
-                            enumOrDefault(
-                                value = this[Keys.ASSISTANT_TONE],
-                                default = AssistantTone.FRIENDLY,
-                            ),
-                        customInstructions = this[Keys.CUSTOM_INSTRUCTIONS].orEmpty(),
-                        userPreferredName = this[Keys.USER_PREFERRED_NAME].orEmpty(),
-                    ),
+        private fun Preferences.toUserSettings(): UserSettings {
+            val limits =
+                SafetyLimits(
+                    maxStepsPerTask =
+                        (this[Keys.MAX_STEPS] ?: SafetyLimits.DEFAULT_MAX_STEPS)
+                            .coerceIn(1, MAX_ALLOWED_STEPS),
+                    maxSessionMinutes =
+                        (this[Keys.MAX_SESSION_MINUTES] ?: SafetyLimits.DEFAULT_MAX_SESSION_MINUTES)
+                            .coerceIn(1, MAX_ALLOWED_SESSION_MINUTES),
+                )
+            return UserSettings(
+                assistantProfile = toAssistantProfile(),
                 voiceProvider =
                     ProviderSelection(
                         providerId = this[Keys.VOICE_PROVIDER_ID].orEmpty(),
@@ -139,15 +141,37 @@ class DataStoreSettingsRepository
                         default = OnboardingStep.WELCOME,
                     ),
                 onboardingCompleted = this[Keys.ONBOARDING_COMPLETED] ?: false,
-                safetyLimits =
-                    SafetyLimits(
-                        maxStepsPerTask =
-                            (this[Keys.MAX_STEPS] ?: SafetyLimits.DEFAULT_MAX_STEPS)
-                                .coerceIn(1, MAX_ALLOWED_STEPS),
-                        maxSessionMinutes =
-                            (this[Keys.MAX_SESSION_MINUTES] ?: SafetyLimits.DEFAULT_MAX_SESSION_MINUTES)
-                                .coerceIn(1, MAX_ALLOWED_SESSION_MINUTES),
+                themeMode =
+                    enumOrDefault(
+                        value = this[Keys.THEME_MODE],
+                        default = ThemeMode.SYSTEM,
                     ),
+                appTheme =
+                    enumOrDefault(
+                        value = this[Keys.APP_THEME],
+                        default = AppTheme.DYNAMIC,
+                    ),
+                safetyLimits = limits,
+            )
+        }
+
+        private fun Preferences.toAssistantProfile(): AssistantProfile =
+            AssistantProfile(
+                assistantName =
+                    this[Keys.ASSISTANT_NAME]?.takeIf { name -> name.isNotBlank() }
+                        ?: AssistantProfile.DEFAULT_ASSISTANT_NAME,
+                role =
+                    enumOrDefault(
+                        value = this[Keys.ASSISTANT_ROLE],
+                        default = AssistantRole.PERSONAL_ASSISTANT,
+                    ),
+                tone =
+                    enumOrDefault(
+                        value = this[Keys.ASSISTANT_TONE],
+                        default = AssistantTone.FRIENDLY,
+                    ),
+                customInstructions = this[Keys.CUSTOM_INSTRUCTIONS].orEmpty(),
+                userPreferredName = this[Keys.USER_PREFERRED_NAME].orEmpty(),
             )
 
         private inline fun <reified T : Enum<T>> enumOrDefault(
@@ -169,6 +193,8 @@ class DataStoreSettingsRepository
             val ROUTING_MODE = stringPreferencesKey("routing_mode")
             val ONBOARDING_STEP = stringPreferencesKey("onboarding_step")
             val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+            val THEME_MODE = stringPreferencesKey("theme_mode")
+            val APP_THEME = stringPreferencesKey("app_theme")
             val MAX_STEPS = intPreferencesKey("max_steps")
             val MAX_SESSION_MINUTES = intPreferencesKey("max_session_minutes")
         }

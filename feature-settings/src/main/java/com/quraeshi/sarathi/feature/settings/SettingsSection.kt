@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -22,6 +23,16 @@ enum class SettingsSection(
         titleRes = R.string.settings_section_identity,
         descriptionRes = R.string.settings_section_identity_description,
         icon = Icons.Filled.Person,
+    ),
+    MEMORY(
+        titleRes = R.string.settings_section_memory,
+        descriptionRes = R.string.settings_section_memory_description,
+        icon = Icons.Filled.Favorite,
+    ),
+    APPEARANCE(
+        titleRes = R.string.settings_section_appearance,
+        descriptionRes = R.string.settings_section_appearance_description,
+        icon = Icons.Filled.Face,
     ),
     PROVIDERS(
         titleRes = R.string.settings_section_providers,

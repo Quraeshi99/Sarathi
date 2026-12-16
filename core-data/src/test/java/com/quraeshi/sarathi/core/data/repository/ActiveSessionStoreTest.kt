@@ -1,10 +1,13 @@
 package com.quraeshi.sarathi.core.data.repository
 
 import com.quraeshi.sarathi.core.data.db.SessionOutcome
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -72,6 +75,39 @@ class ActiveSessionStoreTest {
             assertEquals(SessionOutcome.COMPLETED, repository.finished[9L])
             assertNull(store.sessionId.value)
         }
+
+    @Test
+    fun `starting a new chat clears the screen before the old conversation is closed`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val repository = FakeConversationRepository(latest = 5L)
+            val closeGate = CompletableDeferred<Unit>()
+            repository.closeGate = closeGate
+            val store = ActiveSessionStore(repository, this, UnconfinedTestDispatcher(testScheduler))
+
+            val job = launch { store.startNewChat() }
+
+            assertNull(store.sessionId.value)
+            assertNull(repository.finished[5L])
+
+            closeGate.complete(Unit)
+            job.join()
+            assertEquals(SessionOutcome.COMPLETED, repository.finished[5L])
+        }
+
+    @Test
+    fun `restoring the last conversation never overrides a new chat`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val repository = FakeConversationRepository(latest = 3L)
+            val restoreGate = CompletableDeferred<Unit>()
+            repository.latestGate = restoreGate
+            val store = ActiveSessionStore(repository, this, UnconfinedTestDispatcher(testScheduler))
+
+            store.select(null)
+            restoreGate.complete(Unit)
+            advanceUntilIdle()
+
+            assertNull(store.sessionId.value)
+        }
 }
 
 /** Minimal repository used to test the active-session state machine. */
@@ -86,7 +122,13 @@ internal class FakeConversationRepository(
 
     override fun observeConversations(limit: Int): Flow<List<ConversationSummary>> = flowOf(emptyList())
 
-    override suspend fun latestSessionId(): Long? = latest
+    var latestGate: CompletableDeferred<Unit>? = null
+    var closeGate: CompletableDeferred<Unit>? = null
+
+    override suspend fun latestSessionId(): Long? {
+        latestGate?.await()
+        return latest
+    }
 
     override suspend fun startSession(): Long {
         val id = nextId++
@@ -114,6 +156,7 @@ internal class FakeConversationRepository(
         sessionId: Long,
         outcome: SessionOutcome,
     ) {
+        closeGate?.await()
         finished[sessionId] = outcome
     }
 

@@ -45,9 +45,10 @@ import com.quraeshi.sarathi.R
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiDimens
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
 import com.quraeshi.sarathi.feature.chat.HomeScreen
-import com.quraeshi.sarathi.feature.memory.MemoryRoute
+import com.quraeshi.sarathi.feature.memory.HistoryRoute
 import com.quraeshi.sarathi.feature.onboarding.OnboardingRoute
 import com.quraeshi.sarathi.feature.settings.AboutScreen
+import com.quraeshi.sarathi.feature.settings.AppearanceRoute
 import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
 import com.quraeshi.sarathi.feature.settings.ScreenDebugRoute
 import com.quraeshi.sarathi.feature.settings.SettingsPlaceholderScreen
@@ -130,8 +131,8 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
         )
     }
 
-    composable(Routes.MEMORY) {
-        MemoryRoute(
+    composable(Routes.HISTORY) {
+        HistoryRoute(
             onOpenConversation = {
                 navController.navigate(Routes.HOME) {
                     popUpTo(Routes.HOME) { inclusive = false }
@@ -151,6 +152,8 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
                     SettingsSection.ABOUT -> navController.navigate(Routes.ABOUT)
 
                     SettingsSection.SCREEN_DEBUG -> navController.navigate(Routes.SCREEN_DEBUG)
+
+                    SettingsSection.APPEARANCE -> navController.navigate(Routes.APPEARANCE)
                     else -> navController.navigate(Routes.settingsSection(section.name))
                 }
             },
@@ -161,6 +164,10 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
 private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     composable(Routes.ASSISTANT_IDENTITY) {
         AssistantIdentityRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.APPEARANCE) {
+        AppearanceRoute(onBack = { navController.popBackStack() })
     }
 
     composable(Routes.SCREEN_DEBUG) {
@@ -256,7 +263,7 @@ private enum class TopDestination(
 ) {
     HOME(Routes.HOME, R.string.nav_home, Icons.Filled.Home),
     LIVE(Routes.LIVE, R.string.nav_live, Icons.Filled.PlayArrow),
-    MEMORY(Routes.MEMORY, R.string.nav_memory, Icons.AutoMirrored.Filled.List),
+    HISTORY(Routes.HISTORY, R.string.nav_history, Icons.AutoMirrored.Filled.List),
     SETTINGS(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings),
 }
 
@@ -264,11 +271,12 @@ private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val LIVE = "live"
-    const val MEMORY = "memory"
+    const val HISTORY = "history"
     const val SETTINGS = "settings"
     const val ASSISTANT_IDENTITY = "settings/identity"
     const val ABOUT = "settings/about"
     const val SCREEN_DEBUG = "settings/screen-debug"
+    const val APPEARANCE = "settings/appearance"
     const val SECTION_ARGUMENT = "section"
     const val SETTINGS_SECTION = "settings/section/{$SECTION_ARGUMENT}"
 

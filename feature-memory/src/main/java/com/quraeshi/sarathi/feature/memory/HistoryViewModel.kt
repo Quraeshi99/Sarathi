@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** One conversation row on the memory screen. */
+/** One conversation row on the history screen. */
 data class ConversationItem(
     val id: Long,
     val title: String,
@@ -23,28 +23,28 @@ data class ConversationItem(
     val isSideThread: Boolean,
 )
 
-/** Everything the memory screen renders. */
-data class MemoryUiState(
+/** Everything the history screen renders. */
+data class HistoryUiState(
     val loading: Boolean = true,
     val conversations: List<ConversationItem> = emptyList(),
     val pendingDelete: ConversationItem? = null,
 )
 
 /**
- * Shows the locally stored conversation history.
+ * Shows the locally stored chat history.
  *
  * Deletion is always two-step: the row asks first, then the confirmed id is removed with its
  * messages. Nothing here talks to a network.
  */
 @HiltViewModel
-class MemoryViewModel
+class HistoryViewModel
     @Inject
     constructor(
         private val history: ConversationRepository,
         private val activeSession: ActiveSessionStore,
     ) : ViewModel() {
-        private val _state = MutableStateFlow(MemoryUiState())
-        val state: StateFlow<MemoryUiState> = _state.asStateFlow()
+        private val _state = MutableStateFlow(HistoryUiState())
+        val state: StateFlow<HistoryUiState> = _state.asStateFlow()
 
         init {
             viewModelScope.launch {

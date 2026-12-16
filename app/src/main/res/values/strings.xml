@@ -3,8 +3,7 @@
     <string name="app_name">Sarathi</string>
     <string name="nav_home">Home</string>
     <string name="nav_live">Live</string>
-    <string name="nav_memory">Memory</string>
+    <string name="nav_history">History</string>
     <string name="nav_settings">Settings</string>
     <string name="live_placeholder_body">Realtime voice conversation, transcripts, and avatar states arrive in a later update.</string>
-    <string name="memory_placeholder_body">Local chat history, persona memory, and side chats arrive in a later update.</string>
 </resources>

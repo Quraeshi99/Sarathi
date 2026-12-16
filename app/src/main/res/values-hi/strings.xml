@@ -3,8 +3,7 @@
     <string name="app_name">Sarathi</string>
     <string name="nav_home">होम</string>
     <string name="nav_live">लाइव</string>
-    <string name="nav_memory">मेमोरी</string>
+    <string name="nav_history">इतिहास</string>
     <string name="nav_settings">सेटिंग्स</string>
     <string name="live_placeholder_body">रियलटाइम आवाज़ बातचीत, ट्रांसक्रिप्ट और अवतार की स्थिति आगे के अपडेट में आएंगे।</string>
-    <string name="memory_placeholder_body">लोकल चैट इतिहास, पर्सोना मेमोरी और साइड चैट आगे के अपडेट में आएंगे।</string>
 </resources>

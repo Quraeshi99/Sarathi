@@ -12,9 +12,11 @@ import com.quraeshi.sarathi.core.model.domain.RoutingMode
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
 import com.quraeshi.sarathi.core.model.profile.AssistantRole
 import com.quraeshi.sarathi.core.model.profile.AssistantTone
+import com.quraeshi.sarathi.core.model.settings.AppTheme
 import com.quraeshi.sarathi.core.model.settings.OnboardingStep
 import com.quraeshi.sarathi.core.model.settings.ProviderSelection
 import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -145,6 +147,40 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(AssistantRole.PERSONAL_ASSISTANT, settings.assistantProfile.role)
         assertEquals(OnboardingStep.WELCOME, settings.onboardingStep)
     }
+
+    @Test
+    fun `appearance defaults to the system mode with wallpaper colours`() {
+        val settings = readSettings()
+
+        assertEquals(ThemeMode.SYSTEM, settings.themeMode)
+        assertEquals(AppTheme.DYNAMIC, settings.appTheme)
+    }
+
+    @Test
+    fun `theme mode and palette persist`() =
+        runBlocking {
+            repository.updateThemeMode(ThemeMode.DARK)
+            repository.updateAppTheme(AppTheme.FOREST)
+
+            val settings = withTimeout(READ_TIMEOUT_MS) { repository.settings.first() }
+
+            assertEquals(ThemeMode.DARK, settings.themeMode)
+            assertEquals(AppTheme.FOREST, settings.appTheme)
+        }
+
+    @Test
+    fun `an unknown stored palette falls back to the wallpaper palette`() =
+        runBlocking {
+            dataStore.edit { preferences ->
+                preferences[stringPreferencesKey("app_theme")] = "NOT_A_THEME"
+                preferences[stringPreferencesKey("theme_mode")] = "NOT_A_MODE"
+            }
+
+            val settings = withTimeout(READ_TIMEOUT_MS) { repository.settings.first() }
+
+            assertEquals(AppTheme.DYNAMIC, settings.appTheme)
+            assertEquals(ThemeMode.SYSTEM, settings.themeMode)
+        }
 
     @Test
     fun `routing mode persists`() {

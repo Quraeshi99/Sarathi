@@ -1,6 +1,9 @@
 package com.quraeshi.sarathi.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,6 +104,13 @@ private fun SarathiNavHost(startWithOnboarding: Boolean) {
             navController = navController,
             startDestination = if (startWithOnboarding) Routes.ONBOARDING else Routes.HOME,
             modifier = Modifier.padding(innerPadding),
+            // Navigation Compose defaults to a 700 ms cross-fade, which feels sluggish on a
+            // phone. Material motion's short duration keeps tab switches and back navigation
+            // responsive while the screens still cross-fade instead of snapping.
+            enterTransition = { fadeIn(tween(NAVIGATION_TRANSITION_MILLIS)) },
+            exitTransition = { fadeOut(tween(NAVIGATION_TRANSITION_MILLIS)) },
+            popEnterTransition = { fadeIn(tween(NAVIGATION_TRANSITION_MILLIS)) },
+            popExitTransition = { fadeOut(tween(NAVIGATION_TRANSITION_MILLIS)) },
         ) {
             onboardingGraph(navController)
             topLevelGraph(navController)
@@ -254,6 +264,9 @@ private fun TopLevelPlaceholder(
         }
     }
 }
+
+/** Duration of every screen transition, in milliseconds. */
+private const val NAVIGATION_TRANSITION_MILLIS = 160
 
 /** Top-level destinations shown in the bottom bar. */
 private enum class TopDestination(

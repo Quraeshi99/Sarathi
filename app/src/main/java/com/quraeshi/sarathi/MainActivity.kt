@@ -1,12 +1,15 @@
 package com.quraeshi.sarathi
 
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +36,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
             SarathiAppTheme(themeMode = appearance.themeMode, appTheme = appearance.appTheme) {
+                // The window background follows the chosen surface, so a system flash or a
+                // rotation never shows the wrong colour behind the app.
+                val surface = MaterialTheme.colorScheme.surface
+                SideEffect {
+                    window.setBackgroundDrawable(ColorDrawable(surface.toArgb()))
+                }
                 SarathiApp()
             }
         }

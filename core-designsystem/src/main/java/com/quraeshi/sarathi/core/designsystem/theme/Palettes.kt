@@ -30,12 +30,22 @@ private const val SURFACE_TONE_LIGHT = 0.985f
 private const val SURFACE_TONE_DARK = 0.07f
 private const val ON_SURFACE_TONE_LIGHT = 0.12f
 private const val ON_SURFACE_TONE_DARK = 0.93f
-private const val SURFACE_VARIANT_TONE_LIGHT = 0.92f
-private const val SURFACE_VARIANT_TONE_DARK = 0.22f
-private const val ON_SURFACE_VARIANT_TONE_LIGHT = 0.34f
-private const val ON_SURFACE_VARIANT_TONE_DARK = 0.85f
-private const val OUTLINE_TONE_LIGHT = 0.55f
+private const val SURFACE_VARIANT_TONE_LIGHT = 0.90f
+private const val SURFACE_VARIANT_TONE_DARK = 0.24f
+private const val ON_SURFACE_VARIANT_TONE_LIGHT = 0.32f
+private const val ON_SURFACE_VARIANT_TONE_DARK = 0.82f
+private const val OUTLINE_TONE_LIGHT = 0.52f
 private const val OUTLINE_TONE_DARK = 0.62f
+private const val OUTLINE_VARIANT_TONE_LIGHT = 0.78f
+private const val OUTLINE_VARIANT_TONE_DARK = 0.34f
+private const val INVERSE_SURFACE_TONE_LIGHT = 0.20f
+private const val INVERSE_SURFACE_TONE_DARK = 0.93f
+private const val INVERSE_ON_SURFACE_TONE_LIGHT = 0.95f
+private const val INVERSE_ON_SURFACE_TONE_DARK = 0.10f
+
+/** Surface containers step from the brightest to the most elevated tone. */
+private val LIGHT_CONTAINER_TONES = listOf(0.995f, 0.97f, 0.955f, 0.93f, 0.90f)
+private val DARK_CONTAINER_TONES = listOf(0.04f, 0.10f, 0.14f, 0.19f, 0.24f)
 
 /** Keeps generated surfaces close to neutral instead of a fully saturated seed colour. */
 private const val SURFACE_SATURATION = 0.05f
@@ -44,16 +54,22 @@ private const val ON_SURFACE_SATURATION = 0.15f
 private const val ON_SURFACE_SATURATION_DARK = 0.08f
 private const val CONTAINER_SATURATION = 0.55f
 private const val CONTAINER_SATURATION_DARK = 0.60f
-private const val SECONDARY_CONTAINER_SATURATION = 0.50f
-private const val SECONDARY_CONTAINER_SATURATION_DARK = 0.55f
-private const val ON_CONTAINER_SATURATION = 0.60f
-private const val SURFACE_VARIANT_SATURATION = 0.10f
-private const val SURFACE_VARIANT_SATURATION_DARK = 0.14f
-private const val ON_SURFACE_VARIANT_SATURATION = 0.14f
-private const val ON_SURFACE_VARIANT_SATURATION_DARK = 0.10f
+private const val SURFACE_VARIANT_SATURATION = 0.22f
+private const val SURFACE_VARIANT_SATURATION_DARK = 0.24f
+private const val ON_SURFACE_VARIANT_SATURATION = 0.16f
+private const val ON_SURFACE_VARIANT_SATURATION_DARK = 0.12f
 private const val OUTLINE_SATURATION = 0.14f
+private const val OUTLINE_VARIANT_SATURATION = 0.12f
+private const val OUTLINE_VARIANT_SATURATION_DARK = 0.16f
 private const val PRIMARY_SATURATION_DARK = 0.85f
 private const val SECONDARY_SATURATION_DARK = 0.85f
+private const val SURFACE_CONTAINER_SATURATION = 0.06f
+private const val SURFACE_CONTAINER_SATURATION_DARK = 0.18f
+private const val INVERSE_SURFACE_SATURATION = 0.10f
+private const val INVERSE_ON_SURFACE_SATURATION = 0.06f
+
+/** Distance in degrees between the primary and the tertiary hue. */
+private const val TERTIARY_HUE_OFFSET = 60f
 
 private val DarkError = Color(0xFFFFB4AB)
 private val DarkOnError = Color(0xFF690005)
@@ -90,9 +106,11 @@ fun paletteFor(
     }
 
 /**
- * Builds a full Material 3 scheme from a seed pair by moving the seed hue onto the tonal steps
- * Material uses for each role. Text colours are chosen by measured contrast, so a generated theme
- * stays readable instead of depending on a hand-checked table.
+ * Builds a full Material 3 scheme from a seed pair.
+ *
+ * Every role is filled, including surfaces, containers and outline variants, because components
+ * such as cards, sheets and navigation bars read those roles directly. A missing role would fall
+ * back to the Material baseline palette and leave part of the screen on the default colour.
  */
 internal fun generatedScheme(
     seed: ThemeSeed,
@@ -100,61 +118,116 @@ internal fun generatedScheme(
 ): ColorScheme {
     val primary = seed.primary
     val secondary = seed.secondary
+    val tertiary = primary.hueShifted(TERTIARY_HUE_OFFSET)
     return if (dark) {
-        val primaryTone = primary.tinted(PRIMARY_TONE_DARK, PRIMARY_SATURATION_DARK)
-        val secondaryTone = secondary.tinted(PRIMARY_TONE_DARK, SECONDARY_SATURATION_DARK)
-        val surface = primary.tinted(SURFACE_TONE_DARK, SURFACE_SATURATION_DARK)
-        darkColorScheme(
-            primary = primaryTone,
-            onPrimary = readableOn(primaryTone),
-            primaryContainer = primary.tinted(CONTAINER_TONE_DARK, CONTAINER_SATURATION_DARK),
-            onPrimaryContainer = primary.tinted(ON_CONTAINER_TONE_DARK, ON_CONTAINER_SATURATION),
-            secondary = secondaryTone,
-            onSecondary = readableOn(secondaryTone),
-            secondaryContainer =
-                secondary.tinted(CONTAINER_TONE_DARK, SECONDARY_CONTAINER_SATURATION_DARK),
-            onSecondaryContainer = secondary.tinted(ON_CONTAINER_TONE_DARK, ON_CONTAINER_SATURATION),
-            background = surface,
-            onBackground = primary.tinted(ON_SURFACE_TONE_DARK, ON_SURFACE_SATURATION_DARK),
-            surface = surface,
-            onSurface = primary.tinted(ON_SURFACE_TONE_DARK, ON_SURFACE_SATURATION_DARK),
-            surfaceVariant = primary.tinted(SURFACE_VARIANT_TONE_DARK, SURFACE_VARIANT_SATURATION_DARK),
-            onSurfaceVariant =
-                primary.tinted(ON_SURFACE_VARIANT_TONE_DARK, ON_SURFACE_VARIANT_SATURATION_DARK),
-            outline = primary.tinted(OUTLINE_TONE_DARK, OUTLINE_SATURATION),
-            error = DarkError,
-            onError = DarkOnError,
-            errorContainer = DarkErrorContainer,
-            onErrorContainer = DarkOnErrorContainer,
-        )
+        darkGeneratedScheme(primary, secondary, tertiary)
     } else {
-        val primaryTone = primary.tinted(PRIMARY_TONE_LIGHT)
-        val secondaryTone = secondary.tinted(PRIMARY_TONE_LIGHT)
-        val surface = primary.tinted(SURFACE_TONE_LIGHT, SURFACE_SATURATION)
-        lightColorScheme(
-            primary = primaryTone,
-            onPrimary = readableOn(primaryTone),
-            primaryContainer = primary.tinted(CONTAINER_TONE_LIGHT, CONTAINER_SATURATION),
-            onPrimaryContainer = primary.tinted(ON_CONTAINER_TONE_LIGHT, ON_CONTAINER_SATURATION),
-            secondary = secondaryTone,
-            onSecondary = readableOn(secondaryTone),
-            secondaryContainer =
-                secondary.tinted(CONTAINER_TONE_LIGHT, SECONDARY_CONTAINER_SATURATION),
-            onSecondaryContainer = secondary.tinted(ON_CONTAINER_TONE_LIGHT, ON_CONTAINER_SATURATION),
-            background = surface,
-            onBackground = primary.tinted(ON_SURFACE_TONE_LIGHT, ON_SURFACE_SATURATION),
-            surface = surface,
-            onSurface = primary.tinted(ON_SURFACE_TONE_LIGHT, ON_SURFACE_SATURATION),
-            surfaceVariant = primary.tinted(SURFACE_VARIANT_TONE_LIGHT, SURFACE_VARIANT_SATURATION),
-            onSurfaceVariant =
-                primary.tinted(ON_SURFACE_VARIANT_TONE_LIGHT, ON_SURFACE_VARIANT_SATURATION),
-            outline = primary.tinted(OUTLINE_TONE_LIGHT, OUTLINE_SATURATION),
-            error = ErrorRed,
-            onError = Color.White,
-            errorContainer = LightErrorContainer,
-            onErrorContainer = LightOnErrorContainer,
-        )
+        lightGeneratedScheme(primary, secondary, tertiary)
     }
+}
+
+private fun darkGeneratedScheme(
+    primary: Color,
+    secondary: Color,
+    tertiary: Color,
+): ColorScheme {
+    val primaryTone = primary.tinted(PRIMARY_TONE_DARK, PRIMARY_SATURATION_DARK)
+    val secondaryTone = secondary.tinted(PRIMARY_TONE_DARK, SECONDARY_SATURATION_DARK)
+    val tertiaryTone = tertiary.tinted(PRIMARY_TONE_DARK, SECONDARY_SATURATION_DARK)
+    val surfaceTone = primary.tinted(SURFACE_TONE_DARK, SURFACE_SATURATION_DARK)
+    val onSurfaceTone = primary.tinted(ON_SURFACE_TONE_DARK, ON_SURFACE_SATURATION_DARK)
+    val containers = DARK_CONTAINER_TONES
+    val containerSaturation = SURFACE_CONTAINER_SATURATION_DARK
+    return darkColorScheme(
+        primary = primaryTone,
+        onPrimary = readableOn(primaryTone),
+        primaryContainer = primary.tinted(CONTAINER_TONE_DARK, CONTAINER_SATURATION_DARK),
+        onPrimaryContainer = primary.tinted(ON_CONTAINER_TONE_DARK, CONTAINER_SATURATION_DARK),
+        inversePrimary = primary.tinted(PRIMARY_TONE_LIGHT, PRIMARY_SATURATION_DARK),
+        secondary = secondaryTone,
+        onSecondary = readableOn(secondaryTone),
+        secondaryContainer = secondary.tinted(CONTAINER_TONE_DARK, CONTAINER_SATURATION_DARK),
+        onSecondaryContainer = secondary.tinted(ON_CONTAINER_TONE_DARK, CONTAINER_SATURATION_DARK),
+        tertiary = tertiaryTone,
+        onTertiary = readableOn(tertiaryTone),
+        tertiaryContainer = tertiary.tinted(CONTAINER_TONE_DARK, CONTAINER_SATURATION_DARK),
+        onTertiaryContainer = tertiary.tinted(ON_CONTAINER_TONE_DARK, CONTAINER_SATURATION_DARK),
+        background = surfaceTone,
+        onBackground = onSurfaceTone,
+        surface = surfaceTone,
+        onSurface = onSurfaceTone,
+        surfaceVariant = primary.tinted(SURFACE_VARIANT_TONE_DARK, SURFACE_VARIANT_SATURATION_DARK),
+        onSurfaceVariant = primary.tinted(ON_SURFACE_VARIANT_TONE_DARK, ON_SURFACE_VARIANT_SATURATION_DARK),
+        surfaceTint = primaryTone,
+        inverseSurface = primary.tinted(INVERSE_SURFACE_TONE_DARK, INVERSE_SURFACE_SATURATION),
+        inverseOnSurface = primary.tinted(INVERSE_ON_SURFACE_TONE_DARK, INVERSE_ON_SURFACE_SATURATION),
+        error = DarkError,
+        onError = DarkOnError,
+        errorContainer = DarkErrorContainer,
+        onErrorContainer = DarkOnErrorContainer,
+        outline = primary.tinted(OUTLINE_TONE_DARK, OUTLINE_SATURATION),
+        outlineVariant = primary.tinted(OUTLINE_VARIANT_TONE_DARK, OUTLINE_VARIANT_SATURATION_DARK),
+        scrim = Color.Black,
+        surfaceBright = primary.tinted(containers[4], containerSaturation),
+        surfaceDim = surfaceTone,
+        surfaceContainerLowest = primary.tinted(containers[0], containerSaturation),
+        surfaceContainerLow = primary.tinted(containers[1], containerSaturation),
+        surfaceContainer = primary.tinted(containers[2], containerSaturation),
+        surfaceContainerHigh = primary.tinted(containers[3], containerSaturation),
+        surfaceContainerHighest = primary.tinted(containers[4], containerSaturation),
+    )
+}
+
+private fun lightGeneratedScheme(
+    primary: Color,
+    secondary: Color,
+    tertiary: Color,
+): ColorScheme {
+    val primaryTone = primary.tinted(PRIMARY_TONE_LIGHT)
+    val secondaryTone = secondary.tinted(PRIMARY_TONE_LIGHT)
+    val tertiaryTone = tertiary.tinted(PRIMARY_TONE_LIGHT)
+    val surfaceTone = primary.tinted(SURFACE_TONE_LIGHT, SURFACE_SATURATION)
+    val onSurfaceTone = primary.tinted(ON_SURFACE_TONE_LIGHT, ON_SURFACE_SATURATION)
+    val containers = LIGHT_CONTAINER_TONES
+    val containerSaturation = SURFACE_CONTAINER_SATURATION
+    return lightColorScheme(
+        primary = primaryTone,
+        onPrimary = readableOn(primaryTone),
+        primaryContainer = primary.tinted(CONTAINER_TONE_LIGHT, CONTAINER_SATURATION),
+        onPrimaryContainer = primary.tinted(ON_CONTAINER_TONE_LIGHT, CONTAINER_SATURATION),
+        inversePrimary = primary.tinted(PRIMARY_TONE_DARK, PRIMARY_SATURATION_DARK),
+        secondary = secondaryTone,
+        onSecondary = readableOn(secondaryTone),
+        secondaryContainer = secondary.tinted(CONTAINER_TONE_LIGHT, CONTAINER_SATURATION),
+        onSecondaryContainer = secondary.tinted(ON_CONTAINER_TONE_LIGHT, CONTAINER_SATURATION),
+        tertiary = tertiaryTone,
+        onTertiary = readableOn(tertiaryTone),
+        tertiaryContainer = tertiary.tinted(CONTAINER_TONE_LIGHT, CONTAINER_SATURATION),
+        onTertiaryContainer = tertiary.tinted(ON_CONTAINER_TONE_LIGHT, CONTAINER_SATURATION),
+        background = surfaceTone,
+        onBackground = onSurfaceTone,
+        surface = surfaceTone,
+        onSurface = onSurfaceTone,
+        surfaceVariant = primary.tinted(SURFACE_VARIANT_TONE_LIGHT, SURFACE_VARIANT_SATURATION),
+        onSurfaceVariant = primary.tinted(ON_SURFACE_VARIANT_TONE_LIGHT, ON_SURFACE_VARIANT_SATURATION),
+        surfaceTint = primaryTone,
+        inverseSurface = primary.tinted(INVERSE_SURFACE_TONE_LIGHT, INVERSE_SURFACE_SATURATION),
+        inverseOnSurface = primary.tinted(INVERSE_ON_SURFACE_TONE_LIGHT, INVERSE_ON_SURFACE_SATURATION),
+        error = ErrorRed,
+        onError = Color.White,
+        errorContainer = LightErrorContainer,
+        onErrorContainer = LightOnErrorContainer,
+        outline = primary.tinted(OUTLINE_TONE_LIGHT, OUTLINE_SATURATION),
+        outlineVariant = primary.tinted(OUTLINE_VARIANT_TONE_LIGHT, OUTLINE_VARIANT_SATURATION),
+        scrim = Color.Black,
+        surfaceBright = primary.tinted(containers[0], containerSaturation),
+        surfaceDim = primary.tinted(containers[4], containerSaturation),
+        surfaceContainerLowest = primary.tinted(containers[0], containerSaturation),
+        surfaceContainerLow = primary.tinted(containers[1], containerSaturation),
+        surfaceContainer = primary.tinted(containers[2], containerSaturation),
+        surfaceContainerHigh = primary.tinted(containers[3], containerSaturation),
+        surfaceContainerHighest = primary.tinted(containers[4], containerSaturation),
+    )
 }
 
 /** The text colour with the higher contrast against [background]. */
@@ -163,6 +236,13 @@ internal fun readableOn(background: Color): Color {
     val againstBlack = (luminance + WCAG_OFFSET) / WCAG_OFFSET
     val againstWhite = WCAG_WHITE_LUMINANCE / (luminance + WCAG_OFFSET)
     return if (againstBlack >= againstWhite) Color.Black else Color.White
+}
+
+/** Keeps the colour but turns the hue by [degrees], which keeps the tertiary role related. */
+internal fun Color.hueShifted(degrees: Float): Color {
+    val (hue, saturation) = toHueSaturation()
+    val shifted = (hue + degrees) % FULL_CIRCLE_DEGREES
+    return fromHsl(hue = shifted, saturation = saturation, lightness = 0.5f)
 }
 
 /**

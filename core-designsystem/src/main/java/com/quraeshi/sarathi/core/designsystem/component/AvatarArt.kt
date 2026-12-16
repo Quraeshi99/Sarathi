@@ -9,7 +9,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
@@ -23,6 +22,10 @@ fun OrbArt(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
+    // The core takes the current surface colour, so the orb changes with the theme instead of
+    // staying white on every palette.
+    val core = MaterialTheme.colorScheme.surfaceContainerLowest
+    val ring = MaterialTheme.colorScheme.onSurface
 
     Canvas(modifier = modifier.size(size)) {
         val radius = this.size.minDimension / 2f
@@ -31,7 +34,7 @@ fun OrbArt(
                 Brush.radialGradient(
                     colors =
                         listOf(
-                            Color.White.copy(alpha = 0.9f),
+                            core.copy(alpha = 0.95f),
                             primary.copy(alpha = 0.85f),
                             secondary.copy(alpha = 0.65f),
                         ),
@@ -41,12 +44,12 @@ fun OrbArt(
             radius = radius,
         )
         drawCircle(
-            color = Color.White.copy(alpha = 0.35f),
+            color = ring.copy(alpha = 0.30f),
             radius = radius * 0.74f,
             style = Stroke(width = radius * 0.035f),
         )
         drawCircle(
-            color = Color.White.copy(alpha = 0.2f),
+            color = ring.copy(alpha = 0.18f),
             radius = radius * 0.48f,
             style = Stroke(width = radius * 0.025f),
         )

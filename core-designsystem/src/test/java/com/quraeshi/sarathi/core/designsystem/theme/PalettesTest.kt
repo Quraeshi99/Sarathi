@@ -1,5 +1,8 @@
 package com.quraeshi.sarathi.core.designsystem.theme
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.quraeshi.sarathi.core.model.settings.AppTheme
@@ -63,6 +66,43 @@ class PalettesTest {
         assertTrue(scheme.surfaceVariant != scheme.surface)
     }
 
+    @Test
+    fun `no theme leaves a role on the Material baseline palette`() {
+        roleAccessors.forEach { (name, read) ->
+            AppTheme.entries
+                .filter { theme -> theme != AppTheme.DYNAMIC }
+                .forEach { theme ->
+                    assertTrue(
+                        read(paletteFor(theme, dark = false)) != read(lightColorScheme()),
+                        "$theme leaves the light $name role on the baseline palette",
+                    )
+                    assertTrue(
+                        read(paletteFor(theme, dark = true)) != read(darkColorScheme()),
+                        "$theme leaves the dark $name role on the baseline palette",
+                    )
+                }
+        }
+    }
+
+    @Test
+    fun `assistant bubbles and their background stay distinguishable`() {
+        AppTheme.entries
+            .filter { theme -> theme != AppTheme.DYNAMIC }
+            .forEach { theme ->
+                listOf(false, true).forEach { dark ->
+                    val scheme = paletteFor(theme, dark)
+                    assertTrue(
+                        scheme.surfaceContainerHighest != scheme.surface,
+                        "$theme (dark=$dark) must lift the assistant bubble above the surface",
+                    )
+                    assertTrue(
+                        scheme.surfaceContainerHighest != scheme.primaryContainer,
+                        "$theme (dark=$dark) must keep the two bubble colours apart",
+                    )
+                }
+            }
+    }
+
     private fun assertReadable(
         theme: AppTheme,
         dark: Boolean,
@@ -96,5 +136,33 @@ class PalettesTest {
     private companion object {
         /** WCAG AA for normal text. */
         const val MIN_READABLE_CONTRAST = 4.5
+
+        /**
+         * Roles that components read directly and that carry the palette hue. If one of these is
+         * missing from a scheme it falls back to the Material baseline colour, which is how parts
+         * of a screen end up ignoring the selected theme.
+         *
+         * `surfaceContainerLowest` and `onTertiary` are left out on purpose: both are plain white
+         * in the light brand palette and in the Material baseline, so they cannot prove anything
+         * either way.
+         */
+        val roleAccessors: List<Pair<String, (ColorScheme) -> Color>> =
+            listOf(
+                "surfaceContainer" to { scheme -> scheme.surfaceContainer },
+                "surfaceContainerLow" to { scheme -> scheme.surfaceContainerLow },
+                "surfaceContainerHigh" to { scheme -> scheme.surfaceContainerHigh },
+                "surfaceContainerHighest" to { scheme -> scheme.surfaceContainerHighest },
+                "surfaceBright" to { scheme -> scheme.surfaceBright },
+                "surfaceDim" to { scheme -> scheme.surfaceDim },
+                "surfaceTint" to { scheme -> scheme.surfaceTint },
+                "surfaceVariant" to { scheme -> scheme.surfaceVariant },
+                "onSurfaceVariant" to { scheme -> scheme.onSurfaceVariant },
+                "outlineVariant" to { scheme -> scheme.outlineVariant },
+                "inverseSurface" to { scheme -> scheme.inverseSurface },
+                "inverseOnSurface" to { scheme -> scheme.inverseOnSurface },
+                "inversePrimary" to { scheme -> scheme.inversePrimary },
+                "tertiary" to { scheme -> scheme.tertiary },
+                "tertiaryContainer" to { scheme -> scheme.tertiaryContainer },
+            )
     }
 }

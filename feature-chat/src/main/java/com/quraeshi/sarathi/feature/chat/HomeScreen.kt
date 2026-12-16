@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
@@ -71,6 +72,7 @@ fun HomeScreen(
         onStop = viewModel::onStop,
         onMicClick = viewModel::onMicClick,
         onSuggestionSelected = viewModel::onSuggestionSelected,
+        onNewChat = viewModel::onNewChat,
         onOpenSettings = onOpenSettings,
         onOpenAccessibilitySettings = onOpenAccessibilitySettings,
         onConfirm = viewModel::onApprove,
@@ -89,6 +91,7 @@ fun HomeContent(
     onStop: () -> Unit,
     onMicClick: () -> Unit,
     onSuggestionSelected: (String) -> Unit,
+    onNewChat: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onConfirm: () -> Unit,
@@ -101,6 +104,12 @@ fun HomeContent(
             CenterAlignedTopAppBar(
                 title = { Text(stringResource(R.string.home_title)) },
                 actions = {
+                    IconButton(onClick = onNewChat) {
+                        Icon(
+                            imageVector = Icons.Filled.Add,
+                            contentDescription = stringResource(R.string.home_new_chat),
+                        )
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(
                             imageVector = Icons.Filled.Settings,
@@ -478,6 +487,7 @@ internal fun HomeEmptyPreview() {
             onStop = {},
             onMicClick = {},
             onSuggestionSelected = {},
+            onNewChat = {},
             onOpenSettings = {},
             onOpenAccessibilitySettings = {},
             onConfirm = {},
@@ -511,6 +521,7 @@ internal fun HomeConversationPreview() {
             onStop = {},
             onMicClick = {},
             onSuggestionSelected = {},
+            onNewChat = {},
             onOpenSettings = {},
             onOpenAccessibilitySettings = {},
             onConfirm = {},
@@ -536,6 +547,7 @@ internal fun HomeConfirmationPreview() {
             onStop = {},
             onMicClick = {},
             onSuggestionSelected = {},
+            onNewChat = {},
             onOpenSettings = {},
             onOpenAccessibilitySettings = {},
             onConfirm = {},

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">मेमोरी</string>
+    <string name="memory_untitled">बिना नाम की बातचीत</string>
+    <string name="memory_meta">%1$s · %2$d संदेश</string>
+    <string name="memory_delete">बातचीत हटाएं</string>
+    <string name="memory_delete_title">यह बातचीत हटाएं?</string>
+    <string name="memory_delete_body">इससे संदेश इस फोन से हट जाएंगे। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="memory_delete_confirm">हटाएं</string>
+    <string name="memory_cancel">रद्द करें</string>
+    <string name="memory_empty_title">अभी कुछ सेव नहीं है</string>
+    <string name="memory_empty_body">Sarathi से आपकी हर बातचीत इसी फोन में रहती है। Home टैब पर बात शुरू करें, वह यहां दिख जाएगी।</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">Memory</string>
+    <string name="memory_untitled">Untitled conversation</string>
+    <string name="memory_meta">%1$s · %2$d messages</string>
+    <string name="memory_delete">Delete conversation</string>
+    <string name="memory_delete_title">Delete this conversation?</string>
+    <string name="memory_delete_body">This removes the messages from this phone. It cannot be undone.</string>
+    <string name="memory_delete_confirm">Delete</string>
+    <string name="memory_cancel">Cancel</string>
+    <string name="memory_empty_title">Nothing saved yet</string>
+    <string name="memory_empty_body">Every conversation you have with Sarathi stays on this phone. Start one on the Home tab and it will appear here.</string>
+</resources>

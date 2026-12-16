@@ -87,7 +87,7 @@ Application source code follows the module boundaries defined in [docs/ARCHITECT
 
 ## Status
 
-**Phase 3 — Agent core (text mode) code complete.** A text command now goes through a strict action schema, a deterministic planner, a safety guard and the accessibility service, and the home screen shows a live step log with an approval dialog for risky steps. The planner covers a small command grammar (`open`, `tap`, `type`, `search`, `back`, `home`, `recents`, `scroll`, `wait`, `stop`) because model-backed planning needs a configured provider (Phase 9). `132` JVM unit tests pass and Detekt, Spotless, Android Lint and the debug build are green; the device run and the Compose instrumentation tests are still pending because the build host has no emulator.
+**Phase 3 code complete, Phase 8 storage slice landed.** A text command now goes through a strict action schema, a deterministic planner, a safety guard and the accessibility service, and the home screen shows a live step log with an approval dialog for risky steps. The planner covers a small command grammar (`open`, `tap`, `type`, `search`, `back`, `home`, `recents`, `scroll`, `wait`, `stop`) because model-backed planning needs a configured provider (Phase 9). `166` JVM unit tests pass and Detekt, Spotless, Android Lint and the debug build are green; Conversation history is now stored on the phone (Room) and the Memory tab lists, resumes and deletes conversations; the device run and the Compose instrumentation tests are still pending because the build host has no emulator.
 
 ## License
 

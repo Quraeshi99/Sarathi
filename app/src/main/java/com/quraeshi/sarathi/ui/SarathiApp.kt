@@ -45,6 +45,7 @@ import com.quraeshi.sarathi.R
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiDimens
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
 import com.quraeshi.sarathi.feature.chat.HomeScreen
+import com.quraeshi.sarathi.feature.memory.MemoryRoute
 import com.quraeshi.sarathi.feature.onboarding.OnboardingRoute
 import com.quraeshi.sarathi.feature.settings.AboutScreen
 import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
@@ -130,9 +131,13 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
     }
 
     composable(Routes.MEMORY) {
-        TopLevelPlaceholder(
-            title = stringResource(R.string.nav_memory),
-            body = stringResource(R.string.memory_placeholder_body),
+        MemoryRoute(
+            onOpenConversation = {
+                navController.navigate(Routes.HOME) {
+                    popUpTo(Routes.HOME) { inclusive = false }
+                    launchSingleTop = true
+                }
+            },
         )
     }
 

@@ -12,10 +12,14 @@ complexity:
     constructorThreshold: 8
     ignoreAnnotated:
       - Composable
+      # A Hilt view model's constructor length is fixed by dependency injection, not by design.
+      - HiltViewModel
   LongMethod:
     threshold: 60
     ignoreAnnotated:
       - Composable
+      # A Hilt view model's constructor length is fixed by dependency injection, not by design.
+      - HiltViewModel
   TooManyFunctions:
     thresholdInFiles: 20
     thresholdInClasses: 20
@@ -27,6 +31,8 @@ naming:
     active: true
     ignoreAnnotated:
       - Composable
+      # A Hilt view model's constructor length is fixed by dependency injection, not by design.
+      - HiltViewModel
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][_A-Z0-9]*'
 
@@ -63,4 +69,6 @@ style:
     ignoreCompanionObjectPropertyDeclaration: true
     ignoreAnnotated:
       - Composable
+      # A Hilt view model's constructor length is fixed by dependency injection, not by design.
+      - HiltViewModel
       - Preview

@@ -8,12 +8,19 @@ import com.quraeshi.sarathi.core.agent.AgentConfig
 import com.quraeshi.sarathi.core.agent.AgentEvent
 import com.quraeshi.sarathi.core.agent.AgentRunner
 import com.quraeshi.sarathi.core.agent.planner.ActionSummary
+import com.quraeshi.sarathi.core.data.db.MessageAuthor
+import com.quraeshi.sarathi.core.data.db.SessionOutcome
+import com.quraeshi.sarathi.core.data.db.StepOutcome
+import com.quraeshi.sarathi.core.data.repository.ActiveSessionStore
+import com.quraeshi.sarathi.core.data.repository.ConversationRepository
 import com.quraeshi.sarathi.core.data.repository.SettingsRepository
+import com.quraeshi.sarathi.core.data.repository.StoredStep
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -23,8 +30,9 @@ import com.quraeshi.sarathi.core.agent.StepStatus as AgentStepStatus
 /**
  * Drives the home screen from the agent runtime.
  *
- * One task runs at a time. Every runtime event becomes either a step-log entry, a chat message,
- * or a confirmation prompt, so the user always sees what the agent did and why it stopped.
+ * One task runs at a time. The stored conversation is the single source of truth for the message
+ * list, so closing the app no longer loses the chat: every message is written to the on-device
+ * database and the screen follows that flow. Runtime events still drive the step log in memory.
  */
 @HiltViewModel
 class HomeViewModel
@@ -36,19 +44,21 @@ class HomeViewModel
         private val availability: AgentAvailability,
         private val confirmationGate: UiConfirmationGate,
         private val strings: ChatStrings,
+        private val history: ConversationRepository,
+        private val activeSession: ActiveSessionStore,
     ) : ViewModel() {
         private val _state = MutableStateFlow(HomeUiState())
         val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
         private var task: Job? = null
-        private var nextMessageId = 0L
+        private var currentSessionId: Long? = null
+
+        /** Ids for messages that could not be written to disk, so the screen still shows them. */
+        private var transientMessageId = -1L
 
         init {
-            viewModelScope.launch {
-                availability.connected.collect { connected ->
-                    _state.update { current -> current.copy(accessibilityEnabled = connected) }
-                }
-            }
+            observeAccessibility()
+            observeConversation()
         }
 
         fun onInputChange(value: String) {
@@ -71,19 +81,21 @@ class HomeViewModel
             _state.update { current ->
                 current.copy(
                     input = "",
-                    messages = current.messages + message(intent, fromUser = true),
                     steps = emptyList(),
                     running = true,
                     pendingConfirmation = null,
                 )
             }
-            if (!_state.value.accessibilityEnabled) {
-                finish(strings.accessibilityOff())
-                return
-            }
-            cancellation.reset()
             task =
                 viewModelScope.launch {
+                    val sessionId = activeSession.ensureSession()
+                    currentSessionId = sessionId
+                    history.appendUserMessage(sessionId, intent)
+                    if (!_state.value.accessibilityEnabled) {
+                        finish(strings.accessibilityOff(), SessionOutcome.FAILED)
+                        return@launch
+                    }
+                    cancellation.reset()
                     val config = AgentConfig.from(settings.settings.first().safetyLimits)
                     runner.run(intent, config, confirmationGate).collect(::handle)
                 }
@@ -95,7 +107,20 @@ class HomeViewModel
             task?.cancel()
             task = null
             if (_state.value.running) {
-                finish(strings.stopped())
+                finish(strings.stopped(), SessionOutcome.CANCELLED)
+            }
+        }
+
+        /** Clears the conversation so the next message starts a fresh one. */
+        fun onNewChat() {
+            if (task?.isActive == true) {
+                return
+            }
+            viewModelScope.launch {
+                activeSession.startNewChat()
+                _state.update { current ->
+                    current.copy(steps = emptyList(), pendingConfirmation = null)
+                }
             }
         }
 
@@ -107,6 +132,44 @@ class HomeViewModel
         fun onDecline() {
             _state.update { current -> current.copy(pendingConfirmation = null) }
             confirmationGate.resolve(approved = false)
+        }
+
+        private fun observeAccessibility() {
+            viewModelScope.launch {
+                availability.connected.collect { connected ->
+                    _state.update { current -> current.copy(accessibilityEnabled = connected) }
+                }
+            }
+        }
+
+        private fun observeConversation() {
+            viewModelScope.launch {
+                activeSession.sessionId.collectLatest { sessionId ->
+                    currentSessionId = sessionId
+                    if (sessionId == null) {
+                        _state.update { current -> current.copy(messages = emptyList()) }
+                    } else {
+                        renderMessages(sessionId)
+                    }
+                }
+            }
+        }
+
+        private suspend fun renderMessages(sessionId: Long) {
+            history.observeMessages(sessionId).collect { stored ->
+                _state.update { current ->
+                    current.copy(
+                        messages =
+                            stored.map { message ->
+                                ChatMessage(
+                                    id = message.id,
+                                    text = message.text,
+                                    fromUser = message.author == MessageAuthor.USER,
+                                )
+                            },
+                    )
+                }
+            }
         }
 
         private fun handle(event: AgentEvent) {
@@ -125,10 +188,10 @@ class HomeViewModel
                         )
                     }
 
-                is AgentEvent.Completed ->
-                    _state.update { current ->
-                        current.copy(steps = current.steps.withStep(event))
-                    }
+                is AgentEvent.Completed -> {
+                    _state.update { current -> current.copy(steps = current.steps.withStep(event)) }
+                    persistStep(event)
+                }
 
                 is AgentEvent.ConfirmationRequired ->
                     _state.update { current ->
@@ -145,29 +208,72 @@ class HomeViewModel
 
                 is AgentEvent.Finished -> finish(event.summary)
 
-                is AgentEvent.Blocked -> finish(event.reason)
+                is AgentEvent.Blocked -> finish(event.reason, SessionOutcome.FAILED)
 
-                is AgentEvent.Failed -> finish(event.reason)
+                is AgentEvent.Failed -> finish(event.reason, SessionOutcome.FAILED)
 
-                AgentEvent.Cancelled -> finish(strings.stopped())
+                AgentEvent.Cancelled -> finish(strings.stopped(), SessionOutcome.CANCELLED)
             }
         }
 
-        private fun finish(text: String) {
+        private fun persistStep(event: AgentEvent.Completed) {
+            val sessionId = currentSessionId ?: return
+            val record = event.record
+            viewModelScope.launch {
+                runCatching {
+                    history.appendStep(
+                        sessionId,
+                        StoredStep(
+                            stepIndex = record.index,
+                            actionType = record.action::class.simpleName ?: UNKNOWN_ACTION,
+                            summary = ActionSummary.of(record.action),
+                            outcome =
+                                if (record.status == AgentStepStatus.SUCCEEDED) {
+                                    StepOutcome.SUCCEEDED
+                                } else {
+                                    StepOutcome.FAILED
+                                },
+                            failureReason = record.failureReason,
+                        ),
+                    )
+                }
+            }
+        }
+
+        private fun finish(
+            text: String,
+            outcome: SessionOutcome = SessionOutcome.COMPLETED,
+        ) {
+            _state.update { current ->
+                current.copy(running = false, listening = false, pendingConfirmation = null)
+            }
+            val sessionId = currentSessionId
+            viewModelScope.launch {
+                if (sessionId == null) {
+                    showTransient(text)
+                    return@launch
+                }
+                val written =
+                    runCatching {
+                        history.appendAssistantMessage(sessionId, text)
+                        history.finishSession(sessionId, outcome)
+                    }.isSuccess
+                if (!written) {
+                    showTransient(text)
+                }
+            }
+        }
+
+        /** Keeps a reply visible even when the disk write fails, instead of losing it silently. */
+        private fun showTransient(text: String) {
             _state.update { current ->
                 current.copy(
-                    messages = current.messages + message(text, fromUser = false),
-                    running = false,
-                    listening = false,
-                    pendingConfirmation = null,
+                    messages =
+                        current.messages +
+                            ChatMessage(id = transientMessageId--, text = text, fromUser = false),
                 )
             }
         }
-
-        private fun message(
-            text: String,
-            fromUser: Boolean,
-        ): ChatMessage = ChatMessage(id = nextMessageId++, text = text, fromUser = fromUser)
 
         private fun List<StepEntry>.withStep(event: AgentEvent.Completed): List<StepEntry> {
             val status =
@@ -177,5 +283,9 @@ class HomeViewModel
                 return this + StepEntry(label = label, status = status)
             }
             return toMutableList().apply { this[event.record.index] = StepEntry(label = label, status = status) }
+        }
+
+        private companion object {
+            const val UNKNOWN_ACTION = "Action"
         }
     }

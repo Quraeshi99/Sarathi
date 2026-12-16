@@ -1,6 +1,6 @@
 # Phase 8 — Persona, Memory, Threads and Scheduling
 
-**Status:** Not started
+**Status:** In progress — storage foundation and chat history landed; persona, memory extraction, threads and scheduling pending
 **Depends on:** Phase 7
 **Outcome:** A persistent, local-only personal assistant: named persona, chat history, main and side threads, long-term memory, and scheduled reminders and tasks.
 
@@ -17,13 +17,13 @@
 ### Storage foundation
 
 - [ ] Define Room entities for sessions, messages, actions, memory items, and scheduled tasks with indices and foreign keys.
-- [ ] Add `threadType` (`MAIN` or `SIDE`), title, and summary to sessions.
+- [x] Add `threadType` (`MAIN` or `SIDE`), title, and summary to sessions.
 - [ ] Add category, pinned flag, source session, timestamps, and optional expiry to memory items.
-- [ ] Implement DAOs with paging for session lists, messages, memory lists, and scheduled tasks.
+- [ ] Implement DAOs with paging for session lists, messages, memory lists, and scheduled tasks (the session list is limited, not paged yet).
 - [ ] Implement migrations from version 1 onward and export the schema directory.
-- [ ] Implement repository interfaces in `:core-data` and Room implementations with injected dispatchers.
+- [x] Implement repository interfaces in `:core-data` and Room implementations with injected dispatchers.
 - [ ] Add unit tests for CRUD, ordering, paging boundaries, cascade delete, and migration.
-- [ ] Verify Room databases and DataStore files are excluded from cloud backup.
+- [x] Verify Room databases and DataStore files are excluded from cloud backup (`android:allowBackup="false"`).
 
 ### Persona and context
 
@@ -50,9 +50,9 @@
 
 ### Chat history and threads
 
-- [ ] Record every session with provider and model metadata, thread type, start and end time, and outcome.
-- [ ] Record messages with role, content, timestamp, and available metadata.
-- [ ] Record agent steps with action, result, and failure reason, excluding sensitive content.
+- [x] Record every session with provider and model metadata, thread type, start and end time, and outcome (provider and model stay null until Phase 9).
+- [x] Record messages with role, content, timestamp, and available metadata.
+- [x] Record agent steps with action, result, and failure reason, excluding sensitive content.
 - [ ] Build searchable chat history with date grouping and thread filter.
 - [ ] Build the thread switcher showing main chat and side chats.
 - [ ] Implement side chat creation, rename, deletion, and search.

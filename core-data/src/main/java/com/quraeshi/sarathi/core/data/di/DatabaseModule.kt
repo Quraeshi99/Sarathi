@@ -1,0 +1,51 @@
+package com.quraeshi.sarathi.core.data.di
+
+import android.content.Context
+import androidx.room.Room
+import com.quraeshi.sarathi.core.data.db.MessageDao
+import com.quraeshi.sarathi.core.data.db.SarathiDatabase
+import com.quraeshi.sarathi.core.data.db.SessionDao
+import com.quraeshi.sarathi.core.data.db.StepDao
+import com.quraeshi.sarathi.core.data.repository.ConversationRepository
+import com.quraeshi.sarathi.core.data.repository.RoomConversationRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/** Provides the on-device database and its data access objects. */
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+    private const val DATABASE_NAME = "sarathi.db"
+
+    @Provides
+    @Singleton
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+    ): SarathiDatabase =
+        Room
+            .databaseBuilder(context, SarathiDatabase::class.java, DATABASE_NAME)
+            .build()
+
+    @Provides
+    fun provideSessionDao(database: SarathiDatabase): SessionDao = database.sessionDao()
+
+    @Provides
+    fun provideMessageDao(database: SarathiDatabase): MessageDao = database.messageDao()
+
+    @Provides
+    fun provideStepDao(database: SarathiDatabase): StepDao = database.stepDao()
+}
+
+/** Binds the conversation repository interface to its Room implementation. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DatabaseBindingModule {
+    @Binds
+    @Singleton
+    abstract fun bindConversationRepository(implementation: RoomConversationRepository): ConversationRepository
+}

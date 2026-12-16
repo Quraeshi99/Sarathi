@@ -42,7 +42,7 @@ class AssistantIdentityViewModelTest {
                             assistantName = "Nova",
                             role = AssistantRole.COACH,
                             tone = AssistantTone.CALM,
-                            userPreferredName = "Sameer",
+                            userPreferredName = "Alex",
                         ),
                 ),
             )
@@ -91,11 +91,11 @@ class AssistantIdentityViewModelTest {
         runTest {
             val viewModel = AssistantIdentityViewModel(repository)
 
-            viewModel.onUserPreferredNameChange("Bhai")
+            viewModel.onUserPreferredNameChange("Sam")
             viewModel.onCustomInstructionsChange("Always answer briefly")
             viewModel.onSave()
 
-            assertEquals("Bhai", repository.current().assistantProfile.userPreferredName)
+            assertEquals("Sam", repository.current().assistantProfile.userPreferredName)
             assertEquals(
                 "Always answer briefly",
                 repository.current().assistantProfile.customInstructions,

@@ -305,7 +305,7 @@ internal fun AssistantIdentityPreview() {
                             assistantName = "Sarathi",
                             role = AssistantRole.PERSONAL_ASSISTANT,
                             tone = AssistantTone.FRIENDLY,
-                            userPreferredName = "Sameer",
+                            userPreferredName = "Alex",
                         ),
                 ),
             callbacks = PreviewIdentityCallbacks,

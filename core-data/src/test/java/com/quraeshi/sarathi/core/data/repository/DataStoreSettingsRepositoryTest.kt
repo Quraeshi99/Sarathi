@@ -71,7 +71,7 @@ class DataStoreSettingsRepositoryTest {
                     role = AssistantRole.COACH,
                     tone = AssistantTone.CALM,
                     customInstructions = "  keep answers short  ",
-                    userPreferredName = "  Sameer  ",
+                    userPreferredName = "  Alex  ",
                 ),
             )
         }
@@ -82,7 +82,7 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(AssistantRole.COACH, profile.role)
         assertEquals(AssistantTone.CALM, profile.tone)
         assertEquals("keep answers short", profile.customInstructions)
-        assertEquals("Sameer", profile.userPreferredName)
+        assertEquals("Alex", profile.userPreferredName)
     }
 
     @Test

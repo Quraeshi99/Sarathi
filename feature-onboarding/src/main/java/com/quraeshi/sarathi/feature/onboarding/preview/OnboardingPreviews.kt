@@ -68,7 +68,7 @@ private val PreviewState =
                 assistantName = "Sarathi",
                 role = AssistantRole.PERSONAL_ASSISTANT,
                 tone = AssistantTone.FRIENDLY,
-                userPreferredName = "Sameer",
+                userPreferredName = "Alex",
             ),
         voiceProvider = ProviderSelection(providerId = "openai-realtime"),
         actionProvider = ProviderSelection(providerId = "gemini"),

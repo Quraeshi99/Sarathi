@@ -62,11 +62,11 @@ class OnboardingViewModelTest {
     fun `profile edits update state and repository`() =
         runTest {
             viewModel.onAssistantNameChange("Nova")
-            viewModel.onUserPreferredNameChange("Sameer")
+            viewModel.onUserPreferredNameChange("Alex")
             viewModel.onRoleSelected(AssistantRole.STUDY_PARTNER)
 
             assertEquals("Nova", viewModel.uiState.value.profile.assistantName)
-            assertEquals("Sameer", viewModel.uiState.value.profile.userPreferredName)
+            assertEquals("Alex", viewModel.uiState.value.profile.userPreferredName)
             assertEquals(AssistantRole.STUDY_PARTNER, repository.current().assistantProfile.role)
         }
 

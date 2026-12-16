@@ -35,14 +35,14 @@
 
 ### Memory
 
-- [x] Parse explicit memory commands such as "remember that..." and create or update a memory item with visible confirmation (creates a new item and shows an undoable card; updating an existing item is not implemented yet).
+- [x] Parse explicit memory commands such as "remember that..." and create or update a memory item with visible confirmation (creates a new item and confirms in the chat reply; updating an existing item is not implemented yet).
 - [ ] Redact API keys, passwords, and protected field values before any memory or transcript write (memory writes are redacted; transcript writes are not yet).
 - [ ] Generate a bounded session summary after a session ends, with a local fallback on provider failure.
 - [ ] Extract durable memory items by category: identity, preference, relationship, routine, task, fact.
 - [ ] Resolve memory conflicts using pinned priority and recency; add tests for update and conflict cases.
 - [ ] Implement retrieval by pinned status, category, recency, and keyword within a token budget.
 - [ ] Add a setting to disable automatic memory while keeping explicit memory available.
-- [ ] Build the memory manager grouped by category with search, edit, pin, and delete.
+- [ ] Build the memory manager grouped by category with search, edit, pin, and delete (list, search, pin, delete and delete-all are built; in-place edit is not).
 - [ ] Build assistant and user profile screens backed by local storage.
 - [ ] Implement delete-all with confirmation and verified removal from all related tables.
 - [ ] Implement export of memory and chat history to a user-chosen file after explicit confirmation.

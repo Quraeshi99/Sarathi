@@ -28,7 +28,7 @@ class MemoryNotesTest {
     }
 
     @Test
-    fun `a stored memory reports the text that reached the database`() =
+    fun `a stored memory is reported as saved`() =
         runTest {
             val repository = FakeMemoryRepository(redacted = true)
             val notes = MemoryNotes(repository, parser, strings)
@@ -36,25 +36,21 @@ class MemoryNotesTest {
 
             val outcome = notes.save(requireNotNull(request), sessionId = 4)
 
-            assertEquals(1L, outcome.notice.memoryId)
-            assertEquals("my [redacted] is hunter2", outcome.notice.text)
-            assertTrue(outcome.notice.redacted)
-            assertTrue(outcome.notice.saved)
+            assertTrue(outcome.saved)
             assertEquals("saved-redacted", outcome.reply)
             assertEquals(4L, repository.lastSourceSessionId)
             assertEquals(MemoryCategory.FACT, repository.lastCategory)
         }
 
     @Test
-    fun `a rejected note has no id and says nothing was kept`() =
+    fun `a rejected note says nothing was kept`() =
         runTest {
             val notes = MemoryNotes(FakeMemoryRepository(reject = true), parser, strings)
             val request = notes.requestIn("remember that")
 
             val outcome = notes.save(requireNotNull(request), sessionId = null)
 
-            assertNull(outcome.notice.memoryId)
-            assertFalse(outcome.notice.saved)
+            assertFalse(outcome.saved)
             assertEquals("rejected", outcome.reply)
         }
 
@@ -66,20 +62,8 @@ class MemoryNotesTest {
 
             val outcome = notes.save(requireNotNull(request), sessionId = 1)
 
-            assertNull(outcome.notice.memoryId)
-            assertFalse(outcome.notice.saved)
+            assertFalse(outcome.saved)
             assertEquals("failed", outcome.reply)
-        }
-
-    @Test
-    fun `undo forgets the stored row`() =
-        runTest {
-            val repository = FakeMemoryRepository()
-            val notes = MemoryNotes(repository, parser, strings)
-
-            notes.forget(11L)
-
-            assertEquals(listOf(11L), repository.forgotten)
         }
 
     private class FakeMemoryRepository(
@@ -89,7 +73,6 @@ class MemoryNotesTest {
     ) : MemoryRepository {
         var lastSourceSessionId: Long? = null
         var lastCategory: MemoryCategory? = null
-        val forgotten = mutableListOf<Long>()
 
         override fun observeMemories(): Flow<List<MemoryItem>> = flowOf(emptyList())
 
@@ -114,7 +97,7 @@ class MemoryNotesTest {
                         MemoryItem(
                             id = 1,
                             category = category,
-                            text = if (redacted) "my [redacted] is hunter2" else text,
+                            text = text,
                             pinned = false,
                             createdAt = 0,
                             expiresAt = null,
@@ -130,9 +113,7 @@ class MemoryNotesTest {
             pinned: Boolean,
         ) = Unit
 
-        override suspend fun forget(id: Long) {
-            forgotten += id
-        }
+        override suspend fun forget(id: Long) = Unit
 
         override suspend fun forgetAll() = Unit
 
@@ -151,7 +132,5 @@ class MemoryNotesTest {
         override fun memoryRejected(): String = "rejected"
 
         override fun memoryFailed(): String = "failed"
-
-        override fun memoryForgotten(): String = "forgotten"
     }
 }

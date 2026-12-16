@@ -10,8 +10,7 @@ import javax.inject.Inject
  * Turns a "remember ..." chat message into a stored memory and the reply the transcript records.
  *
  * Keeping this out of the view model makes the mapping testable without Android: given a repository
- * outcome, the screen always shows the exact text that reached the database plus the sentence that
- * belongs in the conversation.
+ * outcome, the conversation records the sentence that says whether anything was saved.
  */
 class MemoryNotes
     @Inject
@@ -33,34 +32,17 @@ class MemoryNotes
                     memories.remember(request.text, request.category, sessionId)
                 }.getOrNull()
             return when (result) {
-                is RememberResult.Stored ->
-                    Outcome(
-                        notice = MemoryNotice(result.item.id, result.item.text, result.redacted),
-                        reply = strings.memorySaved(result.redacted),
-                    )
+                is RememberResult.Stored -> Outcome(saved = true, reply = strings.memorySaved(result.redacted))
 
-                RememberResult.Rejected ->
-                    Outcome(
-                        notice = MemoryNotice(memoryId = null, text = "", redacted = false),
-                        reply = strings.memoryRejected(),
-                    )
+                RememberResult.Rejected -> Outcome(saved = false, reply = strings.memoryRejected())
 
-                null ->
-                    Outcome(
-                        notice = MemoryNotice(memoryId = null, text = "", redacted = false),
-                        reply = strings.memoryFailed(),
-                    )
+                null -> Outcome(saved = false, reply = strings.memoryFailed())
             }
         }
 
-        /** Removes one memory, which is what the confirmation card's undo does. */
-        suspend fun forget(id: Long) {
-            memories.forget(id)
-        }
-
-        /** What the screen needs after a save attempt. */
+        /** What the conversation records after a save attempt. */
         data class Outcome(
-            val notice: MemoryNotice,
+            val saved: Boolean,
             val reply: String,
         )
     }

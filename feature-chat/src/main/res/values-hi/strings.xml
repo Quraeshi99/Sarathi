@@ -30,14 +30,8 @@
     <string name="home_accessibility_tip">न मिले? फोन की सेटिंग्स में "Sarathi" सर्च करें।</string>
     <string name="home_accessibility_note">Sarathi सिर्फ आपके कमांड पर काम करता है, अपने आप नहीं।</string>
     <string name="home_new_chat">नई चैट</string>
-    <string name="home_memory_saved_title">मेमोरी में सेव हो गया</string>
-    <string name="home_memory_rejected_title">सेव नहीं हुआ</string>
-    <string name="home_memory_masked">सेव करने से पहले गुप्त जैसे हिस्से छिपा दिए गए।</string>
-    <string name="home_memory_undo">वापस लें</string>
-    <string name="home_memory_dismiss">हटाएं</string>
     <string name="chat_memory_saved">मेमोरी में सेव हो गया।</string>
     <string name="chat_memory_saved_redacted">मेमोरी में सेव हो गया। पहले गुप्त जैसे हिस्से छिपा दिए।</string>
     <string name="chat_memory_rejected">कुछ सेव नहीं हुआ: नोट खाली था या सिर्फ एक गुप्त जानकारी थी।</string>
     <string name="chat_memory_failed">वह मेमोरी में सेव नहीं कर सका।</string>
-    <string name="chat_memory_forgotten">मेमोरी से हटा दिया।</string>
 </resources>

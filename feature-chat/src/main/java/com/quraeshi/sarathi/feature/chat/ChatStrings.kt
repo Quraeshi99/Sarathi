@@ -25,8 +25,6 @@ interface ChatStrings {
     fun memoryRejected(): String
 
     fun memoryFailed(): String
-
-    fun memoryForgotten(): String
 }
 
 /** Resource-backed implementation used in the app. */
@@ -50,8 +48,6 @@ class AndroidChatStrings
         override fun memoryRejected(): String = context.getString(R.string.chat_memory_rejected)
 
         override fun memoryFailed(): String = context.getString(R.string.chat_memory_failed)
-
-        override fun memoryForgotten(): String = context.getString(R.string.chat_memory_forgotten)
     }
 
 /** Binds the chat strings to their Android implementation. */

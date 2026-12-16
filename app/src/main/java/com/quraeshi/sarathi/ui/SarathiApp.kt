@@ -53,6 +53,7 @@ import com.quraeshi.sarathi.feature.onboarding.OnboardingRoute
 import com.quraeshi.sarathi.feature.settings.AboutScreen
 import com.quraeshi.sarathi.feature.settings.AppearanceRoute
 import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
+import com.quraeshi.sarathi.feature.settings.MemoryRoute
 import com.quraeshi.sarathi.feature.settings.ScreenDebugRoute
 import com.quraeshi.sarathi.feature.settings.SettingsPlaceholderScreen
 import com.quraeshi.sarathi.feature.settings.SettingsScreen
@@ -164,6 +165,8 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
                     SettingsSection.SCREEN_DEBUG -> navController.navigate(Routes.SCREEN_DEBUG)
 
                     SettingsSection.APPEARANCE -> navController.navigate(Routes.APPEARANCE)
+
+                    SettingsSection.MEMORY -> navController.navigate(Routes.MEMORY)
                     else -> navController.navigate(Routes.settingsSection(section.name))
                 }
             },
@@ -178,6 +181,10 @@ private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
 
     composable(Routes.APPEARANCE) {
         AppearanceRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.MEMORY) {
+        MemoryRoute(onBack = { navController.popBackStack() })
     }
 
     composable(Routes.SCREEN_DEBUG) {
@@ -290,6 +297,7 @@ private object Routes {
     const val ABOUT = "settings/about"
     const val SCREEN_DEBUG = "settings/screen-debug"
     const val APPEARANCE = "settings/appearance"
+    const val MEMORY = "settings/memory"
     const val SECTION_ARGUMENT = "section"
     const val SETTINGS_SECTION = "settings/section/{$SECTION_ARGUMENT}"
 

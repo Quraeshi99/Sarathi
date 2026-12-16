@@ -59,7 +59,7 @@
     <string name="screen_debug_secure">This screen is protected. I stay out of password fields.</string>
     <string name="screen_debug_empty">Nothing readable yet. Open an app, then tap refresh.</string>
     <string name="settings_section_memory">Memory</string>
-    <string name="settings_section_memory_description">Persona, saved facts and preferences Sarathi keeps about you.</string>
+    <string name="settings_section_memory_description">Saved facts and preferences Sarathi keeps on this phone.</string>
     <string name="appearance_title">Appearance</string>
     <string name="appearance_back">Back</string>
     <string name="appearance_mode">Mode</string>
@@ -78,4 +78,24 @@
     <string name="appearance_wallpaper_unavailable">Wallpaper colours need Android 12 or newer. Every other palette works on this phone.</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_appearance_description">Light or dark mode, and every Material 3 colour palette.</string>
+    <string name="memory_title">Memory</string>
+    <string name="memory_back">Back</string>
+    <string name="memory_search_placeholder">Search memories</string>
+    <string name="memory_empty_title">Nothing saved yet</string>
+    <string name="memory_empty_body">Type "remember that ..." in the chat and it will appear here.</string>
+    <string name="memory_no_results">No memories match that search.</string>
+    <string name="memory_pin">Pin memory</string>
+    <string name="memory_unpin">Unpin memory</string>
+    <string name="memory_delete">Delete memory</string>
+    <string name="memory_delete_all">Delete all</string>
+    <string name="memory_delete_all_title">Delete all memories?</string>
+    <string name="memory_delete_all_body">Every saved memory on this phone will be removed. This cannot be undone.</string>
+    <string name="memory_delete_all_confirm">Delete all</string>
+    <string name="memory_delete_all_dismiss">Cancel</string>
+    <string name="memory_category_identity">Identity</string>
+    <string name="memory_category_preference">Preference</string>
+    <string name="memory_category_relationship">Relationship</string>
+    <string name="memory_category_routine">Routine</string>
+    <string name="memory_category_task">Task</string>
+    <string name="memory_category_fact">Fact</string>
 </resources>

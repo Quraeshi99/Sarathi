@@ -58,7 +58,7 @@
     <string name="screen_debug_secure">यह स्क्रीन सुरक्षित है। Sarathi पासवर्ड फ़ील्ड से दूर रहता है।</string>
     <string name="screen_debug_empty">अभी कुछ नहीं दिखा। कोई ऐप खोलें और रिफ़्रेश दबाएं।</string>
     <string name="settings_section_memory">मेमोरी</string>
-    <string name="settings_section_memory_description">पर्सोना, याद रखी बातें और आपकी पसंद जो Sarathi याद रखता है।</string>
+    <string name="settings_section_memory_description">इस फोन पर सेव किए तथ्य और पसंद।</string>
     <string name="appearance_title">रूप-रंग</string>
     <string name="appearance_back">वापस</string>
     <string name="appearance_mode">मोड</string>
@@ -77,4 +77,24 @@
     <string name="appearance_wallpaper_unavailable">वॉलपेपर रंगों के लिए Android 12 या नया चाहिए। बाकी सारे पैलेट इस फोन पर चलेंगे।</string>
     <string name="settings_section_appearance">रूप-रंग</string>
     <string name="settings_section_appearance_description">लाइट या डार्क मोड, और Material 3 के सारे रंग पैलेट।</string>
+    <string name="memory_title">मेमोरी</string>
+    <string name="memory_back">वापस</string>
+    <string name="memory_search_placeholder">मेमोरी खोजें</string>
+    <string name="memory_empty_title">अभी कुछ सेव नहीं है</string>
+    <string name="memory_empty_body">चैट में "remember that ..." लिखें, वह यहां दिखने लगेगा।</string>
+    <string name="memory_no_results">इस खोज से कोई मेमोरी नहीं मिली।</string>
+    <string name="memory_pin">मेमोरी पिन करें</string>
+    <string name="memory_unpin">मेमोरी अनपिन करें</string>
+    <string name="memory_delete">मेमोरी हटाएं</string>
+    <string name="memory_delete_all">सब हटाएं</string>
+    <string name="memory_delete_all_title">सारी मेमोरी हटा दें?</string>
+    <string name="memory_delete_all_body">इस फोन की हर सेव मेमोरी हट जाएगी। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="memory_delete_all_confirm">सब हटाएं</string>
+    <string name="memory_delete_all_dismiss">रद्द करें</string>
+    <string name="memory_category_identity">पहचान</string>
+    <string name="memory_category_preference">पसंद</string>
+    <string name="memory_category_relationship">रिश्ते</string>
+    <string name="memory_category_routine">दिनचर्या</string>
+    <string name="memory_category_task">काम</string>
+    <string name="memory_category_fact">तथ्य</string>
 </resources>

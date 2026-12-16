@@ -29,9 +29,15 @@ internal class FakeMemoryDao : MemoryDao {
                 .sortedWith(compareByDescending<MemoryItemEntity> { it.pinned }.thenByDescending { it.createdAt })
         }
 
-    override fun search(query: String): Flow<List<MemoryItemEntity>> =
+    override fun search(
+        query: String,
+        now: Long,
+    ): Flow<List<MemoryItemEntity>> =
         rows.map { items ->
-            items.filter { item -> item.content.contains(query, ignoreCase = true) }
+            items.filter { item ->
+                (item.expiresAt == null || item.expiresAt > now) &&
+                    item.content.contains(query, ignoreCase = true)
+            }
         }
 
     override suspend fun count(): Int = rows.value.size

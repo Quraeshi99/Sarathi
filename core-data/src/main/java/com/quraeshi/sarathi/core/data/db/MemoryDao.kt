@@ -21,15 +21,19 @@ interface MemoryDao {
     )
     fun observeActive(now: Long): Flow<List<MemoryItemEntity>>
 
-    /** Case-insensitive substring search over the memory text. */
+    /** Case-insensitive substring search over memories that have not expired yet. */
     @Query(
         """
         SELECT * FROM memory_items
-         WHERE content LIKE '%' || :query || '%' COLLATE NOCASE
+         WHERE (expiresAt IS NULL OR expiresAt > :now)
+           AND content LIKE '%' || :query || '%' COLLATE NOCASE
          ORDER BY pinned DESC, createdAt DESC, id DESC
         """,
     )
-    fun search(query: String): Flow<List<MemoryItemEntity>>
+    fun search(
+        query: String,
+        now: Long,
+    ): Flow<List<MemoryItemEntity>>
 
     @Query("SELECT COUNT(*) FROM memory_items")
     suspend fun count(): Int

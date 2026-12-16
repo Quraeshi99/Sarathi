@@ -134,7 +134,6 @@ class HomeViewModel
                     steps = emptyList(),
                     running = false,
                     pendingConfirmation = null,
-                    memoryNotice = null,
                 )
             }
             viewModelScope.launch { activeSession.startNewChat() }
@@ -150,35 +149,11 @@ class HomeViewModel
             confirmationGate.resolve(approved = false)
         }
 
-        /** Drops the memory card without touching what was stored. */
-        fun onMemoryDismiss() {
-            _state.update { current -> current.copy(memoryNotice = null) }
-        }
-
-        /**
-         * Forgets the memory the card describes.
-         *
-         * The card disappears first so the tap always feels handled, then the row is removed and
-         * the conversation records what happened, because the earlier "saved" reply is still there.
-         */
-        fun onMemoryUndo() {
-            val memoryId = _state.value.memoryNotice?.memoryId ?: return
-            _state.update { current -> current.copy(memoryNotice = null) }
-            viewModelScope.launch {
-                runCatching { notes.forget(memoryId) }
-                val sessionId = currentSessionId
-                if (sessionId != null) {
-                    runCatching { history.appendAssistantMessage(sessionId, strings.memoryForgotten()) }
-                }
-            }
-        }
-
         /**
          * Handles a "remember ..." message without touching the accessibility service.
          *
-         * Memory is a local write, so it works even while screen control is off. The reply is
-         * written to the conversation, so the transcript still explains what happened after a
-         * restart, while the card stays available for an undo.
+         * Memory is a local write, so it works even while screen control is off. The confirmation
+         * is the assistant reply in the transcript; there is no separate pop-up to dismiss.
          */
         private fun remember(
             rawIntent: String,
@@ -190,7 +165,6 @@ class HomeViewModel
                     steps = emptyList(),
                     running = true,
                     pendingConfirmation = null,
-                    memoryNotice = null,
                 )
             }
             task =
@@ -199,7 +173,6 @@ class HomeViewModel
                     currentSessionId = sessionId
                     history.appendUserMessage(sessionId, rawIntent)
                     val outcome = notes.save(request, sessionId)
-                    _state.update { current -> current.copy(memoryNotice = outcome.notice) }
                     finish(outcome.reply)
                 }
         }

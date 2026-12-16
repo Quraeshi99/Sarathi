@@ -30,14 +30,8 @@
     <string name="home_accessibility_tip">Cannot find it? Search "Sarathi" in phone Settings.</string>
     <string name="home_accessibility_note">Sarathi only acts when you send a command, never on its own.</string>
     <string name="home_new_chat">New chat</string>
-    <string name="home_memory_saved_title">Saved to memory</string>
-    <string name="home_memory_rejected_title">Not saved</string>
-    <string name="home_memory_masked">Secret-looking parts were masked before saving.</string>
-    <string name="home_memory_undo">Undo</string>
-    <string name="home_memory_dismiss">Dismiss</string>
     <string name="chat_memory_saved">Saved to memory.</string>
     <string name="chat_memory_saved_redacted">Saved to memory. I masked the secret-looking parts first.</string>
     <string name="chat_memory_rejected">Nothing was saved: the note was empty or only a secret.</string>
     <string name="chat_memory_failed">I could not save that to memory.</string>
-    <string name="chat_memory_forgotten">Removed from memory.</string>
 </resources>

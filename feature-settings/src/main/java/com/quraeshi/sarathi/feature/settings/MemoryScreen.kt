@@ -1,0 +1,330 @@
+package com.quraeshi.sarathi.feature.settings
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quraeshi.sarathi.core.data.db.MemoryCategory
+import com.quraeshi.sarathi.core.data.repository.MemoryItem
+import com.quraeshi.sarathi.core.designsystem.theme.SarathiDimens
+import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
+
+/** Settings > Memory, wired to the on-device store. */
+@Composable
+fun MemoryRoute(
+    onBack: () -> Unit,
+    viewModel: MemoryViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    MemoryScreen(
+        state = state,
+        onBack = onBack,
+        onQueryChange = viewModel::onQueryChange,
+        onTogglePin = viewModel::togglePin,
+        onDelete = viewModel::delete,
+        onDeleteAllRequested = viewModel::onDeleteAllRequested,
+        onDeleteAllDismissed = viewModel::onDeleteAllDismissed,
+        onDeleteAllConfirmed = viewModel::onDeleteAllConfirmed,
+    )
+}
+
+/**
+ * Lists every saved memory grouped by category, with search, pin, delete and a confirmed
+ * delete-all. Everything shown here comes from the local database; there is no upload path.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MemoryScreen(
+    state: MemoryUiState,
+    onBack: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onTogglePin: (MemoryItem) -> Unit,
+    onDelete: (MemoryItem) -> Unit,
+    onDeleteAllRequested: () -> Unit,
+    onDeleteAllDismissed: () -> Unit,
+    onDeleteAllConfirmed: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(R.string.memory_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.memory_back),
+                        )
+                    }
+                },
+                actions = {
+                    TextButton(
+                        onClick = onDeleteAllRequested,
+                        enabled = state.items.isNotEmpty(),
+                    ) {
+                        Text(stringResource(R.string.memory_delete_all))
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+        ) {
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = onQueryChange,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
+                singleLine = true,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = null,
+                    )
+                },
+                placeholder = { Text(stringResource(R.string.memory_search_placeholder)) },
+            )
+            if (state.items.isEmpty()) {
+                MemoryEmptyState(searching = state.query.isNotBlank(), modifier = Modifier.weight(1f))
+            } else {
+                MemoryList(
+                    items = state.items,
+                    onTogglePin = onTogglePin,
+                    onDelete = onDelete,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+
+    if (state.confirmDeleteAll) {
+        AlertDialog(
+            onDismissRequest = onDeleteAllDismissed,
+            title = { Text(stringResource(R.string.memory_delete_all_title)) },
+            text = { Text(stringResource(R.string.memory_delete_all_body)) },
+            confirmButton = {
+                TextButton(onClick = onDeleteAllConfirmed) {
+                    Text(stringResource(R.string.memory_delete_all_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDeleteAllDismissed) {
+                    Text(stringResource(R.string.memory_delete_all_dismiss))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun MemoryList(
+    items: List<MemoryItem>,
+    onTogglePin: (MemoryItem) -> Unit,
+    onDelete: (MemoryItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier =
+            modifier
+                .fillMaxWidth(),
+        contentPadding =
+            PaddingValues(
+                horizontal = SarathiDimens.SpacingMd,
+                vertical = SarathiDimens.SpacingXs,
+            ),
+        verticalArrangement = Arrangement.spacedBy(SarathiDimens.SpacingXs),
+    ) {
+        MemoryCategory.entries.forEach { category ->
+            val entries = items.filter { item -> item.category == category }
+            if (entries.isNotEmpty()) {
+                item(key = "header-${category.name}") {
+                    Text(
+                        text = stringResource(category.labelRes()),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = SarathiDimens.SpacingSm),
+                    )
+                }
+                items(items = entries, key = { item -> item.id }) { item ->
+                    MemoryRow(item = item, onTogglePin = onTogglePin, onDelete = onDelete)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MemoryRow(
+    item: MemoryItem,
+    onTogglePin: (MemoryItem) -> Unit,
+    onDelete: (MemoryItem) -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = SarathiDimens.SpacingMd,
+                        top = SarathiDimens.SpacingXs,
+                        bottom = SarathiDimens.SpacingXs,
+                    ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = item.text,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { onTogglePin(item) }) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription =
+                        stringResource(
+                            if (item.pinned) R.string.memory_unpin else R.string.memory_pin,
+                        ),
+                    tint =
+                        if (item.pinned) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                )
+            }
+            IconButton(onClick = { onDelete(item) }) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = stringResource(R.string.memory_delete),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MemoryEmptyState(
+    searching: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(SarathiDimens.SpacingLg),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text =
+                stringResource(
+                    if (searching) R.string.memory_no_results else R.string.memory_empty_title,
+                ),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!searching) {
+            Text(
+                text = stringResource(R.string.memory_empty_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = SarathiDimens.SpacingXs),
+            )
+        }
+    }
+}
+
+@StringRes
+private fun MemoryCategory.labelRes(): Int =
+    when (this) {
+        MemoryCategory.IDENTITY -> R.string.memory_category_identity
+        MemoryCategory.PREFERENCE -> R.string.memory_category_preference
+        MemoryCategory.RELATIONSHIP -> R.string.memory_category_relationship
+        MemoryCategory.ROUTINE -> R.string.memory_category_routine
+        MemoryCategory.TASK -> R.string.memory_category_task
+        MemoryCategory.FACT -> R.string.memory_category_fact
+    }
+
+@Preview(showBackground = true)
+@Composable
+internal fun MemoryScreenPreview() {
+    SarathiTheme(dynamicColor = false) {
+        MemoryScreen(
+            state =
+                MemoryUiState(
+                    items =
+                        listOf(
+                            MemoryItem(
+                                id = 1,
+                                category = MemoryCategory.PREFERENCE,
+                                text = "I like filter coffee",
+                                pinned = true,
+                                createdAt = 0,
+                                expiresAt = null,
+                                sourceSessionId = null,
+                            ),
+                            MemoryItem(
+                                id = 2,
+                                category = MemoryCategory.IDENTITY,
+                                text = "Lives in Pune",
+                                pinned = false,
+                                createdAt = 0,
+                                expiresAt = null,
+                                sourceSessionId = null,
+                            ),
+                        ),
+                ),
+            onBack = {},
+            onQueryChange = {},
+            onTogglePin = {},
+            onDelete = {},
+            onDeleteAllRequested = {},
+            onDeleteAllDismissed = {},
+            onDeleteAllConfirmed = {},
+        )
+    }
+}

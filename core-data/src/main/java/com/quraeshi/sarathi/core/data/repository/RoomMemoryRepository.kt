@@ -33,7 +33,7 @@ class RoomMemoryRepository
 
         override fun search(query: String): Flow<List<MemoryItem>> =
             dao
-                .search(query.trim())
+                .search(query.trim(), clock.now())
                 .map { rows -> rows.map(MemoryItemEntity::toItem) }
                 .flowOn(io)
 

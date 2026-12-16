@@ -89,6 +89,17 @@ class RoomMemoryRepositoryTest {
         }
 
     @Test
+    fun `search hides expired memories`() =
+        runTest {
+            repository.remember("Expired fact about Pune", expiresAt = 999L)
+            repository.remember("Current fact about Pune")
+
+            val found = repository.search("pune").first()
+
+            assertEquals(listOf("Current fact about Pune"), found.map { item -> item.text })
+        }
+
+    @Test
     fun `forgetting one memory leaves the others in place`() =
         runTest {
             val first = repository.remember("First fact") as RememberResult.Stored

@@ -2,9 +2,9 @@ package com.quraeshi.sarathi.core.data.di
 
 import android.content.Context
 import androidx.room.Room
+import com.quraeshi.sarathi.core.data.db.MIGRATION_1_2
 import com.quraeshi.sarathi.core.data.db.MemoryDao
 import com.quraeshi.sarathi.core.data.db.MessageDao
-import com.quraeshi.sarathi.core.data.db.MIGRATION_1_2
 import com.quraeshi.sarathi.core.data.db.SarathiDatabase
 import com.quraeshi.sarathi.core.data.db.SessionDao
 import com.quraeshi.sarathi.core.data.db.StepDao

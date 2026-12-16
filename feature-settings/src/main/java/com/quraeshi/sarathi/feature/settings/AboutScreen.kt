@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,7 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.quraeshi.sarathi.core.designsystem.component.OrbArt
+import com.quraeshi.sarathi.core.designsystem.brand.SarathiMark
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiDimens
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
 
@@ -67,7 +68,10 @@ fun AboutScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SarathiDimens.SpacingMd),
         ) {
-            OrbArt(size = SarathiDimens.AvatarInline)
+            SarathiMark(
+                modifier = Modifier.size(SarathiDimens.AvatarInline),
+                contentDescription = stringResource(R.string.settings_about_app_name),
+            )
             Text(
                 text = stringResource(R.string.settings_about_app_name),
                 style = MaterialTheme.typography.headlineSmall,

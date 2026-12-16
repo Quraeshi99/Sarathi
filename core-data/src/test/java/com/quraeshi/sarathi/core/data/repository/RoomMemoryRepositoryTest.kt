@@ -55,7 +55,12 @@ class RoomMemoryRepositoryTest {
             val result = repository.remember("my password is hunter2")
 
             assertTrue((result as RememberResult.Stored).redacted)
-            assertTrue(dao.stored.single().content.contains("[redacted]"))
+            assertTrue(
+                dao.stored
+                    .single()
+                    .content
+                    .contains("[redacted]"),
+            )
             assertTrue("hunter2" !in dao.stored.single().content)
         }
 

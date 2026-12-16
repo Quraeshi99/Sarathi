@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Sarathi mark: a chariot wheel with one spoke leaving the rim as a control arrow.
+
+  The wheel is Sarathi, the charioteer. The arrow is the command leaving the wheel: the user
+  decides, the assistant steers. Everything sits inside the 72dp adaptive-icon safe zone, so the
+  same asset works as an app icon layer, a themed icon and an in-app brand mark.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Wheel rim, radius 20 around (54, 54). -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,34 a20,20 0 1,0 0,40 a20,20 0 1,0 0,-40"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4" />
+    <!-- Seven spokes; the eighth direction carries the arrow instead. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M61,54 L74,54 M54,47 L54,34 M49.05,49.05 L39.86,39.86 M47,54 L34,54 M49.05,58.95 L39.86,68.14 M54,61 L54,74 M58.95,58.95 L68.14,68.14"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+    <!-- Hub. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,48 a6,6 0 1,0 0,12 a6,6 0 1,0 0,-12" />
+    <!-- The command leaving the wheel. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M58.95,49.05 L74,34"
+        android:strokeColor="#FFFFB300"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="#FFFFB300"
+        android:pathData="M79,29 L71.5,31.4 L76.5,36.4 Z" />
+</vector>

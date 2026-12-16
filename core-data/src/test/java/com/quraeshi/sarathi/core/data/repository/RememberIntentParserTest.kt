@@ -83,6 +83,28 @@ class RememberIntentParserTest {
     }
 
     @Test
+    fun `facts about the user go to memory`() {
+        assertEquals(RememberDestination.MEMORY, parser.parse("remember that I like filter coffee")?.destination)
+        assertEquals(RememberDestination.MEMORY, parser.parse("remember my wife's birthday is on 4 May")?.destination)
+    }
+
+    @Test
+    fun `rules about the assistant go to the soul`() {
+        assertEquals(RememberDestination.SOUL, parser.parse("remember that your name is Mitra")?.destination)
+        assertEquals(RememberDestination.SOUL, parser.parse("remember you are my study partner")?.destination)
+        assertEquals(RememberDestination.SOUL, parser.parse("remember to always reply in Hindi")?.destination)
+        assertEquals(RememberDestination.SOUL, parser.parse("yaad rakho ki tum mera dost ho")?.destination)
+    }
+
+    @Test
+    fun `soul rules do not carry a memory category`() {
+        val request = parser.parse("remember you are my study partner")
+
+        assertEquals(MemoryCategory.FACT, request?.category)
+        assertEquals(RememberDestination.SOUL, request?.destination)
+    }
+
+    @Test
     fun `a bare trigger becomes an empty request the repository can reject`() {
         val request = parser.parse("remember")
 

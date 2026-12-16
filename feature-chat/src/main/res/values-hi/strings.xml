@@ -34,4 +34,7 @@
     <string name="chat_memory_saved_redacted">मेमोरी में सेव हो गया। पहले गुप्त जैसे हिस्से छिपा दिए।</string>
     <string name="chat_memory_rejected">कुछ सेव नहीं हुआ: नोट खाली था या सिर्फ एक गुप्त जानकारी थी।</string>
     <string name="chat_memory_failed">वह मेमोरी में सेव नहीं कर सका।</string>
+    <string name="chat_soul_saved">मेरी सोल में जोड़ दिया।</string>
+    <string name="chat_soul_saved_redacted">मेरी सोल में जोड़ दिया। पहले गुप्त जैसे हिस्से छिपा दिए।</string>
+    <string name="chat_soul_failed">वह मेरी सोल में नहीं जोड़ सका।</string>
 </resources>

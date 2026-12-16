@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quraeshi.sarathi.core.data.repository.SoulNote
 import com.quraeshi.sarathi.core.designsystem.component.OrbArt
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiDimens
 import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
@@ -80,6 +82,8 @@ fun AssistantIdentityRoute(
                 override fun onUserPreferredNameChange(value: String) = viewModel.onUserPreferredNameChange(value)
 
                 override fun onCustomInstructionsChange(value: String) = viewModel.onCustomInstructionsChange(value)
+
+                override fun onSoulNoteDelete(note: SoulNote) = viewModel.onSoulNoteDelete(note)
 
                 override fun onSave() = viewModel.onSave()
             }
@@ -204,6 +208,27 @@ fun AssistantIdentityScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            Text(
+                text = stringResource(R.string.settings_identity_soul_rules),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.settings_identity_soul_rules_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (state.soulNotes.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_identity_soul_rules_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                state.soulNotes.forEach { note ->
+                    SoulRuleRow(note = note, onDelete = callbacks::onSoulNoteDelete)
+                }
+            }
+
             Button(
                 onClick = callbacks::onSave,
                 enabled = !state.saving,
@@ -222,6 +247,41 @@ fun AssistantIdentityScreen(
                 }
             }
             Spacer(Modifier.height(SarathiDimens.SpacingLg))
+        }
+    }
+}
+
+/** One rule the chat added to the assistant's soul, with a delete action. */
+@Composable
+private fun SoulRuleRow(
+    note: SoulNote,
+    onDelete: (SoulNote) -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Row(
+            modifier =
+                Modifier.padding(
+                    start = SarathiDimens.SpacingMd,
+                    top = SarathiDimens.SpacingXs,
+                    bottom = SarathiDimens.SpacingXs,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = note.text,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { onDelete(note) }) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = stringResource(R.string.settings_identity_soul_delete),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -325,6 +385,8 @@ private object PreviewIdentityCallbacks : AssistantIdentityCallbacks {
     override fun onUserPreferredNameChange(value: String) = Unit
 
     override fun onCustomInstructionsChange(value: String) = Unit
+
+    override fun onSoulNoteDelete(note: SoulNote) = Unit
 
     override fun onSave() = Unit
 }

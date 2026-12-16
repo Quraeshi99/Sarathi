@@ -13,8 +13,9 @@ import androidx.room.TypeConverters
         MessageEntity::class,
         StepEntity::class,
         MemoryItemEntity::class,
+        SoulNoteEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(ConversationConverters::class)
@@ -26,4 +27,6 @@ abstract class SarathiDatabase : RoomDatabase() {
     abstract fun stepDao(): StepDao
 
     abstract fun memoryDao(): MemoryDao
+
+    abstract fun soulDao(): SoulDao
 }

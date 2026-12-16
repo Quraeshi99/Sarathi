@@ -20,7 +20,7 @@
 - [x] Add `threadType` (`MAIN` or `SIDE`), title, and summary to sessions.
 - [x] Add category, pinned flag, source session, timestamps, and optional expiry to memory items.
 - [ ] Implement DAOs with paging for session lists, messages, memory lists, and scheduled tasks (the session and memory lists are limited, not paged yet).
-- [x] Implement migrations from version 1 onward and export the schema directory (version 2 adds `memory_items`, with a JVM migration test on real SQLite).
+- [x] Implement migrations from version 1 onward and export the schema directory (version 2 adds `memory_items`, version 3 adds `soul_notes`, with JVM migration tests on real SQLite).
 - [x] Implement repository interfaces in `:core-data` and Room implementations with injected dispatchers.
 - [ ] Add unit tests for CRUD, ordering, paging boundaries, cascade delete, and migration.
 - [x] Verify Room databases and DataStore files are excluded from cloud backup (`android:allowBackup="false"`).
@@ -43,7 +43,9 @@
 - [ ] Implement retrieval by pinned status, category, recency, and keyword within a token budget.
 - [ ] Add a setting to disable automatic memory while keeping explicit memory available.
 - [ ] Build the memory manager grouped by category with search, edit, pin, and delete (list, search, pin, delete and delete-all are built; in-place edit is not).
-- [ ] Build assistant and user profile screens backed by local storage.
+- [ ] Build assistant and user profile screens backed by local storage (the assistant identity editor and a Soul rules list are in place; a separate user profile editor is pending).
+- [x] Route explicit "remember" notes automatically: rules about the assistant itself go to the Soul store and facts about the user go to memory, each with its own confirmation reply.
+- [x] Add a Settings > Permissions screen with live status and one-tap in-app request or exact system page for screen control, microphone, notifications and display over other apps.
 - [ ] Implement delete-all with confirmation and verified removal from all related tables.
 - [ ] Implement export of memory and chat history to a user-chosen file after explicit confirmation.
 - [ ] Add unit and UI tests for extraction, retrieval ranking, redaction, deletion, and export (the intent parser and the redactor have JVM tests; the memory screen, ranking and export do not yet).

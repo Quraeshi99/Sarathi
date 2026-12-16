@@ -25,6 +25,10 @@ interface ChatStrings {
     fun memoryRejected(): String
 
     fun memoryFailed(): String
+
+    fun soulSaved(redacted: Boolean): String
+
+    fun soulFailed(): String
 }
 
 /** Resource-backed implementation used in the app. */
@@ -48,6 +52,13 @@ class AndroidChatStrings
         override fun memoryRejected(): String = context.getString(R.string.chat_memory_rejected)
 
         override fun memoryFailed(): String = context.getString(R.string.chat_memory_failed)
+
+        override fun soulSaved(redacted: Boolean): String =
+            context.getString(
+                if (redacted) R.string.chat_soul_saved_redacted else R.string.chat_soul_saved,
+            )
+
+        override fun soulFailed(): String = context.getString(R.string.chat_soul_failed)
     }
 
 /** Binds the chat strings to their Android implementation. */

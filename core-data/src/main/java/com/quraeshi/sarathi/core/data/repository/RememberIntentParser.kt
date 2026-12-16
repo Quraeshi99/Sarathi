@@ -3,10 +3,20 @@ package com.quraeshi.sarathi.core.data.repository
 import com.quraeshi.sarathi.core.data.db.MemoryCategory
 import javax.inject.Inject
 
+/** Where a "remember" instruction belongs. */
+enum class RememberDestination {
+    /** How the assistant itself should behave: its name, tone, language or standing rules. */
+    SOUL,
+
+    /** A fact about the user or the world. */
+    MEMORY,
+}
+
 /** A message that asks Sarathi to keep something for later. */
 data class RememberRequest(
     val text: String,
     val category: MemoryCategory,
+    val destination: RememberDestination,
 )
 
 /**
@@ -27,7 +37,14 @@ class RememberIntentParser
             return match?.let { found ->
                 val text = trimmed.substring(found.range.last + 1).trim()
                 val connector = found.groupValues[CONNECTOR_GROUP].lowercase()
-                RememberRequest(text = text, category = categoryOf(text, connector))
+                val destination = destinationOf(text)
+                val category =
+                    if (destination == RememberDestination.SOUL) {
+                        MemoryCategory.FACT
+                    } else {
+                        categoryOf(text, connector)
+                    }
+                RememberRequest(text = text, category = category, destination = destination)
             }
         }
 
@@ -49,6 +66,19 @@ class RememberIntentParser
             return byHint?.key ?: if (connector == TASK_CONNECTOR) MemoryCategory.TASK else MemoryCategory.FACT
         }
 
+        /**
+         * Decides whether a note is about the assistant or about the user.
+         *
+         * A note that talks to or about the assistant ("your name", "you are", "reply in Hindi")
+         * becomes a soul rule, because it changes how every reply is produced. Everything else is a
+         * memory about the user. The lists are checked against lower-cased text.
+         */
+        private fun destinationOf(text: String): RememberDestination {
+            val lower = text.lowercase()
+            val aboutAssistant = SOUL_HINTS.any { hint -> lower.contains(hint) }
+            return if (aboutAssistant) RememberDestination.SOUL else RememberDestination.MEMORY
+        }
+
         private companion object {
             /**
              * Matches a trigger at the start of the message and consumes an optional connector.
@@ -67,6 +97,54 @@ class RememberIntentParser
             const val CONNECTOR_GROUP = 1
 
             const val TASK_CONNECTOR = "to"
+
+            /**
+             * Phrases that talk about the assistant itself, including the Hinglish second person
+             * ("tum" and "aap") that people use when they address it.
+             */
+            val SOUL_HINTS: List<String> =
+                listOf(
+                    "your name",
+                    "your tone",
+                    "your job",
+                    "your role",
+                    "you are",
+                    "you're",
+                    "you should",
+                    "you must",
+                    "you always",
+                    "you never",
+                    "you can",
+                    "always reply",
+                    "always answer",
+                    "always respond",
+                    "reply in",
+                    "answer in",
+                    "respond in",
+                    "speak in",
+                    "talk in",
+                    "call yourself",
+                    "be polite",
+                    "be friendly",
+                    "be brief",
+                    "be short",
+                    "keep it short",
+                    "use english",
+                    "use hindi",
+                    "apna naam",
+                    "tumhara naam",
+                    "aapka naam",
+                    "tum ho",
+                    "aap ho",
+                    "tum bano",
+                    "aap bano",
+                    "tum ",
+                    "aap ",
+                    "hamesha",
+                    "kabhi mat",
+                    "jawab do",
+                    "jawab dena",
+                )
 
             /**
              * Phrases that place a memory in a category, checked in this order. Lower case, because

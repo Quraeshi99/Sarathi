@@ -1,5 +1,6 @@
 package com.quraeshi.sarathi.feature.settings
 
+import com.quraeshi.sarathi.core.data.repository.SoulNote
 import com.quraeshi.sarathi.core.model.profile.AssistantRole
 import com.quraeshi.sarathi.core.model.profile.AssistantTone
 
@@ -14,6 +15,8 @@ interface AssistantIdentityCallbacks {
     fun onUserPreferredNameChange(value: String)
 
     fun onCustomInstructionsChange(value: String)
+
+    fun onSoulNoteDelete(note: SoulNote)
 
     fun onSave()
 }

@@ -47,7 +47,7 @@ class HomeViewModel
         private val strings: ChatStrings,
         private val history: ConversationRepository,
         private val activeSession: ActiveSessionStore,
-        private val notes: MemoryNotes,
+        private val notes: RememberNotes,
     ) : ViewModel() {
         private val _state = MutableStateFlow(HomeUiState())
         val state: StateFlow<HomeUiState> = _state.asStateFlow()

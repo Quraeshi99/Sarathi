@@ -1,6 +1,9 @@
 package com.quraeshi.sarathi.feature.settings
 
 import com.quraeshi.sarathi.core.data.repository.SettingsRepository
+import com.quraeshi.sarathi.core.data.repository.SoulNote
+import com.quraeshi.sarathi.core.data.repository.SoulRepository
+import com.quraeshi.sarathi.core.data.repository.SoulResult
 import com.quraeshi.sarathi.core.model.domain.AvatarChoice
 import com.quraeshi.sarathi.core.model.domain.RoutingMode
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
@@ -30,6 +33,7 @@ import org.junit.jupiter.api.Test
 class AssistantIdentityViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: FakeSettingsRepository
+    private val soulRepository = FakeSoulRepository()
 
     @BeforeEach
     fun setUp() {
@@ -55,7 +59,7 @@ class AssistantIdentityViewModelTest {
 
     @Test
     fun `stored profile is loaded into state`() {
-        val viewModel = AssistantIdentityViewModel(repository)
+        val viewModel = AssistantIdentityViewModel(repository, soulRepository)
 
         assertFalse(viewModel.uiState.value.loading)
         assertEquals("Nova", viewModel.uiState.value.profile.assistantName)
@@ -65,7 +69,7 @@ class AssistantIdentityViewModelTest {
     @Test
     fun `edits are kept in state until saved`() =
         runTest {
-            val viewModel = AssistantIdentityViewModel(repository)
+            val viewModel = AssistantIdentityViewModel(repository, soulRepository)
 
             viewModel.onAssistantNameChange("Saathi")
             viewModel.onRoleSelected(AssistantRole.COMPANION)
@@ -89,7 +93,7 @@ class AssistantIdentityViewModelTest {
     @Test
     fun `custom instructions and preferred name persist on save`() =
         runTest {
-            val viewModel = AssistantIdentityViewModel(repository)
+            val viewModel = AssistantIdentityViewModel(repository, soulRepository)
 
             viewModel.onUserPreferredNameChange("Sam")
             viewModel.onCustomInstructionsChange("Always answer briefly")
@@ -101,6 +105,49 @@ class AssistantIdentityViewModelTest {
                 repository.current().assistantProfile.customInstructions,
             )
         }
+
+    @Test
+    fun `soul rules are listed and can be deleted`() =
+        runTest {
+            soulRepository.add("Always reply in Hindi")
+            val viewModel = AssistantIdentityViewModel(repository, soulRepository)
+
+            val listed = viewModel.uiState.value.soulNotes
+            assertEquals(listOf("Always reply in Hindi"), listed.map { note -> note.text })
+
+            viewModel.onSoulNoteDelete(listed.single())
+
+            assertTrue(
+                viewModel.uiState.value.soulNotes
+                    .isEmpty(),
+            )
+            assertEquals(listOf(listed.single().id), soulRepository.forgotten)
+        }
+}
+
+private class FakeSoulRepository : SoulRepository {
+    private val rows = MutableStateFlow<List<SoulNote>>(emptyList())
+    val forgotten = mutableListOf<Long>()
+    private var nextId = 1L
+
+    override fun observeNotes(): Flow<List<SoulNote>> = rows
+
+    override suspend fun add(text: String): SoulResult {
+        val note = SoulNote(id = nextId++, text = text, createdAt = 0)
+        rows.update { current -> listOf(note) + current }
+        return SoulResult.Stored(note = note, redacted = false)
+    }
+
+    override suspend fun forget(id: Long) {
+        forgotten += id
+        rows.update { current -> current.filterNot { note -> note.id == id } }
+    }
+
+    override suspend fun forgetAll() {
+        rows.value = emptyList()
+    }
+
+    override suspend fun count(): Int = rows.value.size
 }
 
 private class FakeSettingsRepository(

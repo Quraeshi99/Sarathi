@@ -3,6 +3,8 @@ package com.quraeshi.sarathi.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quraeshi.sarathi.core.data.repository.SettingsRepository
+import com.quraeshi.sarathi.core.data.repository.SoulNote
+import com.quraeshi.sarathi.core.data.repository.SoulRepository
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
 import com.quraeshi.sarathi.core.model.profile.AssistantRole
 import com.quraeshi.sarathi.core.model.profile.AssistantTone
@@ -10,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -21,6 +24,7 @@ data class AssistantIdentityUiState(
     val profile: AssistantProfile = AssistantProfile.Default,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val soulNotes: List<SoulNote> = emptyList(),
 )
 
 /** Loads and saves the assistant identity. */
@@ -29,6 +33,7 @@ class AssistantIdentityViewModel
     @Inject
     constructor(
         private val settingsRepository: SettingsRepository,
+        private val soulRepository: SoulRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(AssistantIdentityUiState())
         val uiState: StateFlow<AssistantIdentityUiState> = _uiState.asStateFlow()
@@ -40,6 +45,16 @@ class AssistantIdentityViewModel
                     state.copy(loading = false, profile = settings.assistantProfile)
                 }
             }
+            viewModelScope.launch {
+                soulRepository.observeNotes().collect { notes ->
+                    _uiState.update { state -> state.copy(soulNotes = notes) }
+                }
+            }
+        }
+
+        /** Removes one rule the chat added to the assistant's soul. */
+        fun onSoulNoteDelete(note: SoulNote) {
+            viewModelScope.launch { soulRepository.forget(note.id) }
         }
 
         fun onAssistantNameChange(value: String) {

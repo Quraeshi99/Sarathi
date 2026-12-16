@@ -3,15 +3,19 @@ package com.quraeshi.sarathi.core.data.di
 import android.content.Context
 import androidx.room.Room
 import com.quraeshi.sarathi.core.data.db.MIGRATION_1_2
+import com.quraeshi.sarathi.core.data.db.MIGRATION_2_3
 import com.quraeshi.sarathi.core.data.db.MemoryDao
 import com.quraeshi.sarathi.core.data.db.MessageDao
 import com.quraeshi.sarathi.core.data.db.SarathiDatabase
 import com.quraeshi.sarathi.core.data.db.SessionDao
+import com.quraeshi.sarathi.core.data.db.SoulDao
 import com.quraeshi.sarathi.core.data.db.StepDao
 import com.quraeshi.sarathi.core.data.repository.ConversationRepository
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import com.quraeshi.sarathi.core.data.repository.RoomConversationRepository
 import com.quraeshi.sarathi.core.data.repository.RoomMemoryRepository
+import com.quraeshi.sarathi.core.data.repository.RoomSoulRepository
+import com.quraeshi.sarathi.core.data.repository.SoulRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -33,7 +37,7 @@ object DatabaseModule {
     ): SarathiDatabase =
         Room
             .databaseBuilder(context, SarathiDatabase::class.java, DATABASE_NAME)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides
@@ -47,6 +51,9 @@ object DatabaseModule {
 
     @Provides
     fun provideStepDao(database: SarathiDatabase): StepDao = database.stepDao()
+
+    @Provides
+    fun provideSoulDao(database: SarathiDatabase): SoulDao = database.soulDao()
 }
 
 /** Binds the conversation repository interface to its Room implementation. */
@@ -60,4 +67,8 @@ abstract class DatabaseBindingModule {
     @Binds
     @Singleton
     abstract fun bindMemoryRepository(implementation: RoomMemoryRepository): MemoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSoulRepository(implementation: RoomSoulRepository): SoulRepository
 }

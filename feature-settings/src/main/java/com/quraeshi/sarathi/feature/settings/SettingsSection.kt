@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -33,6 +34,11 @@ enum class SettingsSection(
         titleRes = R.string.settings_section_appearance,
         descriptionRes = R.string.settings_section_appearance_description,
         icon = Icons.Filled.Face,
+    ),
+    PERMISSIONS(
+        titleRes = R.string.settings_section_permissions,
+        descriptionRes = R.string.settings_section_permissions_description,
+        icon = Icons.Filled.Notifications,
     ),
     PROVIDERS(
         titleRes = R.string.settings_section_providers,

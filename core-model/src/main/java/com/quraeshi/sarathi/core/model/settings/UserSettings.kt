@@ -35,6 +35,41 @@ data class SafetyLimits(
     }
 }
 
+/** User-configurable limits for local storage. */
+data class StorageLimits(
+    /** Hard ceiling for the local database file; oldest non-pinned data is pruned above it. */
+    val maxDatabaseBytes: Long = DEFAULT_MAX_DATABASE_BYTES,
+    /** Days to keep non-pinned memories; zero keeps them until the user deletes them. */
+    val memoryRetentionDays: Int = DEFAULT_MEMORY_RETENTION_DAYS,
+    /** Maximum scheduled run history rows kept across all tasks. */
+    val scheduledHistoryLimit: Int = DEFAULT_SCHEDULED_HISTORY_LIMIT,
+) {
+    companion object {
+        const val MEGABYTE = 1024L * 1024L
+        const val DEFAULT_MAX_DATABASE_BYTES = 25L * MEGABYTE
+        const val MIN_MAX_DATABASE_BYTES = 1L * MEGABYTE
+        const val MAX_MAX_DATABASE_BYTES = 500L * MEGABYTE
+        const val DEFAULT_MEMORY_RETENTION_DAYS = 0
+        const val MAX_MEMORY_RETENTION_DAYS = 3650
+        const val DEFAULT_SCHEDULED_HISTORY_LIMIT = 50
+        const val MIN_SCHEDULED_HISTORY_LIMIT = 5
+        const val MAX_SCHEDULED_HISTORY_LIMIT = 1_000
+
+        /** Clamps any incoming values to safe ranges and zeroes the database floor at minimum. */
+        fun sanitized(
+            maxDatabaseBytes: Long,
+            memoryRetentionDays: Int,
+            scheduledHistoryLimit: Int,
+        ): StorageLimits =
+            StorageLimits(
+                maxDatabaseBytes = maxDatabaseBytes.coerceIn(MIN_MAX_DATABASE_BYTES, MAX_MAX_DATABASE_BYTES),
+                memoryRetentionDays = memoryRetentionDays.coerceIn(0, MAX_MEMORY_RETENTION_DAYS),
+                scheduledHistoryLimit =
+                    scheduledHistoryLimit.coerceIn(MIN_SCHEDULED_HISTORY_LIMIT, MAX_SCHEDULED_HISTORY_LIMIT),
+            )
+    }
+}
+
 /** All locally persisted user settings. */
 data class UserSettings(
     val assistantProfile: AssistantProfile = AssistantProfile.Default,
@@ -48,4 +83,5 @@ data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appTheme: AppTheme = AppTheme.DYNAMIC,
     val automaticMemory: Boolean = true,
+    val storageLimits: StorageLimits = StorageLimits(),
 )

@@ -14,7 +14,12 @@ interface SessionDao {
     @Query("SELECT * FROM sessions ORDER BY startedAt DESC, id DESC LIMIT 1")
     suspend fun latest(): SessionEntity?
 
-    /** Fills the list screen in one query: title, preview and message count per conversation. */
+    /**
+     * Fills the list screen in one query: title, preview and message count per conversation.
+     *
+     * [query] matches the title or any message; an empty query matches everything. [threadType]
+     * is an optional `ThreadType.name` filter.
+     */
     @Query(
         """
         SELECT s.id AS id,
@@ -26,11 +31,33 @@ interface SessionDao {
                  ORDER BY m.createdAt DESC, m.id DESC LIMIT 1) AS preview,
                (SELECT COUNT(*) FROM messages m WHERE m.sessionId = s.id) AS messageCount
           FROM sessions s
+         WHERE (:query = ''
+                OR s.title LIKE '%' || :query || '%' COLLATE NOCASE
+                OR EXISTS (SELECT 1 FROM messages m
+                            WHERE m.sessionId = s.id
+                              AND m.content LIKE '%' || :query || '%' COLLATE NOCASE))
+           AND (:threadType IS NULL OR s.threadType = :threadType)
          ORDER BY s.startedAt DESC, s.id DESC
          LIMIT :limit
         """,
     )
-    fun observeSummaries(limit: Int): Flow<List<SessionSummaryRow>>
+    fun observeSummaries(
+        limit: Int,
+        query: String,
+        threadType: String?,
+    ): Flow<List<SessionSummaryRow>>
+
+    @Query("SELECT * FROM sessions WHERE id = :id")
+    suspend fun find(id: Long): SessionEntity?
+
+    @Query("SELECT title FROM sessions WHERE id = :id")
+    suspend fun titleOf(id: Long): String?
+
+    @Query("UPDATE sessions SET title = :title WHERE id = :id")
+    suspend fun rename(
+        id: Long,
+        title: String,
+    )
 
     /** Names a conversation from its first user message, leaving an existing title untouched. */
     @Query("UPDATE sessions SET title = :title WHERE id = :id AND title = ''")
@@ -49,4 +76,8 @@ interface SessionDao {
 
     @Query("DELETE FROM sessions WHERE id = :id")
     suspend fun delete(id: Long)
+
+    /** Every conversation with metadata, oldest first, for local export. */
+    @Query("SELECT * FROM sessions ORDER BY startedAt ASC, id ASC")
+    suspend fun allForExport(): List<SessionEntity>
 }

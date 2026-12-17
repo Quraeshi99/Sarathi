@@ -46,16 +46,51 @@ class RoomConversationRepository
                 .map { rows -> rows.map(MessageEntity::toStored) }
                 .flowOn(io)
 
-        override fun observeConversations(limit: Int): Flow<List<ConversationSummary>> =
-            sessionDao
-                .observeSummaries(limit)
+        override fun observeConversations(
+            limit: Int,
+            query: String,
+            filter: ThreadFilter,
+        ): Flow<List<ConversationSummary>> {
+            val type =
+                when (filter) {
+                    ThreadFilter.ALL -> null
+                    ThreadFilter.MAIN -> ThreadType.MAIN.name
+                    ThreadFilter.SIDE -> ThreadType.SIDE.name
+                }
+            return sessionDao
+                .observeSummaries(limit = limit, query = query.trim(), threadType = type)
                 .map { rows -> rows.map(SessionSummaryRow::toSummary) }
                 .flowOn(io)
+        }
 
         override suspend fun latestSessionId(): Long? = withContext(io) { sessionDao.latest()?.id }
 
-        override suspend fun startSession(): Long =
-            withContext(io) { sessionDao.insert(SessionEntity(startedAt = clock.now())) }
+        override suspend fun startSession(
+            threadType: ThreadType,
+            title: String,
+        ): Long =
+            withContext(io) {
+                sessionDao.insert(
+                    SessionEntity(
+                        threadType = threadType,
+                        title = conversationTitle(title),
+                        startedAt = clock.now(),
+                    ),
+                )
+            }
+
+        override suspend fun renameSession(
+            sessionId: Long,
+            title: String,
+        ) {
+            val cleaned = conversationTitle(title)
+            if (cleaned.isNotEmpty()) {
+                withContext(io) { sessionDao.rename(sessionId, cleaned) }
+            }
+        }
+
+        override suspend fun messagesForSession(sessionId: Long): List<StoredMessage> =
+            withContext(io) { messageDao.messagesForSession(sessionId).map(MessageEntity::toStored) }
 
         override suspend fun appendUserMessage(
             sessionId: Long,
@@ -121,6 +156,44 @@ class RoomConversationRepository
             withContext(io) {
                 val stored = messageDao.messagesForSession(sessionId).map(MessageEntity::toStored)
                 sessionDao.setOutcome(sessionId, clock.now(), outcome, summarizer.summarize(stored))
+            }
+        }
+
+        override suspend fun mergeMessages(
+            sourceSessionId: Long,
+            targetSessionId: Long,
+            messageIds: List<Long>,
+        ): Int {
+            if (messageIds.isEmpty()) {
+                return 0
+            }
+            return withContext(io) {
+                val selected = messageDao.messagesByIds(sourceSessionId, messageIds)
+                if (selected.isEmpty()) {
+                    return@withContext 0
+                }
+                val base = clock.now()
+                selected.forEachIndexed { index, message ->
+                    messageDao.insert(
+                        MessageEntity(
+                            sessionId = targetSessionId,
+                            author = message.author,
+                            content = transcriptRedactor.redact(message.content).text,
+                            createdAt = base + index,
+                        ),
+                    )
+                }
+                val sourceTitle = sessionDao.titleOf(sourceSessionId).orEmpty().ifBlank { "Side chat" }
+                val audit = "Merged ${selected.size} message(s) from side chat: $sourceTitle"
+                messageDao.insert(
+                    MessageEntity(
+                        sessionId = targetSessionId,
+                        author = MessageAuthor.SYSTEM,
+                        content = transcriptRedactor.redact(audit).text,
+                        createdAt = base + selected.size,
+                    ),
+                )
+                selected.size
             }
         }
 

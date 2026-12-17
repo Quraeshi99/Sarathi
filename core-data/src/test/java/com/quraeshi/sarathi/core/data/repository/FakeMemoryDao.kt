@@ -49,6 +49,17 @@ internal class FakeMemoryDao : MemoryDao {
 
     override suspend fun count(): Int = rows.value.size
 
+    override suspend fun all(): List<MemoryItemEntity> = rows.value.sortedWith(compareBy({ it.createdAt }, { it.id }))
+
+    override suspend fun oldestUnpinned(limit: Int): List<MemoryItemEntity> =
+        all().filterNot { item -> item.pinned }.take(limit)
+
+    override suspend fun deleteOlderThan(cutoff: Long): Int {
+        val victims = rows.value.filter { item -> !item.pinned && item.createdAt < cutoff }
+        rows.update { items -> items.filterNot { item -> item.id in victims.map { it.id } } }
+        return victims.size
+    }
+
     override suspend fun updateContent(
         id: Long,
         content: String,

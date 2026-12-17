@@ -55,6 +55,8 @@ import com.quraeshi.sarathi.feature.settings.AppearanceRoute
 import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
 import com.quraeshi.sarathi.feature.settings.MemoryRoute
 import com.quraeshi.sarathi.feature.settings.PermissionsRoute
+import com.quraeshi.sarathi.feature.settings.PrivacyRoute
+import com.quraeshi.sarathi.feature.settings.ScheduledRoute
 import com.quraeshi.sarathi.feature.settings.ScreenDebugRoute
 import com.quraeshi.sarathi.feature.settings.SettingsPlaceholderScreen
 import com.quraeshi.sarathi.feature.settings.SettingsScreen
@@ -171,6 +173,10 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
                     SettingsSection.MEMORY -> navController.navigate(Routes.MEMORY)
 
                     SettingsSection.PERMISSIONS -> navController.navigate(Routes.PERMISSIONS)
+
+                    SettingsSection.SCHEDULED -> navController.navigate(Routes.SCHEDULED)
+
+                    SettingsSection.PRIVACY -> navController.navigate(Routes.PRIVACY)
                     else -> navController.navigate(Routes.settingsSection(section.name))
                 }
             },
@@ -204,6 +210,14 @@ private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
 
     composable(Routes.SCREEN_DEBUG) {
         ScreenDebugRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.SCHEDULED) {
+        ScheduledRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.PRIVACY) {
+        PrivacyRoute(onBack = { navController.popBackStack() })
     }
 
     composable(Routes.ABOUT) {
@@ -311,6 +325,8 @@ private object Routes {
     const val ASSISTANT_IDENTITY = "settings/identity"
     const val ABOUT = "settings/about"
     const val SCREEN_DEBUG = "settings/screen-debug"
+    const val SCHEDULED = "settings/scheduled"
+    const val PRIVACY = "settings/privacy"
     const val APPEARANCE = "settings/appearance"
     const val MEMORY = "settings/memory"
     const val USER_PROFILE = "settings/user-profile"

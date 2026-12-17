@@ -37,6 +37,17 @@ internal class FakeMessageDao : MessageDao {
 
     override suspend fun countForSession(sessionId: Long): Int =
         messages.count { message -> message.sessionId == sessionId }
+
+    override suspend fun messagesByIds(
+        sessionId: Long,
+        ids: List<Long>,
+    ): List<MessageEntity> =
+        messages
+            .filter { message -> message.sessionId == sessionId && message.id in ids }
+            .sortedWith(compareBy({ it.createdAt }, { it.id }))
+
+    override suspend fun allForExport(): List<MessageEntity> =
+        messages.sortedWith(compareBy({ it.sessionId }, { it.createdAt }, { it.id }))
 }
 
 /** In-memory stand-in for the Room session table. */
@@ -56,14 +67,46 @@ internal class FakeSessionDao(
 
     override suspend fun latest(): SessionEntity? = rows.maxWithOrNull(compareBy({ it.startedAt }, { it.id }))
 
-    override fun observeSummaries(limit: Int): Flow<List<SessionSummaryRow>> =
+    override fun observeSummaries(
+        limit: Int,
+        query: String,
+        threadType: String?,
+    ): Flow<List<SessionSummaryRow>> =
         flowOf(rows)
             .map { sessions ->
                 sessions
+                    .asSequence()
+                    .filter { session -> threadType == null || session.threadType.name == threadType }
+                    .filter { session -> matchesQuery(session, query) }
                     .sortedWith(compareByDescending<SessionEntity> { it.startedAt }.thenByDescending { it.id })
                     .take(limit)
                     .map { session -> session.toSummaryRow() }
+                    .toList()
             }
+
+    override suspend fun find(id: Long): SessionEntity? = rows.firstOrNull { session -> session.id == id }
+
+    override suspend fun titleOf(id: Long): String? = find(id)?.title
+
+    override suspend fun rename(
+        id: Long,
+        title: String,
+    ) {
+        replace(id) { session -> session.copy(title = title) }
+    }
+
+    private fun matchesQuery(
+        session: SessionEntity,
+        query: String,
+    ): Boolean {
+        if (query.isEmpty()) {
+            return true
+        }
+        return session.title.contains(query, ignoreCase = true) ||
+            messages.messages.any { message ->
+                message.sessionId == session.id && message.content.contains(query, ignoreCase = true)
+            }
+    }
 
     override suspend fun setTitleIfBlank(
         id: Long,
@@ -84,6 +127,8 @@ internal class FakeSessionDao(
     override suspend fun delete(id: Long) {
         rows.removeAll { session -> session.id == id }
     }
+
+    override suspend fun allForExport(): List<SessionEntity> = rows.sortedWith(compareBy({ it.startedAt }, { it.id }))
 
     private fun SessionEntity.toSummaryRow(): SessionSummaryRow {
         val own = messages.messages.filter { message -> message.sessionId == id }

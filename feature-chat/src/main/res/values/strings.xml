@@ -38,4 +38,35 @@
     <string name="chat_soul_saved">Added to my soul.</string>
     <string name="chat_soul_saved_redacted">Added to my soul. I masked the secret-looking parts first.</string>
     <string name="chat_soul_failed">I could not add that to my soul.</string>
+
+    <string name="chat_main_title">Main chat</string>
+    <string name="chat_side_title">Side chat</string>
+    <string name="home_threads">Chats</string>
+    <string name="home_thread_search">Search chats</string>
+    <string name="home_thread_new_side">New side chat</string>
+    <string name="home_thread_side_badge">Side</string>
+    <string name="home_thread_rename">Rename chat</string>
+    <string name="home_thread_delete">Delete chat</string>
+    <string name="home_thread_rename_title">Rename chat</string>
+    <string name="home_thread_rename_save">Save</string>
+    <string name="home_thread_close">Close</string>
+    <string name="home_merge">Merge</string>
+    <string name="home_merge_title">Merge into main chat</string>
+    <string name="home_merge_body">Choose the messages to copy into your main chat. The side chat stays as it is, and a note records the merge.</string>
+    <string name="home_merge_empty">This side chat has no messages yet.</string>
+    <string name="home_merge_confirm">Merge selected</string>
+    <string name="home_merge_cancel">Cancel</string>
+
+    <string name="chat_reminder_saved">Reminder saved on this phone.</string>
+    <string name="chat_reminder_cancelled">Okay, I did not save that reminder.</string>
+    <string name="chat_reminder_invalid">I could not schedule that reminder. Try: remind me to drink water at 8 pm, or remind me tomorrow at 9 am to call.</string>
+    <string name="chat_reminder_failed">I could not save that reminder. Please try again.</string>
+    <string name="home_reminder_title">Save this reminder?</string>
+    <string name="home_reminder_when">When: %1$s</string>
+    <string name="home_reminder_repeat_once">Once</string>
+    <string name="home_reminder_repeat_daily">Every day</string>
+    <string name="home_reminder_repeat_weekly">Every week</string>
+    <string name="home_reminder_repeat_weekdays">Every weekday</string>
+    <string name="home_reminder_save">Save reminder</string>
+    <string name="home_reminder_cancel">Cancel</string>
 </resources>

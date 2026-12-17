@@ -1,6 +1,7 @@
 package com.quraeshi.sarathi.core.data.repository
 
 import com.quraeshi.sarathi.core.data.db.SessionOutcome
+import com.quraeshi.sarathi.core.data.db.ThreadType
 import com.quraeshi.sarathi.core.data.di.ApplicationScope
 import com.quraeshi.sarathi.core.data.di.IoDispatcher
 import kotlinx.coroutines.CompletableDeferred
@@ -69,6 +70,12 @@ class ActiveSessionStore
             return mutex.withLock {
                 _sessionId.value ?: repository.startSession().also { created -> select(created) }
             }
+        }
+
+        /** Creates a side chat, selects it at once and returns its id. */
+        suspend fun startSideChat(title: String = ""): Long {
+            restored.await()
+            return repository.startSession(ThreadType.SIDE, title).also { created -> select(created) }
         }
 
         /**

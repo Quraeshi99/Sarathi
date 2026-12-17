@@ -154,6 +154,8 @@ Adapters: Gemini Live, OpenAI Realtime, OpenRouter, OpenAI-compatible custom end
 - **Write path:** explicit "remember this" commands and post-session summaries create or update items after redaction; conflicts are resolved by recency and pinned priority.
 - **Read path:** retrieval selects pinned items first, then category and recency matches, then keyword matches, trimmed to a fixed token budget and injected into prompts.
 - **Controls:** list, search, edit, pin, delete, export, disable automatic memory, and clear all. Memory is never uploaded unless it is part of a provider request context the user initiated or a scheduled task the user created.
+- **Export:** `LocalDataExporter` in `:core-data` serialises memories, conversations with messages, and scheduled tasks with their runs as plain JSON. Settings > Privacy and data asks for explicit confirmation, then writes the file through the Android system document picker; nothing is uploaded.
+- **Storage limits:** `StorageLimits` in `:core-model` (database ceiling, unpinned memory retention, run history limit) is persisted in DataStore. `LocalStorageManager` applies retention and trims run history, then removes the oldest unpinned memories in batches with database compaction until the ceiling is met; pinned memories and active tasks are never pruned. Usage is reported in Settings > Privacy and data.
 
 ### 5.9 Scheduled task runner
 
@@ -161,14 +163,17 @@ Adapters: Gemini Live, OpenAI Realtime, OpenRouter, OpenAI-compatible custom end
 - `TaskScheduler` interface in `core-model`; `service-scheduler` implements it with WorkManager one-time and periodic work.
 - Reminders post a notification and open the relevant thread when tapped. Automations invoke the agent runtime through a foreground-safe entry point.
 - Automations run only when the device is unlocked, the required permissions are present, and the safety guard approves the action class. Financial, destructive, and account-changing actions are blocked when unattended.
-- Missed work is reported to the user with the reason; exact alarm access is not requested by default.
+- Missed work is reported to the user with the reason; exact alarm access is not requested by default. Notifications offer Open, Snooze (ten minutes), Done and Retry actions, and blocked or missed runs keep their reason for the Scheduled screen.
+- `ScheduledTaskRepository` in `:core-data` validates and stores tasks (Room version 4: `scheduled_tasks` and `scheduled_task_runs`), advances recurring tasks through `RecurrenceCalculator`, and keeps `WorkManagerTaskScheduler` in sync. `TaskWorker` handles reminders and automations; `BootReceiver` reconciles alarms after boot, package replacement, time, and time-zone changes.
+- The Scheduled screen groups tasks into Today, Later, Paused and Needs attention, supports edit, pause, resume, retry in ten minutes, confirmed delete, and a run History tab bounded by the configured history limit.
 
 ### 5.10 Conversation threads
 
 - Each session belongs to exactly one `threadType`: `MAIN` or `SIDE`.
 - The main thread is the default destination for assistant replies and memory summaries.
 - Side threads are independent contexts with their own messages, actions, and provider metadata.
-- Merging moves selected messages into the main thread after explicit confirmation and leaves an audit record in the session summary.
+- Merging copies selected side-chat messages into the main thread after explicit confirmation, re-redacts them, and writes a `SYSTEM` audit line recording how many messages came from which side chat; the side chat itself is left unchanged.
+- History search matches titles and message text case-insensitively, filters by All/Main/Side, and groups conversations by date (Today, Yesterday, Last 7 days, Older).
 
 ### 5.11 Avatar engine
 
@@ -228,8 +233,9 @@ Next prompt -> pinned + recency + category + keyword retrieval -> token budget
 | API keys | Android Keystore-backed encrypted storage; never logged |
 | Vault credentials | Separate Keystore-backed encrypted store outside Room/DataStore; never sent to providers, prompts, memory, logs, backups, or exports |
 | Screen frames | In memory only; optional on-disk cache disabled by default |
-| Memory and persona | Local Room/DataStore only; excluded from cloud backup; export only on explicit user action |
-| Scheduled tasks | Local WorkManager storage; notifications contain minimal content on the lock screen |
+| Memory and persona | Local Room/DataStore only; excluded from cloud backup; plain JSON export only after explicit confirmation to a user-picked file |
+| Exported file | Plain unencrypted JSON written by the user through the system picker; never uploaded and not managed by the app |
+| Scheduled tasks | Local room storage and WorkManager; notifications contain minimal content on the lock screen; run history bounded by user limit |
 | Provider traffic | TLS only; custom endpoints must use HTTPS unless explicitly allowed for localhost |
 
 ## 9. Performance budgets

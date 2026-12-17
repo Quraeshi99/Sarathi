@@ -2,6 +2,7 @@ package com.quraeshi.sarathi.feature.settings
 
 import com.quraeshi.sarathi.core.data.db.MemoryCategory
 import com.quraeshi.sarathi.core.data.db.SessionOutcome
+import com.quraeshi.sarathi.core.data.db.ThreadType
 import com.quraeshi.sarathi.core.data.repository.ConversationRepository
 import com.quraeshi.sarathi.core.data.repository.ConversationSummary
 import com.quraeshi.sarathi.core.data.repository.MemoryEditResult
@@ -15,6 +16,7 @@ import com.quraeshi.sarathi.core.data.repository.SoulRepository
 import com.quraeshi.sarathi.core.data.repository.SoulResult
 import com.quraeshi.sarathi.core.data.repository.StoredMessage
 import com.quraeshi.sarathi.core.data.repository.StoredStep
+import com.quraeshi.sarathi.core.data.repository.ThreadFilter
 import com.quraeshi.sarathi.core.model.domain.AvatarChoice
 import com.quraeshi.sarathi.core.model.domain.RoutingMode
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
@@ -24,6 +26,7 @@ import com.quraeshi.sarathi.core.model.settings.AppTheme
 import com.quraeshi.sarathi.core.model.settings.OnboardingStep
 import com.quraeshi.sarathi.core.model.settings.ProviderSelection
 import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.StorageLimits
 import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.Dispatchers
@@ -237,11 +240,31 @@ private class FakeMemoryRepository : MemoryRepository {
 private class FakeConversationRepository : ConversationRepository {
     override fun observeMessages(sessionId: Long): Flow<List<StoredMessage>> = flowOf(emptyList())
 
-    override fun observeConversations(limit: Int): Flow<List<ConversationSummary>> = flowOf(emptyList())
+    override fun observeConversations(
+        limit: Int,
+        query: String,
+        filter: ThreadFilter,
+    ): Flow<List<ConversationSummary>> = flowOf(emptyList())
 
     override suspend fun latestSessionId(): Long? = null
 
-    override suspend fun startSession(): Long = 1
+    override suspend fun startSession(
+        threadType: ThreadType,
+        title: String,
+    ): Long = 1
+
+    override suspend fun renameSession(
+        sessionId: Long,
+        title: String,
+    ) = Unit
+
+    override suspend fun messagesForSession(sessionId: Long): List<StoredMessage> = emptyList()
+
+    override suspend fun mergeMessages(
+        sourceSessionId: Long,
+        targetSessionId: Long,
+        messageIds: List<Long>,
+    ): Int = 0
 
     override suspend fun appendUserMessage(
         sessionId: Long,
@@ -342,4 +365,6 @@ private class FakeSettingsRepository(
     override suspend fun updateAutomaticMemory(enabled: Boolean) {
         state.update { it.copy(automaticMemory = enabled) }
     }
+
+    override suspend fun updateStorageLimits(limits: StorageLimits) = Unit
 }

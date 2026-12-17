@@ -12,6 +12,7 @@ This document records every privileged capability Sarathi uses, why it is needed
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Normal | Screen capture during tasks | MediaProjection consent dialog |
 | `RECORD_AUDIO` | Runtime | Voice commands and live conversation | Runtime grant |
 | `POST_NOTIFICATIONS` | Runtime | Visible session notification and reminders (Android 13+) | Runtime grant |
+| `RECEIVE_BOOT_COMPLETED` | Normal | Restore and reconcile active reminder alarms after reboot | None |
 | `USE_BIOMETRIC` | Normal | Unlock the local credential vault | Biometric or device credential prompt |
 | `SYSTEM_ALERT_WINDOW` | Special | Floating assistant overlay | Settings, Display over other apps |
 | `INTERNET` | Normal | Provider requests | None |
@@ -42,7 +43,9 @@ Deliberately not requested:
 - Scheduling uses WorkManager; the app does not request `SCHEDULE_EXACT_ALARM` by default.
 - Reminders depend on notification permission on Android 13 and later and on OEM battery settings.
 - Scheduled automations run only on an unlocked device with the required permissions and pass the stricter unattended safety guard. Financial, destructive, and account-changing actions are blocked.
-- Every scheduled item is stored locally, shown in the Scheduled screen, and can be paused or deleted.
+- Every scheduled item is stored locally, shown in the Scheduled screen, and can be resumed, edited, retried, or deleted.
+- Reminder notifications offer Open, Snooze (ten minutes), Done and Retry actions. Retry is available for missed or blocked runs, and the stored run history is trimmed to the user's configured limit.
+- Scheduled automations are blocked when the device is locked, notifications are off, screen-control permission is missing, or the action is financial, destructive, or account-changing; the blocked run is recorded with a reason and shown in the Scheduled screen.
 - Lock-screen notifications reveal minimal content by default.
 
 ## 5. Credential vault rules
@@ -52,6 +55,13 @@ Deliberately not requested:
 - The agent references entries by id and target package or domain only; the secret is filled directly by the vault through the accessibility service and is never returned to the model, transcript, memory, logs, or notifications.
 - A changed domain, wrong package, unattended schedule, or missing user confirmation cancels the fill.
 - The app requests `USE_BIOMETRIC` and shows a clear disclosure of what the vault can access and its limitations on rooted or compromised devices.
+
+## 5a. Local export and storage limits
+
+- Export runs only after an explicit confirmation dialog and writes plain, unencrypted JSON (memories, chats, scheduled tasks and run history) to a file the user picks through the Android system document picker. No server is contacted and the file is not backed up by Sarathi.
+- The app never includes API keys or vault credentials in an export. Transcript and memory content was already redacted before storage.
+- The user can configure a maximum database size, a memory retention period, and a scheduled-run history limit. Pruning removes only unpinned memories and extra run history; pinned memories and active tasks stay. If the size ceiling cannot be met without touching pinned data, the screen says so instead of deleting more.
+- Storage usage (database size, memory count, run history count) is reported in Settings > Privacy and data.
 
 ## 6. Platform limitations to communicate in the UI
 
@@ -85,7 +95,8 @@ If review is rejected or delayed, distribution continues through GitHub Releases
 | Screen frames | Memory | Only to the configured provider when a task needs vision |
 | Memory items | Local database | Only if the user configures a cloud provider that receives them |
 | Assistant and user profile | Local DataStore | Only in provider requests as conversation context |
-| Scheduled tasks and run history | Local database and WorkManager | Never |
+| Scheduled tasks and run history | Local database and WorkManager | Never automatically; only in a user-initiated export file |
+| Local export file | User-chosen file, plain unencrypted JSON | Never uploaded; the user decides where it is stored |
 | Vault credentials | Separate Keystore-backed encrypted store | Never; used only for direct local field fill |
 | Diagnostics | Local logs without content | Never automatically |
 

@@ -50,6 +50,18 @@ interface MemoryDao {
     @Query("SELECT COUNT(*) FROM memory_items")
     suspend fun count(): Int
 
+    /** Every memory row regardless of expiry, oldest first, for local export and pruning. */
+    @Query("SELECT * FROM memory_items ORDER BY createdAt ASC, id ASC")
+    suspend fun all(): List<MemoryItemEntity>
+
+    /** Oldest non-pinned memories, used when the database exceeds its size ceiling. */
+    @Query("SELECT * FROM memory_items WHERE pinned = 0 ORDER BY createdAt ASC, id ASC LIMIT :limit")
+    suspend fun oldestUnpinned(limit: Int): List<MemoryItemEntity>
+
+    /** Removes non-pinned memories older than [cutoff]; pinned items are never touched. */
+    @Query("DELETE FROM memory_items WHERE pinned = 0 AND createdAt < :cutoff")
+    suspend fun deleteOlderThan(cutoff: Long): Int
+
     @Query("UPDATE memory_items SET content = :content WHERE id = :id")
     suspend fun updateContent(
         id: Long,

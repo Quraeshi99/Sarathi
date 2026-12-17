@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scheduler_channel_name">Scheduled reminders</string>
+    <string name="scheduler_channel_description">Reminders and user-approved automations you scheduled in Sarathi</string>
+    <string name="scheduler_notification_reminder">Reminder</string>
+    <string name="scheduler_notification_missed">Missed reminder</string>
+    <string name="scheduler_notification_blocked">Automation paused for safety</string>
+    <string name="scheduler_notification_done">Automation finished</string>
+    <string name="scheduler_notification_failed">Automation needs attention</string>
+    <string name="scheduler_action_snooze">Snooze 10 min</string>
+    <string name="scheduler_action_done">Done</string>
+    <string name="scheduler_action_retry">Retry in 10 min</string>
+    <string name="scheduler_action_open">Open Sarathi</string>
+    <string name="scheduler_missed_body">%1$s passed while the phone could not run it.</string>
+    <string name="scheduler_blocked_body">%1$s did not run: %2$s</string>
+    <string name="scheduler_reason_device_locked">the phone was locked</string>
+    <string name="scheduler_reason_notifications_off">notifications are turned off</string>
+    <string name="scheduler_reason_accessibility_off">the accessibility service is off</string>
+    <string name="scheduler_reason_financial">financial actions are not allowed unattended</string>
+    <string name="scheduler_reason_destructive">destructive actions are not allowed unattended</string>
+    <string name="scheduler_reason_account_change">account changes are not allowed unattended</string>
+</resources>

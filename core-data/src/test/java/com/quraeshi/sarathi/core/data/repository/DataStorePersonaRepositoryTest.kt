@@ -8,6 +8,7 @@ import com.quraeshi.sarathi.core.model.settings.AppTheme
 import com.quraeshi.sarathi.core.model.settings.OnboardingStep
 import com.quraeshi.sarathi.core.model.settings.ProviderSelection
 import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.StorageLimits
 import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.flow.Flow
@@ -71,5 +72,7 @@ class DataStorePersonaRepositoryTest {
         override suspend fun updateAppTheme(theme: AppTheme) = Unit
 
         override suspend fun updateAutomaticMemory(enabled: Boolean) = Unit
+
+        override suspend fun updateStorageLimits(limits: StorageLimits) = Unit
     }
 }

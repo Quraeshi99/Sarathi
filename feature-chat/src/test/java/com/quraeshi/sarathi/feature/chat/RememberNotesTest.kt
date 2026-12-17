@@ -243,5 +243,17 @@ class RememberNotesTest {
         override fun soulSaved(redacted: Boolean): String = if (redacted) "soul-saved-redacted" else "soul-saved"
 
         override fun soulFailed(): String = "soul-failed"
+
+        override fun mainChatTitle(): String = "Main chat"
+
+        override fun sideChatTitle(): String = "Side chat"
+
+        override fun reminderSaved(): String = "reminder-saved"
+
+        override fun reminderCancelled(): String = "reminder-cancelled"
+
+        override fun reminderInvalid(): String = "reminder-invalid"
+
+        override fun reminderFailed(): String = "reminder-failed"
     }
 }

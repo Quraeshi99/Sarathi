@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scheduler_channel_name">तय रिमाइंडर</string>
+    <string name="scheduler_channel_description">Sarathi में तय किए रिमाइंडर और आपकी मंज़ूरी वाले ऑटोमेशन</string>
+    <string name="scheduler_notification_reminder">रिमाइंडर</string>
+    <string name="scheduler_notification_missed">छूटा हुआ रिमाइंडर</string>
+    <string name="scheduler_notification_blocked">सुरक्षा के लिए ऑटोमेशन रुका</string>
+    <string name="scheduler_notification_done">ऑटोमेशन पूरा हुआ</string>
+    <string name="scheduler_notification_failed">ऑटोमेशन पर ध्यान चाहिए</string>
+    <string name="scheduler_action_snooze">10 मिनट बाद</string>
+    <string name="scheduler_action_done">हो गया</string>
+    <string name="scheduler_action_retry">10 मिनट बाद फिर कोशिश</string>
+    <string name="scheduler_action_open">Sarathi खोलें</string>
+    <string name="scheduler_missed_body">%1$s का समय निकल गया, फ़ोन तब चला नहीं पाया।</string>
+    <string name="scheduler_blocked_body">%1$s नहीं चला: %2$s</string>
+    <string name="scheduler_reason_device_locked">फ़ोन लॉक था</string>
+    <string name="scheduler_reason_notifications_off">नोटिफ़िकेशन बंद हैं</string>
+    <string name="scheduler_reason_accessibility_off">एक्सेसिबिलिटी सेवा बंद है</string>
+    <string name="scheduler_reason_financial">बिना आपके पैसों का काम नहीं चलेगा</string>
+    <string name="scheduler_reason_destructive">बिना आपके कुछ मिटाने वाला काम नहीं चलेगा</string>
+    <string name="scheduler_reason_account_change">बिना आपके खाते में बदलाव नहीं होगा</string>
+</resources>

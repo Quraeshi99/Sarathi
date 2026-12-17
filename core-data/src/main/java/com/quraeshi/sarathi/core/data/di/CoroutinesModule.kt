@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import java.time.ZoneId
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -39,4 +40,7 @@ object CoroutinesModule {
 
     @Provides
     fun provideConversationClock(): ConversationClock = ConversationClock { System.currentTimeMillis() }
+
+    @Provides
+    fun provideDeviceZone(): ZoneId = ZoneId.systemDefault()
 }

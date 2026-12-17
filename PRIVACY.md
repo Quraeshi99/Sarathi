@@ -13,6 +13,7 @@ Sarathi is an open-source Android application. It has no developer-operated back
 | Task steps and action log | Show what the assistant did and support recovery | Local database |
 | Memory items | Remember user preferences, relationships, routines, and recurring tasks | Local database |
 | Scheduled tasks and reminders | Deliver local reminders and user-approved automations | Local database and WorkManager |
+| Local export file | Copy memories, chats and scheduled tasks to a file the user chooses | Plain JSON at a user-picked location; never uploaded |
 | Provider API keys and settings | Authenticate requests to the provider chosen by the user | Android Keystore-backed encrypted storage |
 | Vault credentials | Sign in to apps and websites on user request | Separate Android Keystore-backed encrypted store; never sent to the developer or AI provider |
 | Diagnostics | Help the user troubleshoot failures | Local only; no content or secrets |
@@ -47,6 +48,8 @@ Full details are in `docs/POLICY_NOTES.md`.
 - Sessions, transcripts, memory items, assistant and user profiles, scheduled tasks, and vault entries can be deleted in the app.
 - Vault credentials are never included in provider requests, chat history, memory, logs, notifications, or exports.
 - No chat history, memory, or scheduled task is synced to a cloud service by the developer; all of it stays on the device unless included in a provider request.
+- Settings > Privacy and data can export memories, chat history, and scheduled tasks to a user-chosen file after an explicit confirmation dialog. The export is plain, unencrypted JSON written through the Android system file picker; Sarathi sends nothing to a server and the user is responsible for keeping the file safe.
+- The user can set a maximum local database size, a retention period for unpinned memories, and a scheduled-run history limit. Limits are enforced on the device; pinned memories and active tasks are never pruned automatically.
 - Uninstalling the app removes its local database. Keystore entries are removed by the operating system.
 - No data is retained by the developer because none is received.
 

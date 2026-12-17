@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.quraeshi.sarathi.core.model.domain.AvatarChoice
 import com.quraeshi.sarathi.core.model.domain.RoutingMode
@@ -16,6 +17,7 @@ import com.quraeshi.sarathi.core.model.settings.AppTheme
 import com.quraeshi.sarathi.core.model.settings.OnboardingStep
 import com.quraeshi.sarathi.core.model.settings.ProviderSelection
 import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.StorageLimits
 import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.flow.Flow
@@ -105,6 +107,20 @@ class DataStoreSettingsRepository
             dataStore.edit { preferences -> preferences[Keys.AUTOMATIC_MEMORY] = enabled }
         }
 
+        override suspend fun updateStorageLimits(limits: StorageLimits) {
+            val safe =
+                StorageLimits.sanitized(
+                    maxDatabaseBytes = limits.maxDatabaseBytes,
+                    memoryRetentionDays = limits.memoryRetentionDays,
+                    scheduledHistoryLimit = limits.scheduledHistoryLimit,
+                )
+            dataStore.edit { preferences ->
+                preferences[Keys.MAX_DATABASE_BYTES] = safe.maxDatabaseBytes
+                preferences[Keys.MEMORY_RETENTION_DAYS] = safe.memoryRetentionDays
+                preferences[Keys.SCHEDULED_HISTORY_LIMIT] = safe.scheduledHistoryLimit
+            }
+        }
+
         override suspend fun updateSafetyLimits(limits: SafetyLimits) {
             dataStore.edit { preferences ->
                 preferences[Keys.MAX_STEPS] = limits.maxStepsPerTask.coerceIn(1, MAX_ALLOWED_STEPS)
@@ -113,6 +129,7 @@ class DataStoreSettingsRepository
             }
         }
 
+        @Suppress("LongMethod")
         private fun Preferences.toUserSettings(): UserSettings {
             val limits =
                 SafetyLimits(
@@ -163,6 +180,15 @@ class DataStoreSettingsRepository
                     ),
                 safetyLimits = limits,
                 automaticMemory = this[Keys.AUTOMATIC_MEMORY] ?: true,
+                storageLimits =
+                    StorageLimits.sanitized(
+                        maxDatabaseBytes =
+                            this[Keys.MAX_DATABASE_BYTES] ?: StorageLimits.DEFAULT_MAX_DATABASE_BYTES,
+                        memoryRetentionDays =
+                            this[Keys.MEMORY_RETENTION_DAYS] ?: StorageLimits.DEFAULT_MEMORY_RETENTION_DAYS,
+                        scheduledHistoryLimit =
+                            this[Keys.SCHEDULED_HISTORY_LIMIT] ?: StorageLimits.DEFAULT_SCHEDULED_HISTORY_LIMIT,
+                    ),
             )
         }
 
@@ -215,6 +241,9 @@ class DataStoreSettingsRepository
             val MAX_STEPS = intPreferencesKey("max_steps")
             val MAX_SESSION_MINUTES = intPreferencesKey("max_session_minutes")
             val AUTOMATIC_MEMORY = booleanPreferencesKey("automatic_memory")
+            val MAX_DATABASE_BYTES = longPreferencesKey("max_database_bytes")
+            val MEMORY_RETENTION_DAYS = intPreferencesKey("memory_retention_days")
+            val SCHEDULED_HISTORY_LIMIT = intPreferencesKey("scheduled_history_limit")
         }
 
         private companion object {

@@ -1,6 +1,7 @@
 package com.quraeshi.sarathi.core.data.repository
 
 import com.quraeshi.sarathi.core.data.db.SessionOutcome
+import com.quraeshi.sarathi.core.data.db.ThreadType
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -108,6 +109,19 @@ class ActiveSessionStoreTest {
 
             assertNull(store.sessionId.value)
         }
+
+    @Test
+    fun `starting a side chat selects it and records the side thread type`() =
+        runTest {
+            val repository = FakeConversationRepository(latest = 3L)
+            val store = ActiveSessionStore(repository, this, UnconfinedTestDispatcher(testScheduler))
+            advanceUntilIdle()
+
+            val id = store.startSideChat("Trip plan")
+
+            assertEquals(id, store.sessionId.value)
+            assertEquals(listOf(ThreadType.SIDE), repository.createdTypes)
+        }
 }
 
 /** Minimal repository used to test the active-session state machine. */
@@ -120,7 +134,11 @@ internal class FakeConversationRepository(
 
     override fun observeMessages(sessionId: Long): Flow<List<StoredMessage>> = flowOf(emptyList())
 
-    override fun observeConversations(limit: Int): Flow<List<ConversationSummary>> = flowOf(emptyList())
+    override fun observeConversations(
+        limit: Int,
+        query: String,
+        filter: ThreadFilter,
+    ): Flow<List<ConversationSummary>> = flowOf(emptyList())
 
     var latestGate: CompletableDeferred<Unit>? = null
     var closeGate: CompletableDeferred<Unit>? = null
@@ -130,12 +148,31 @@ internal class FakeConversationRepository(
         return latest
     }
 
-    override suspend fun startSession(): Long {
+    val createdTypes = mutableListOf<ThreadType>()
+
+    override suspend fun startSession(
+        threadType: ThreadType,
+        title: String,
+    ): Long {
         val id = nextId++
         createdIds += id
+        createdTypes += threadType
         latest = id
         return id
     }
+
+    override suspend fun renameSession(
+        sessionId: Long,
+        title: String,
+    ) = Unit
+
+    override suspend fun messagesForSession(sessionId: Long): List<StoredMessage> = emptyList()
+
+    override suspend fun mergeMessages(
+        sourceSessionId: Long,
+        targetSessionId: Long,
+        messageIds: List<Long>,
+    ): Int = 0
 
     override suspend fun appendUserMessage(
         sessionId: Long,

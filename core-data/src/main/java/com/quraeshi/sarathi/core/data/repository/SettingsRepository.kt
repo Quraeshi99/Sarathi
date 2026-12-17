@@ -7,6 +7,7 @@ import com.quraeshi.sarathi.core.model.settings.AppTheme
 import com.quraeshi.sarathi.core.model.settings.OnboardingStep
 import com.quraeshi.sarathi.core.model.settings.ProviderSelection
 import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.StorageLimits
 import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.flow.Flow
@@ -43,4 +44,7 @@ interface SettingsRepository {
 
     /** Turns automatic memory extraction on or off; explicit "remember ..." always works. */
     suspend fun updateAutomaticMemory(enabled: Boolean)
+
+    /** Saves storage ceilings and retention rules, clamped to safe ranges. */
+    suspend fun updateStorageLimits(limits: StorageLimits)
 }

@@ -31,6 +31,18 @@ interface ChatStrings {
     fun soulSaved(redacted: Boolean): String
 
     fun soulFailed(): String
+
+    fun mainChatTitle(): String
+
+    fun sideChatTitle(): String
+
+    fun reminderSaved(): String
+
+    fun reminderCancelled(): String
+
+    fun reminderInvalid(): String
+
+    fun reminderFailed(): String
 }
 
 /** Resource-backed implementation used in the app. */
@@ -63,6 +75,18 @@ class AndroidChatStrings
             )
 
         override fun soulFailed(): String = context.getString(R.string.chat_soul_failed)
+
+        override fun mainChatTitle(): String = context.getString(R.string.chat_main_title)
+
+        override fun sideChatTitle(): String = context.getString(R.string.chat_side_title)
+
+        override fun reminderSaved(): String = context.getString(R.string.chat_reminder_saved)
+
+        override fun reminderCancelled(): String = context.getString(R.string.chat_reminder_cancelled)
+
+        override fun reminderInvalid(): String = context.getString(R.string.chat_reminder_invalid)
+
+        override fun reminderFailed(): String = context.getString(R.string.chat_reminder_failed)
     }
 
 /** Binds the chat strings to their Android implementation. */

@@ -3,6 +3,7 @@ package com.quraeshi.sarathi.core.data.repository
 import com.quraeshi.sarathi.core.data.db.MessageAuthor
 import com.quraeshi.sarathi.core.data.db.SessionOutcome
 import com.quraeshi.sarathi.core.data.db.StepOutcome
+import com.quraeshi.sarathi.core.data.db.ThreadType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -236,6 +237,127 @@ class RoomConversationRepositoryTest {
             val summary = sessions.sessions.single { it.id == id }.summary
             assertNotNull(summary)
             assertFalse("hunter2" in summary.orEmpty(), summary.orEmpty())
+        }
+
+    @Test
+    fun `a side chat starts as a side thread with its title`() =
+        runTest {
+            val id = repository.startSession(ThreadType.SIDE, "  Trip   plan ")
+
+            val stored = sessions.sessions.single { it.id == id }
+            assertEquals(ThreadType.SIDE, stored.threadType)
+            assertEquals("Trip plan", stored.title)
+        }
+
+    @Test
+    fun `renaming a conversation cleans and shortens the title`() =
+        runTest {
+            val id = repository.startSession()
+            val long = "a".repeat(ConversationRepository.TITLE_MAX_LENGTH + 10)
+
+            repository.renameSession(id, "  New   name  ")
+            assertEquals("New name", sessions.sessions.single { it.id == id }.title)
+
+            repository.renameSession(id, long)
+            assertEquals(
+                ConversationRepository.TITLE_MAX_LENGTH,
+                sessions.sessions
+                    .single { it.id == id }
+                    .title.length,
+            )
+
+            repository.renameSession(id, "   ")
+            assertEquals(
+                ConversationRepository.TITLE_MAX_LENGTH,
+                sessions.sessions
+                    .single { it.id == id }
+                    .title.length,
+            )
+        }
+
+    @Test
+    fun `search matches titles and message content ignoring case`() =
+        runTest {
+            val coffee = repository.startSession(title = "Coffee plan")
+            repository.appendUserMessage(coffee, "buy beans")
+            val other = repository.startSession(title = "Other")
+            repository.appendAssistantMessage(other, "Opened COFFEE shop")
+
+            val byTitle = repository.observeConversations(query = "coffee").first().map { it.id }
+            val byMessage = repository.observeConversations(query = "beans").first().map { it.id }
+            val noMatch = repository.observeConversations(query = "zebra").first()
+
+            assertEquals(listOf(other, coffee), byTitle)
+            assertEquals(listOf(coffee), byMessage)
+            assertTrue(noMatch.isEmpty())
+        }
+
+    @Test
+    fun `the thread filter separates main and side chats`() =
+        runTest {
+            val main = repository.startSession()
+            val side = repository.startSession(ThreadType.SIDE, "Side notes")
+
+            val all = repository.observeConversations().first().map { it.id }
+            val mains = repository.observeConversations(filter = ThreadFilter.MAIN).first().map { it.id }
+            val sides = repository.observeConversations(filter = ThreadFilter.SIDE).first().map { it.id }
+
+            assertEquals(setOf(main, side), all.toSet())
+            assertEquals(listOf(main), mains)
+            assertEquals(listOf(side), sides)
+        }
+
+    @Test
+    fun `side chat messages stay out of the main chat`() =
+        runTest {
+            val main = repository.startSession()
+            val side = repository.startSession(ThreadType.SIDE, "Trip")
+            repository.appendUserMessage(main, "main message")
+            repository.appendUserMessage(side, "side grocery list")
+
+            val mainMessages = repository.messagesForSession(main).map { it.text }
+            val sideMessages = repository.messagesForSession(side).map { it.text }
+
+            assertEquals(listOf("main message"), mainMessages)
+            assertEquals(listOf("side grocery list"), sideMessages)
+        }
+
+    @Test
+    fun `merging copies selected side messages and writes an audit line`() =
+        runTest {
+            val main = repository.startSession(title = "Main chat")
+            val side = repository.startSession(ThreadType.SIDE, "Trip")
+            repository.appendUserMessage(side, "first side message")
+            repository.appendAssistantMessage(side, "second side message")
+            repository.appendUserMessage(side, "third side message")
+            val sideRows = repository.messagesForSession(side)
+            val selected = listOf(sideRows[0].id, sideRows[2].id)
+
+            val copied = repository.mergeMessages(side, main, selected)
+
+            assertEquals(2, copied)
+            val mainRows = repository.messagesForSession(main)
+            assertEquals(listOf("first side message", "third side message"), mainRows.dropLast(1).map { it.text })
+            assertEquals(MessageAuthor.SYSTEM, mainRows.last().author)
+            assertTrue(mainRows.last().text.contains("2 message(s)"), mainRows.last().text)
+            assertTrue(mainRows.last().text.contains("Trip"), mainRows.last().text)
+            assertEquals(3, repository.messagesForSession(side).size)
+        }
+
+    @Test
+    fun `merging masks any secret shaped text and ignores empty selections`() =
+        runTest {
+            val main = repository.startSession()
+            val side = repository.startSession(ThreadType.SIDE, "Side")
+            repository.appendUserMessage(side, "my password is hunter2")
+            val row = repository.messagesForSession(side).single()
+
+            assertEquals(0, repository.mergeMessages(side, main, emptyList()))
+            assertTrue(repository.messagesForSession(main).isEmpty())
+
+            assertEquals(1, repository.mergeMessages(side, main, listOf(row.id)))
+            val first = repository.messagesForSession(main).first()
+            assertFalse("hunter2" in first.text, first.text)
         }
 
     @Test

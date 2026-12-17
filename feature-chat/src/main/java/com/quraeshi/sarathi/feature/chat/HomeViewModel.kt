@@ -11,20 +11,30 @@ import com.quraeshi.sarathi.core.agent.planner.ActionSummary
 import com.quraeshi.sarathi.core.data.db.MessageAuthor
 import com.quraeshi.sarathi.core.data.db.SessionOutcome
 import com.quraeshi.sarathi.core.data.db.StepOutcome
+import com.quraeshi.sarathi.core.data.db.ThreadType
 import com.quraeshi.sarathi.core.data.repository.ActiveSessionStore
+import com.quraeshi.sarathi.core.data.repository.ConversationClock
 import com.quraeshi.sarathi.core.data.repository.ConversationRepository
 import com.quraeshi.sarathi.core.data.repository.RememberRequest
+import com.quraeshi.sarathi.core.data.repository.ScheduledTaskRepository
+import com.quraeshi.sarathi.core.data.repository.ScheduledTaskResult
 import com.quraeshi.sarathi.core.data.repository.SettingsRepository
 import com.quraeshi.sarathi.core.data.repository.StoredStep
+import com.quraeshi.sarathi.core.data.repository.ThreadFilter
+import com.quraeshi.sarathi.core.model.schedule.ReminderParseResult
+import com.quraeshi.sarathi.core.model.schedule.ReminderParser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 import com.quraeshi.sarathi.core.agent.StepStatus as AgentStepStatus
 
@@ -35,6 +45,7 @@ import com.quraeshi.sarathi.core.agent.StepStatus as AgentStepStatus
  * list, so closing the app no longer loses the chat: every message is written to the on-device
  * database and the screen follows that flow. Runtime events still drive the step log in memory.
  */
+@Suppress("TooManyFunctions")
 @HiltViewModel
 class HomeViewModel
     @Inject
@@ -49,6 +60,9 @@ class HomeViewModel
         private val activeSession: ActiveSessionStore,
         private val notes: RememberNotes,
         private val autoMemory: AutoMemoryRecorder,
+        private val scheduledTasks: ScheduledTaskRepository,
+        private val clock: ConversationClock,
+        private val zone: ZoneId = ZoneId.systemDefault(),
     ) : ViewModel() {
         private val _state = MutableStateFlow(HomeUiState())
         val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -62,6 +76,7 @@ class HomeViewModel
         init {
             observeAccessibility()
             observeConversation()
+            observeThreads()
         }
 
         fun onInputChange(value: String) {
@@ -76,6 +91,7 @@ class HomeViewModel
             _state.update { current -> current.copy(listening = !current.listening) }
         }
 
+        @Suppress("ReturnCount")
         fun onSend() {
             val intent = _state.value.input.trim()
             if (intent.isEmpty() || task?.isActive == true) {
@@ -84,6 +100,19 @@ class HomeViewModel
             notes.requestIn(intent)?.let { request ->
                 remember(intent, request)
                 return
+            }
+            when (val reminder = ReminderParser.parse(intent, Instant.ofEpochMilli(clock.now()).atZone(zone))) {
+                is ReminderParseResult.Parsed -> {
+                    proposeReminder(intent, reminder)
+                    return
+                }
+
+                is ReminderParseResult.Invalid -> {
+                    rejectReminder(intent)
+                    return
+                }
+
+                ReminderParseResult.NotAReminder -> Unit
             }
             _state.update { current ->
                 current.copy(
@@ -136,9 +165,227 @@ class HomeViewModel
                     steps = emptyList(),
                     running = false,
                     pendingConfirmation = null,
+                    pendingReminder = null,
                 )
             }
             viewModelScope.launch { activeSession.startNewChat() }
+        }
+
+        /** Opens the thread switcher unless a task is still running. */
+        fun onThreadSwitcherOpen() {
+            if (task?.isActive == true) {
+                return
+            }
+            _state.update { current ->
+                current.copy(switcherOpen = true, threadQuery = "", pendingRename = null)
+            }
+        }
+
+        fun onThreadSwitcherClose() {
+            _state.update { current ->
+                current.copy(switcherOpen = false, threadQuery = "", pendingRename = null)
+            }
+        }
+
+        fun onThreadQueryChange(value: String) {
+            _state.update { current -> current.copy(threadQuery = value) }
+        }
+
+        /** Switches the chat to another thread; the open task is never interrupted. */
+        fun onThreadSelected(thread: ThreadSummary) {
+            if (task?.isActive == true) {
+                return
+            }
+            activeSession.select(thread.id)
+            _state.update { current ->
+                current.copy(switcherOpen = false, threadQuery = "", pendingRename = null)
+            }
+        }
+
+        /** Creates a side chat, selects it and closes the switcher. */
+        fun onNewSideChat() {
+            if (task?.isActive == true) {
+                return
+            }
+            _state.update { current -> current.copy(switcherOpen = false, threadQuery = "") }
+            viewModelScope.launch {
+                runCatching { activeSession.startSideChat(strings.sideChatTitle()) }
+            }
+        }
+
+        fun onRenameThreadRequested(thread: ThreadSummary) {
+            _state.update { current ->
+                current.copy(pendingRename = thread, renameText = thread.title)
+            }
+        }
+
+        fun onRenameTextChange(value: String) {
+            _state.update { current -> current.copy(renameText = value) }
+        }
+
+        fun onRenameCancelled() {
+            _state.update { current -> current.copy(pendingRename = null) }
+        }
+
+        fun onRenameConfirmed() {
+            val target = _state.value.pendingRename ?: return
+            val title = _state.value.renameText
+            _state.update { current -> current.copy(pendingRename = null) }
+            viewModelScope.launch {
+                runCatching { history.renameSession(target.id, title) }
+            }
+        }
+
+        /** Deletes a thread from the switcher; deleting the open thread clears the screen. */
+        fun onDeleteThread(thread: ThreadSummary) {
+            if (task?.isActive == true) {
+                return
+            }
+            viewModelScope.launch {
+                runCatching {
+                    history.deleteSession(thread.id)
+                    if (activeSession.sessionId.value == thread.id) {
+                        activeSession.select(null)
+                    }
+                }
+            }
+        }
+
+        /** Opens the merge dialog for the current side chat. */
+        fun onMergeRequested() {
+            if (_state.value.currentThreadIsSide && _state.value.messages.isNotEmpty()) {
+                _state.update { current -> current.copy(mergeOpen = true, mergeSelected = emptySet()) }
+            }
+        }
+
+        fun onMergeToggle(messageId: Long) {
+            _state.update { current ->
+                val selected = current.mergeSelected
+                current.copy(
+                    mergeSelected = if (messageId in selected) selected - messageId else selected + messageId,
+                )
+            }
+        }
+
+        fun onMergeDismissed() {
+            _state.update { current -> current.copy(mergeOpen = false, mergeSelected = emptySet()) }
+        }
+
+        /** Copies the chosen side-chat messages into the main chat after the explicit confirm. */
+        fun onMergeConfirmed() {
+            val source = currentSessionId ?: return
+            val selected = _state.value.mergeSelected
+            if (selected.isEmpty()) {
+                return
+            }
+            _state.update { current -> current.copy(mergeOpen = false, mergeSelected = emptySet()) }
+            viewModelScope.launch {
+                runCatching {
+                    val target =
+                        history
+                            .observeConversations(limit = THREAD_LIMIT, filter = ThreadFilter.MAIN)
+                            .first()
+                            .firstOrNull()
+                            ?.id
+                            ?: history.startSession(ThreadType.MAIN, strings.mainChatTitle())
+                    history.mergeMessages(source, target, selected.toList())
+                    activeSession.select(target)
+                }
+            }
+        }
+
+        /** Saves the reminder after the user confirms the card, then records the outcome in chat. */
+        fun onReminderConfirm() {
+            val pending = _state.value.pendingReminder ?: return
+            _state.update { current -> current.copy(pendingReminder = null) }
+            viewModelScope.launch {
+                val result =
+                    runCatching {
+                        scheduledTasks.createReminder(
+                            title = pending.title,
+                            triggerAt = pending.triggerAt,
+                            recurrence = pending.recurrence,
+                            sourceSessionId = currentSessionId,
+                        )
+                    }.getOrNull()
+                val reply =
+                    when (result) {
+                        is ScheduledTaskResult.Saved -> strings.reminderSaved()
+                        is ScheduledTaskResult.Rejected -> strings.reminderFailed()
+                        null -> strings.reminderFailed()
+                    }
+                appendReply(reply)
+            }
+        }
+
+        /** Leaves the reminder unsaved and says so in the conversation. */
+        fun onReminderDecline() {
+            if (_state.value.pendingReminder == null) {
+                return
+            }
+            _state.update { current -> current.copy(pendingReminder = null) }
+            viewModelScope.launch { appendReply(strings.reminderCancelled()) }
+        }
+
+        private fun proposeReminder(
+            rawIntent: String,
+            parsed: ReminderParseResult.Parsed,
+        ) {
+            _state.update { current ->
+                current.copy(
+                    input = "",
+                    steps = emptyList(),
+                    running = false,
+                    pendingConfirmation = null,
+                    pendingReminder =
+                        PendingReminder(
+                            title = parsed.title,
+                            triggerAt = parsed.triggerAt,
+                            recurrence = parsed.recurrence,
+                        ),
+                )
+            }
+            viewModelScope.launch {
+                runCatching {
+                    val sessionId = activeSession.ensureSession()
+                    currentSessionId = sessionId
+                    history.appendUserMessage(sessionId, rawIntent)
+                }
+            }
+        }
+
+        private fun rejectReminder(rawIntent: String) {
+            _state.update { current ->
+                current.copy(
+                    input = "",
+                    steps = emptyList(),
+                    running = true,
+                    pendingConfirmation = null,
+                )
+            }
+            task =
+                viewModelScope.launch {
+                    val sessionId = activeSession.ensureSession()
+                    currentSessionId = sessionId
+                    history.appendUserMessage(sessionId, rawIntent)
+                    finish(strings.reminderInvalid(), SessionOutcome.FAILED)
+                }
+        }
+
+        private suspend fun appendReply(text: String) {
+            val sessionId = currentSessionId ?: runCatching { activeSession.ensureSession() }.getOrNull()
+            if (sessionId == null) {
+                showTransient(text)
+                return
+            }
+            val written =
+                runCatching {
+                    history.appendAssistantMessage(sessionId, text)
+                    history.finishSession(sessionId, SessionOutcome.COMPLETED)
+                }.isSuccess
+            if (!written) {
+                showTransient(text)
+            }
         }
 
         fun onApprove() {
@@ -191,10 +438,40 @@ class HomeViewModel
             viewModelScope.launch {
                 activeSession.sessionId.collectLatest { sessionId ->
                     currentSessionId = sessionId
+                    _state.update { current ->
+                        current.copy(mergeOpen = false, mergeSelected = emptySet())
+                    }
                     if (sessionId == null) {
                         _state.update { current -> current.copy(messages = emptyList()) }
                     } else {
                         renderMessages(sessionId)
+                    }
+                }
+            }
+        }
+
+        private fun observeThreads() {
+            viewModelScope.launch {
+                combine(
+                    history.observeConversations(limit = THREAD_LIMIT),
+                    activeSession.sessionId,
+                ) { conversations, openId ->
+                    conversations.map { summary ->
+                        ThreadSummary(
+                            id = summary.id,
+                            title = summary.title,
+                            isSideThread = summary.isSideThread,
+                        )
+                    } to openId
+                }.collect { (threads, openId) ->
+                    val current = threads.firstOrNull { thread -> thread.id == openId }
+                    _state.update { state ->
+                        state.copy(
+                            threads = threads,
+                            currentThreadId = openId,
+                            currentThreadTitle = current?.title.orEmpty(),
+                            currentThreadIsSide = current?.isSideThread == true,
+                        )
                     }
                 }
             }
@@ -332,5 +609,6 @@ class HomeViewModel
 
         private companion object {
             const val UNKNOWN_ACTION = "Action"
+            const val THREAD_LIMIT = 100
         }
     }

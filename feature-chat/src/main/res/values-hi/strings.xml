@@ -38,4 +38,35 @@
     <string name="chat_soul_saved">मेरी सोल में जोड़ दिया।</string>
     <string name="chat_soul_saved_redacted">मेरी सोल में जोड़ दिया। पहले गुप्त जैसे हिस्से छिपा दिए।</string>
     <string name="chat_soul_failed">वह मेरी सोल में नहीं जोड़ सका।</string>
+
+    <string name="chat_main_title">मुख्य चैट</string>
+    <string name="chat_side_title">साइड चैट</string>
+    <string name="home_threads">चैट</string>
+    <string name="home_thread_search">चैट खोजें</string>
+    <string name="home_thread_new_side">नई साइड चैट</string>
+    <string name="home_thread_side_badge">साइड</string>
+    <string name="home_thread_rename">चैट का नाम बदलें</string>
+    <string name="home_thread_delete">चैट हटाएं</string>
+    <string name="home_thread_rename_title">चैट का नाम बदलें</string>
+    <string name="home_thread_rename_save">सेव करें</string>
+    <string name="home_thread_close">बंद करें</string>
+    <string name="home_merge">मर्ज</string>
+    <string name="home_merge_title">मुख्य चैट में मर्ज करें</string>
+    <string name="home_merge_body">मुख्य चैट में कॉपी करने के लिए संदेश चुनें। साइड चैट वैसी ही रहती है और एक नोट मर्ज का रिकॉर्ड रखता है।</string>
+    <string name="home_merge_empty">इस साइड चैट में अभी कोई संदेश नहीं है।</string>
+    <string name="home_merge_confirm">चुने हुए मर्ज करें</string>
+    <string name="home_merge_cancel">रद्द करें</string>
+
+    <string name="chat_reminder_saved">रिमाइंडर इसी फ़ोन में सेव हो गया।</string>
+    <string name="chat_reminder_cancelled">ठीक है, मैंने वह रिमाइंडर सेव नहीं किया।</string>
+    <string name="chat_reminder_invalid">यह रिमाइंडर तय नहीं कर पाया। ऐसे कहें: रिमाइंडर लगाओ रात 8 बजे दवा लेनी है, या कल सुबह 9 बजे कॉल करना है।</string>
+    <string name="chat_reminder_failed">रिमाइंडर सेव नहीं हो पाया। फिर कोशिश करें।</string>
+    <string name="home_reminder_title">यह रिमाइंडर सेव करें?</string>
+    <string name="home_reminder_when">कब: %1$s</string>
+    <string name="home_reminder_repeat_once">एक बार</string>
+    <string name="home_reminder_repeat_daily">हर दिन</string>
+    <string name="home_reminder_repeat_weekly">हर हफ़्ते</string>
+    <string name="home_reminder_repeat_weekdays">हर कार्यदिन</string>
+    <string name="home_reminder_save">रिमाइंडर सेव करें</string>
+    <string name="home_reminder_cancel">रद्द करें</string>
 </resources>

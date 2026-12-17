@@ -10,4 +10,17 @@
     <string name="history_cancel">Cancel</string>
     <string name="history_empty_title">No conversations yet</string>
     <string name="history_empty_body">Every conversation you have with Sarathi stays on this phone. Start one on the Home tab and it will appear here.</string>
+    <string name="history_search_placeholder">Search chats</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_main">Main</string>
+    <string name="history_filter_side">Side chats</string>
+    <string name="history_side_badge">Side chat</string>
+    <string name="history_rename">Rename conversation</string>
+    <string name="history_rename_title">Rename conversation</string>
+    <string name="history_rename_save">Save</string>
+    <string name="history_no_results">No chats match that search or filter.</string>
+    <string name="history_group_today">Today</string>
+    <string name="history_group_yesterday">Yesterday</string>
+    <string name="history_group_last_7_days">Previous 7 days</string>
+    <string name="history_group_older">Older</string>
 </resources>

@@ -14,8 +14,10 @@ import androidx.room.TypeConverters
         StepEntity::class,
         MemoryItemEntity::class,
         SoulNoteEntity::class,
+        ScheduledTaskEntity::class,
+        ScheduledTaskRunEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(ConversationConverters::class)
@@ -29,4 +31,6 @@ abstract class SarathiDatabase : RoomDatabase() {
     abstract fun memoryDao(): MemoryDao
 
     abstract fun soulDao(): SoulDao
+
+    abstract fun scheduledTaskDao(): ScheduledTaskDao
 }

@@ -111,6 +111,8 @@
     <string name="memory_edit_cancel">Cancel</string>
     <string name="memory_edit_rejected">Nothing usable is left to save; secret-like parts are removed.</string>
     <string name="memory_edit_failed">Could not save that change.</string>
+    <string name="memory_auto_title">Learn from chats</string>
+    <string name="memory_auto_body">Save facts you mention automatically. Explicit "remember ..." always works.</string>
     <string name="memory_back">Back</string>
     <string name="memory_search_placeholder">Search memories</string>
     <string name="memory_empty_title">Nothing saved yet</string>

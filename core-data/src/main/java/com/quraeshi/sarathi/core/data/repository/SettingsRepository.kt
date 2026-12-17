@@ -40,4 +40,7 @@ interface SettingsRepository {
     suspend fun updateThemeMode(mode: ThemeMode)
 
     suspend fun updateAppTheme(theme: AppTheme)
+
+    /** Turns automatic memory extraction on or off; explicit "remember ..." always works. */
+    suspend fun updateAutomaticMemory(enabled: Boolean)
 }

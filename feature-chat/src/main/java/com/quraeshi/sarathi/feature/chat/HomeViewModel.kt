@@ -48,6 +48,7 @@ class HomeViewModel
         private val history: ConversationRepository,
         private val activeSession: ActiveSessionStore,
         private val notes: RememberNotes,
+        private val autoMemory: AutoMemoryRecorder,
     ) : ViewModel() {
         private val _state = MutableStateFlow(HomeUiState())
         val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -97,6 +98,7 @@ class HomeViewModel
                     val sessionId = activeSession.ensureSession()
                     currentSessionId = sessionId
                     history.appendUserMessage(sessionId, intent)
+                    autoMemory.record(intent, sessionId)
                     if (!_state.value.accessibilityEnabled) {
                         finish(strings.accessibilityOff(), SessionOutcome.FAILED)
                         return@launch

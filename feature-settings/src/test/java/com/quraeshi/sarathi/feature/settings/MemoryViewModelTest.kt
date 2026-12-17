@@ -5,6 +5,16 @@ import com.quraeshi.sarathi.core.data.repository.MemoryEditResult
 import com.quraeshi.sarathi.core.data.repository.MemoryItem
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import com.quraeshi.sarathi.core.data.repository.RememberResult
+import com.quraeshi.sarathi.core.data.repository.SettingsRepository
+import com.quraeshi.sarathi.core.model.domain.AvatarChoice
+import com.quraeshi.sarathi.core.model.domain.RoutingMode
+import com.quraeshi.sarathi.core.model.profile.AssistantProfile
+import com.quraeshi.sarathi.core.model.settings.AppTheme
+import com.quraeshi.sarathi.core.model.settings.OnboardingStep
+import com.quraeshi.sarathi.core.model.settings.ProviderSelection
+import com.quraeshi.sarathi.core.model.settings.SafetyLimits
+import com.quraeshi.sarathi.core.model.settings.ThemeMode
+import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -40,7 +50,7 @@ class MemoryViewModelTest {
     fun `stored memories appear in the list`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             assertEquals(
@@ -55,7 +65,7 @@ class MemoryViewModelTest {
     fun `searching narrows the list`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.onQueryChange("coffee")
@@ -73,7 +83,7 @@ class MemoryViewModelTest {
     fun `pinning flips the current state of the item`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.togglePin(coffee())
@@ -87,7 +97,7 @@ class MemoryViewModelTest {
     fun `deleting removes one item`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.delete(coffee())
@@ -105,7 +115,7 @@ class MemoryViewModelTest {
     fun `delete all waits for confirmation`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.onDeleteAllRequested()
@@ -131,7 +141,7 @@ class MemoryViewModelTest {
     fun `editing opens with the current text and saves the new text`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.onEditRequested(coffee())
@@ -159,7 +169,7 @@ class MemoryViewModelTest {
     fun `a rejected edit keeps the dialog open and explains why`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.onEditRequested(coffee())
@@ -184,7 +194,7 @@ class MemoryViewModelTest {
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
             repository.editFailure = true
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.onEditRequested(coffee())
@@ -200,7 +210,7 @@ class MemoryViewModelTest {
     fun `dismissing the editor discards the draft`() =
         runTest(dispatcher) {
             val repository = FakeMemoryRepository(listOf(coffee(), pune()))
-            val viewModel = MemoryViewModel(repository)
+            val viewModel = MemoryViewModel(repository, FakeSettingsRepository())
             val job = launch(dispatcher) { viewModel.state.collect {} }
 
             viewModel.onEditRequested(coffee())
@@ -215,6 +225,35 @@ class MemoryViewModelTest {
                     .first()
                     .text,
             )
+            job.cancel()
+        }
+
+    @Test
+    fun `automatic memory starts enabled and reflects the stored setting`() =
+        runTest(dispatcher) {
+            val repository = FakeMemoryRepository(listOf(coffee()))
+            val settings = FakeSettingsRepository(initial = false)
+            val viewModel = MemoryViewModel(repository, settings)
+            val job = launch(dispatcher) { viewModel.state.collect {} }
+
+            assertFalse(viewModel.state.value.automaticMemory)
+            job.cancel()
+        }
+
+    @Test
+    fun `toggling automatic memory saves the new value`() =
+        runTest(dispatcher) {
+            val repository = FakeMemoryRepository(listOf(coffee()))
+            val settings = FakeSettingsRepository()
+            val viewModel = MemoryViewModel(repository, settings)
+            val job = launch(dispatcher) { viewModel.state.collect {} }
+
+            assertTrue(viewModel.state.value.automaticMemory)
+
+            viewModel.onAutomaticMemoryChange(false)
+
+            assertEquals(listOf(false), settings.autoMemoryCalls)
+            assertFalse(viewModel.state.value.automaticMemory)
             job.cancel()
         }
 
@@ -315,5 +354,39 @@ class MemoryViewModelTest {
         }
 
         override suspend fun count(): Int = rows.value.size
+    }
+
+    private class FakeSettingsRepository(
+        initial: Boolean = true,
+    ) : SettingsRepository {
+        private val state = MutableStateFlow(UserSettings(automaticMemory = initial))
+        val autoMemoryCalls = mutableListOf<Boolean>()
+
+        override val settings: Flow<UserSettings> = state
+
+        override suspend fun updateAssistantProfile(profile: AssistantProfile) = Unit
+
+        override suspend fun updateVoiceProvider(selection: ProviderSelection) = Unit
+
+        override suspend fun updateActionProvider(selection: ProviderSelection) = Unit
+
+        override suspend fun updateAvatarChoice(choice: AvatarChoice) = Unit
+
+        override suspend fun updateRoutingMode(mode: RoutingMode) = Unit
+
+        override suspend fun setOnboardingStep(step: OnboardingStep) = Unit
+
+        override suspend fun setOnboardingCompleted(completed: Boolean) = Unit
+
+        override suspend fun updateSafetyLimits(limits: SafetyLimits) = Unit
+
+        override suspend fun updateThemeMode(mode: ThemeMode) = Unit
+
+        override suspend fun updateAppTheme(theme: AppTheme) = Unit
+
+        override suspend fun updateAutomaticMemory(enabled: Boolean) {
+            autoMemoryCalls += enabled
+            state.value = state.value.copy(automaticMemory = enabled)
+        }
     }
 }

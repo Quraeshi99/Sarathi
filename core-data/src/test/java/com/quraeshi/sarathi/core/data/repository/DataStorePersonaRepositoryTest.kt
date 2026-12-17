@@ -69,5 +69,7 @@ class DataStorePersonaRepositoryTest {
         override suspend fun updateThemeMode(mode: ThemeMode) = Unit
 
         override suspend fun updateAppTheme(theme: AppTheme) = Unit
+
+        override suspend fun updateAutomaticMemory(enabled: Boolean) = Unit
     }
 }

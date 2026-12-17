@@ -95,6 +95,10 @@ class DataStoreSettingsRepository
             dataStore.edit { preferences -> preferences[Keys.APP_THEME] = theme.name }
         }
 
+        override suspend fun updateAutomaticMemory(enabled: Boolean) {
+            dataStore.edit { preferences -> preferences[Keys.AUTOMATIC_MEMORY] = enabled }
+        }
+
         override suspend fun updateSafetyLimits(limits: SafetyLimits) {
             dataStore.edit { preferences ->
                 preferences[Keys.MAX_STEPS] = limits.maxStepsPerTask.coerceIn(1, MAX_ALLOWED_STEPS)
@@ -152,6 +156,7 @@ class DataStoreSettingsRepository
                         default = AppTheme.DYNAMIC,
                     ),
                 safetyLimits = limits,
+                automaticMemory = this[Keys.AUTOMATIC_MEMORY] ?: true,
             )
         }
 
@@ -197,6 +202,7 @@ class DataStoreSettingsRepository
             val APP_THEME = stringPreferencesKey("app_theme")
             val MAX_STEPS = intPreferencesKey("max_steps")
             val MAX_SESSION_MINUTES = intPreferencesKey("max_session_minutes")
+            val AUTOMATIC_MEMORY = booleanPreferencesKey("automatic_memory")
         }
 
         private companion object {

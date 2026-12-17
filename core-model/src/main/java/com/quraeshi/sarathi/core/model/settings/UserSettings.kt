@@ -47,4 +47,5 @@ data class UserSettings(
     val safetyLimits: SafetyLimits = SafetyLimits(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appTheme: AppTheme = AppTheme.DYNAMIC,
+    val automaticMemory: Boolean = true,
 )

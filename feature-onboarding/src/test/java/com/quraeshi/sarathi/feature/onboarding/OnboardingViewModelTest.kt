@@ -191,4 +191,8 @@ private class FakeSettingsRepository(
     override suspend fun updateAppTheme(theme: AppTheme) {
         state.update { it.copy(appTheme = theme) }
     }
+
+    override suspend fun updateAutomaticMemory(enabled: Boolean) {
+        state.update { it.copy(automaticMemory = enabled) }
+    }
 }

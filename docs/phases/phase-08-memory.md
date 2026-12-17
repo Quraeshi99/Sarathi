@@ -40,10 +40,10 @@
 - [x] Parse explicit memory commands such as "remember that..." and create or update a memory item with visible confirmation (creates a new item and confirms in the chat reply; updating an existing item is not implemented yet).
 - [x] Redact API keys, passwords and secret-shaped values before any memory, soul or transcript write (screen snapshots already drop protected field text).
 - [x] Generate a bounded session summary after a session ends (deterministic local summarizer stored on the session row; it is also the fallback for the provider-written summary planned for the provider phase).
-- [ ] Extract durable memory items by category: identity, preference, relationship, routine, task, fact.
+- [x] Extract durable memory items by category: identity, preference, relationship, routine, task, fact (conservative offline pattern extractor wired into the chat send path, skipping commands, questions, greetings and long paragraphs).
 - [ ] Resolve memory conflicts using pinned priority and recency; add tests for update and conflict cases.
 - [ ] Implement retrieval by pinned status, category, recency, and keyword within a token budget.
-- [ ] Add a setting to disable automatic memory while keeping explicit memory available.
+- [x] Add a setting to disable automatic memory while keeping explicit memory available (Settings > Memory switch; explicit "remember ..." notes bypass the switch).
 - [x] Build the memory manager grouped by category with search, pin, delete and a confirmed delete-all.
 - [x] Add in-place editing of an existing memory (same redaction and length rules as new memories; rejected edits keep the old text).
 - [x] Build the assistant identity editor with live preview and a Soul rules list backed by local storage.

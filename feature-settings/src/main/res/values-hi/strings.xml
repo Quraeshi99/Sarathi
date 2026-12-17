@@ -110,6 +110,8 @@
     <string name="memory_edit_cancel">रद्द करें</string>
     <string name="memory_edit_rejected">सेव करने लायक कुछ नहीं बचा; गुप्त जैसे हिस्से हटा दिए जाते हैं।</string>
     <string name="memory_edit_failed">वह बदलाव सेव नहीं हो सका।</string>
+    <string name="memory_auto_title">चैट से सीखें</string>
+    <string name="memory_auto_body">आप जो बातें बताते हैं वे अपने आप सेव होती हैं। "remember ..." हमेशा काम करता है।</string>
     <string name="memory_back">वापस</string>
     <string name="memory_search_placeholder">मेमोरी खोजें</string>
     <string name="memory_empty_title">अभी कुछ सेव नहीं है</string>

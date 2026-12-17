@@ -63,6 +63,15 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `automatic memory can be turned off and on again`() {
+        runBlocking { repository.updateAutomaticMemory(false) }
+        assertFalse(readSettings().automaticMemory)
+
+        runBlocking { repository.updateAutomaticMemory(true) }
+        assertTrue(readSettings().automaticMemory)
+    }
+
+    @Test
     fun `profile update trims fields and keeps the chosen role and tone`() {
         runBlocking {
             repository.updateAssistantProfile(

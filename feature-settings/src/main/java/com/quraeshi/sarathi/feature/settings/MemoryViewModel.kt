@@ -5,13 +5,16 @@ import androidx.lifecycle.viewModelScope
 import com.quraeshi.sarathi.core.data.repository.MemoryEditResult
 import com.quraeshi.sarathi.core.data.repository.MemoryItem
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
+import com.quraeshi.sarathi.core.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,6 +32,7 @@ data class MemoryUiState(
     val editText: String = "",
     val editRejected: Boolean = false,
     val editFailed: Boolean = false,
+    val automaticMemory: Boolean = true,
 )
 
 /**
@@ -44,10 +48,15 @@ class MemoryViewModel
     @Inject
     constructor(
         private val memories: MemoryRepository,
+        private val settings: SettingsRepository,
     ) : ViewModel() {
         private val query = MutableStateFlow("")
         private val confirmDeleteAll = MutableStateFlow(false)
         private val edit = MutableStateFlow<EditState?>(null)
+        private val automaticMemory =
+            settings.settings
+                .map { current -> current.automaticMemory }
+                .distinctUntilChanged()
 
         private val results =
             query.flatMapLatest { text ->
@@ -55,7 +64,7 @@ class MemoryViewModel
             }
 
         val state: StateFlow<MemoryUiState> =
-            combine(query, results, confirmDeleteAll, edit) { text, items, confirm, editing ->
+            combine(query, results, confirmDeleteAll, edit, automaticMemory) { text, items, confirm, editing, auto ->
                 MemoryUiState(
                     query = text,
                     items = items,
@@ -64,6 +73,7 @@ class MemoryViewModel
                     editText = editing?.text.orEmpty(),
                     editRejected = editing?.rejected == true,
                     editFailed = editing?.failed == true,
+                    automaticMemory = auto,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -94,6 +104,13 @@ class MemoryViewModel
         fun onDeleteAllConfirmed() {
             confirmDeleteAll.value = false
             viewModelScope.launch { memories.forgetAll() }
+        }
+
+        /** Persists the automatic memory switch; explicit "remember ..." is unaffected. */
+        fun onAutomaticMemoryChange(enabled: Boolean) {
+            viewModelScope.launch {
+                runCatching { settings.updateAutomaticMemory(enabled) }
+            }
         }
 
         /** Opens the editor with the current text of [item]. */

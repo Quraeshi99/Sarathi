@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,6 +61,7 @@ fun MemoryRoute(
         onEditTextChange = viewModel::onEditTextChange,
         onEditDismissed = viewModel::onEditDismissed,
         onEditSave = viewModel::onEditSave,
+        onAutomaticMemoryChange = viewModel::onAutomaticMemoryChange,
     )
 }
 
@@ -82,6 +84,7 @@ fun MemoryScreen(
     onEditTextChange: (String) -> Unit,
     onEditDismissed: () -> Unit,
     onEditSave: () -> Unit,
+    onAutomaticMemoryChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -114,6 +117,10 @@ fun MemoryScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
         ) {
+            AutoMemoryCard(
+                enabled = state.automaticMemory,
+                onChange = onAutomaticMemoryChange,
+            )
             OutlinedTextField(
                 value = state.query,
                 onValueChange = onQueryChange,
@@ -169,6 +176,48 @@ fun MemoryScreen(
                 }
             },
         )
+    }
+}
+
+/** Controls automatic extraction; explicit "remember ..." notes always work. */
+@Composable
+private fun AutoMemoryCard(
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.memory_auto_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.memory_auto_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = enabled,
+                onCheckedChange = onChange,
+            )
+        }
     }
 }
 
@@ -409,6 +458,7 @@ internal fun MemoryScreenPreview() {
             onEditTextChange = {},
             onEditDismissed = {},
             onEditSave = {},
+            onAutomaticMemoryChange = {},
         )
     }
 }

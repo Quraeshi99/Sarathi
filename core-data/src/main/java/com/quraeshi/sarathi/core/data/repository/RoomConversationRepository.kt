@@ -36,6 +36,7 @@ class RoomConversationRepository
         private val messageDao: MessageDao,
         private val stepDao: StepDao,
         private val clock: ConversationClock,
+        private val transcriptRedactor: TranscriptRedactor,
         @IoDispatcher private val io: CoroutineDispatcher,
     ) : ConversationRepository {
         override fun observeMessages(sessionId: Long): Flow<List<StoredMessage>> =
@@ -59,16 +60,17 @@ class RoomConversationRepository
             sessionId: Long,
             text: String,
         ) {
+            val safe = transcriptRedactor.redact(text).text
             withContext(io) {
                 messageDao.insert(
                     MessageEntity(
                         sessionId = sessionId,
                         author = MessageAuthor.USER,
-                        content = text,
+                        content = safe,
                         createdAt = clock.now(),
                     ),
                 )
-                val title = conversationTitle(text)
+                val title = conversationTitle(safe)
                 if (title.isNotEmpty()) {
                     sessionDao.setTitleIfBlank(sessionId, title)
                 }
@@ -79,12 +81,13 @@ class RoomConversationRepository
             sessionId: Long,
             text: String,
         ) {
+            val safe = transcriptRedactor.redact(text).text
             withContext(io) {
                 messageDao.insert(
                     MessageEntity(
                         sessionId = sessionId,
                         author = MessageAuthor.ASSISTANT,
-                        content = text,
+                        content = safe,
                         createdAt = clock.now(),
                     ),
                 )

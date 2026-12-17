@@ -26,6 +26,7 @@ import com.quraeshi.sarathi.core.model.settings.SafetyLimits
 import com.quraeshi.sarathi.core.model.settings.ThemeMode
 import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -43,6 +44,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AssistantIdentityViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: FakeSettingsRepository

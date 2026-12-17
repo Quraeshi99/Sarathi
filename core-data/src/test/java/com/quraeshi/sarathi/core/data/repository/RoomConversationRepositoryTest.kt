@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,6 +26,7 @@ class RoomConversationRepositoryTest {
             messageDao = messages,
             stepDao = steps,
             clock = { clockValue++ },
+            transcriptRedactor = TranscriptRedactor(),
             io = UnconfinedTestDispatcher(),
         )
 
@@ -153,6 +155,49 @@ class RoomConversationRepositoryTest {
             assertEquals("open settings", summary.title)
             assertEquals("Opened com.android.settings.", summary.preview)
             assertEquals(2, summary.messageCount)
+        }
+
+    @Test
+    fun `a user message with a password is stored masked and the title stays clean`() =
+        runTest {
+            val id = repository.startSession()
+
+            repository.appendUserMessage(id, "my password is hunter2")
+
+            val stored = repository.observeMessages(id).first().single()
+            assertFalse("hunter2" in stored.text, stored.text)
+            assertTrue(stored.text.contains("[redacted]"), stored.text)
+            val summary = repository.observeConversations().first().single()
+            assertFalse("hunter2" in summary.title, summary.title)
+        }
+
+    @Test
+    fun `an assistant message with a token is stored masked`() =
+        runTest {
+            val id = repository.startSession()
+
+            repository.appendAssistantMessage(id, "Open this: abcdef1234567890abcdef1234")
+
+            val stored = repository.observeMessages(id).first().single()
+            assertFalse("abcdef1234567890abcdef1234" in stored.text, stored.text)
+            assertTrue(stored.text.contains("[redacted token]"), stored.text)
+        }
+
+    @Test
+    fun `a normal message is stored unchanged`() =
+        runTest {
+            val id = repository.startSession()
+
+            repository.appendUserMessage(id, "open settings")
+
+            assertEquals(
+                "open settings",
+                repository
+                    .observeMessages(id)
+                    .first()
+                    .single()
+                    .text,
+            )
         }
 
     @Test

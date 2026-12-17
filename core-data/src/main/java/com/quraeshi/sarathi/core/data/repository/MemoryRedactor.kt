@@ -47,10 +47,32 @@ private val tokenPattern = Regex("""\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{24,}\b""
 private val secretMasks = listOf(cardPattern to CARD_PLACEHOLDER, tokenPattern to TOKEN_PLACEHOLDER)
 
 /** Text after masking, and whether any masking happened. */
-private data class Masked(
+internal data class Masked(
     val text: String,
     val changed: Boolean,
 )
+
+/**
+ * Replaces every secret-shaped value in [input] with a readable placeholder.
+ *
+ * Shared by the memory and transcript redactors so the same patterns protect both stores. The
+ * placeholders match the wording the memory store already uses, keeping the two consistent.
+ */
+internal fun maskSecrets(input: String): Masked {
+    var cleaned = input
+    var changed = false
+    passwordPattern.findAll(cleaned).toList().forEach { match ->
+        cleaned = cleaned.replace(match.value, "${match.groupValues[1]} [redacted]")
+        changed = true
+    }
+    secretMasks.forEach { (pattern, placeholder) ->
+        pattern.findAll(cleaned).map { it.value }.toList().forEach { value ->
+            cleaned = cleaned.replace(value, placeholder)
+            changed = true
+        }
+    }
+    return Masked(text = cleaned, changed = changed)
+}
 
 /**
  * Removes secrets from text before it is stored as a memory.
@@ -76,21 +98,5 @@ class MemoryRedactor
             } else {
                 RedactionResult(text = "", status = RedactionStatus.REJECTED)
             }
-        }
-
-        private fun maskSecrets(input: String): Masked {
-            var cleaned = input
-            var changed = false
-            passwordPattern.findAll(cleaned).toList().forEach { match ->
-                cleaned = cleaned.replace(match.value, "${match.groupValues[1]} [redacted]")
-                changed = true
-            }
-            secretMasks.forEach { (pattern, placeholder) ->
-                pattern.findAll(cleaned).map { it.value }.toList().forEach { value ->
-                    cleaned = cleaned.replace(value, placeholder)
-                    changed = true
-                }
-            }
-            return Masked(text = cleaned, changed = changed)
         }
     }

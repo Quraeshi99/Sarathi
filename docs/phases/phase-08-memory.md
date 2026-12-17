@@ -38,7 +38,7 @@
 ### Memory
 
 - [x] Parse explicit memory commands such as "remember that..." and create or update a memory item with visible confirmation (creates a new item and confirms in the chat reply; updating an existing item is not implemented yet).
-- [ ] Redact API keys, passwords, and protected field values before any memory or transcript write (memory writes are redacted; transcript writes are not yet).
+- [x] Redact API keys, passwords and secret-shaped values before any memory, soul or transcript write (screen snapshots already drop protected field text).
 - [ ] Generate a bounded session summary after a session ends, with a local fallback on provider failure.
 - [ ] Extract durable memory items by category: identity, preference, relationship, routine, task, fact.
 - [ ] Resolve memory conflicts using pinned priority and recency; add tests for update and conflict cases.

@@ -1,6 +1,7 @@
 package com.quraeshi.sarathi.core.data.repository
 
 import com.quraeshi.sarathi.core.data.db.MemoryCategory
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RoomMemoryRepositoryTest {
     private val dao = FakeMemoryDao()
     private val repository =

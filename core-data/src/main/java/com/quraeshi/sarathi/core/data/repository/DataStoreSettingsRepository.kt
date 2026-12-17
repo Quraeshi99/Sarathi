@@ -49,6 +49,12 @@ class DataStoreSettingsRepository
                 preferences[Keys.ASSISTANT_TONE] = profile.tone.name
                 preferences[Keys.CUSTOM_INSTRUCTIONS] = profile.customInstructions.trim()
                 preferences[Keys.USER_PREFERRED_NAME] = profile.userPreferredName.trim()
+                preferences[Keys.USER_CITY] =
+                    profile.userCity.trim().take(AssistantProfile.MAX_USER_CITY_CHARS)
+                preferences[Keys.USER_LANGUAGES] =
+                    profile.userLanguages.trim().take(AssistantProfile.MAX_USER_LANGUAGES_CHARS)
+                preferences[Keys.USER_ABOUT] =
+                    profile.userAbout.trim().take(AssistantProfile.MAX_USER_ABOUT_CHARS)
             }
         }
 
@@ -177,6 +183,9 @@ class DataStoreSettingsRepository
                     ),
                 customInstructions = this[Keys.CUSTOM_INSTRUCTIONS].orEmpty(),
                 userPreferredName = this[Keys.USER_PREFERRED_NAME].orEmpty(),
+                userCity = this[Keys.USER_CITY].orEmpty(),
+                userLanguages = this[Keys.USER_LANGUAGES].orEmpty(),
+                userAbout = this[Keys.USER_ABOUT].orEmpty(),
             )
 
         private inline fun <reified T : Enum<T>> enumOrDefault(
@@ -190,6 +199,9 @@ class DataStoreSettingsRepository
             val ASSISTANT_TONE = stringPreferencesKey("assistant_tone")
             val CUSTOM_INSTRUCTIONS = stringPreferencesKey("custom_instructions")
             val USER_PREFERRED_NAME = stringPreferencesKey("user_preferred_name")
+            val USER_CITY = stringPreferencesKey("user_city")
+            val USER_LANGUAGES = stringPreferencesKey("user_languages")
+            val USER_ABOUT = stringPreferencesKey("user_about")
             val VOICE_PROVIDER_ID = stringPreferencesKey("voice_provider_id")
             val VOICE_MODEL_ID = stringPreferencesKey("voice_model_id")
             val ACTION_PROVIDER_ID = stringPreferencesKey("action_provider_id")

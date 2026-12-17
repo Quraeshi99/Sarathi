@@ -28,11 +28,31 @@ object ContextAssembler {
     /** A custom instruction longer than this is cut; it is a note, not an essay. */
     const val MAX_CUSTOM_INSTRUCTIONS_CHARS = 400
 
+    /** Adds the optional user profile lines; a blank profile adds nothing. */
+    private fun appendUserProfile(
+        builder: StringBuilder,
+        persona: AssistantProfile,
+    ) {
+        val city = persona.userCity.trim().take(MAX_USER_CITY_CHARS)
+        val languages = persona.userLanguages.trim().take(MAX_USER_LANGUAGES_CHARS)
+        val about = persona.userAbout.trim().take(MAX_USER_ABOUT_CHARS)
+        if (city.isBlank() && languages.isBlank() && about.isBlank()) return
+        builder.append(USER_PROFILE_HEADER).append('\n')
+        if (city.isNotEmpty()) builder.append(CITY_LABEL).append(city).append('\n')
+        if (languages.isNotEmpty()) builder.append(LANGUAGES_LABEL).append(languages).append('\n')
+        if (about.isNotEmpty()) builder.append(ABOUT_LABEL).append(about).append('\n')
+    }
+
     /** One conversation turn longer than this is cut before it reaches the prompt. */
     const val MAX_TURN_CHARS = 2000
 
     /** Names are short; anything longer is a paste accident. */
     const val MAX_NAME_CHARS = 60
+
+    /** Profile fields are context, not an essay; they share the model's limits. */
+    const val MAX_USER_CITY_CHARS = AssistantProfile.MAX_USER_CITY_CHARS
+    const val MAX_USER_LANGUAGES_CHARS = AssistantProfile.MAX_USER_LANGUAGES_CHARS
+    const val MAX_USER_ABOUT_CHARS = AssistantProfile.MAX_USER_ABOUT_CHARS
 
     private const val PERCENT_DIVISOR = 100
     private const val LINE_OVERHEAD_TOKENS = 1
@@ -41,6 +61,10 @@ object ContextAssembler {
     private const val PINNED_BUDGET_PERCENT = 20
     private const val TURNS_BUDGET_PERCENT = 50
     private const val ELLIPSIS = "…"
+    private const val USER_PROFILE_HEADER = "User profile:"
+    private const val CITY_LABEL = "Lives in: "
+    private const val LANGUAGES_LABEL = "Languages: "
+    private const val ABOUT_LABEL = "About: "
     private const val RULES_HEADER = "Standing rules (newest first):"
     private const val PINNED_HEADER = "Pinned memory:"
     private const val OTHER_HEADER = "Other memory:"
@@ -138,6 +162,7 @@ object ContextAssembler {
         if (preferredName.isNotEmpty()) {
             builder.append("Address the user as \"").append(preferredName).append("\".\n")
         }
+        appendUserProfile(builder, persona)
         val instructions = persona.customInstructions.trim().take(MAX_CUSTOM_INSTRUCTIONS_CHARS)
         if (instructions.isNotEmpty()) {
             builder.append("Custom instructions:\n").append(instructions).append('\n')

@@ -81,6 +81,9 @@ class DataStoreSettingsRepositoryTest {
                     tone = AssistantTone.CALM,
                     customInstructions = "  keep answers short  ",
                     userPreferredName = "  Alex  ",
+                    userCity = "  Pune  ",
+                    userLanguages = "  Hindi, English  ",
+                    userAbout = "  Works night shifts  ",
                 ),
             )
         }
@@ -92,6 +95,9 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(AssistantTone.CALM, profile.tone)
         assertEquals("keep answers short", profile.customInstructions)
         assertEquals("Alex", profile.userPreferredName)
+        assertEquals("Pune", profile.userCity)
+        assertEquals("Hindi, English", profile.userLanguages)
+        assertEquals("Works night shifts", profile.userAbout)
     }
 
     @Test

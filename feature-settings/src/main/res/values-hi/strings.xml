@@ -104,6 +104,17 @@
     <string name="permissions_overlay_body">किसी और ऐप के खुले रहते लाइव कंट्रोल बबल दिखाने देता है।</string>
     <string name="permissions_note">Android किसी ऐप को अपने आप अनुमति बंद करने नहीं देता। हर बटन सीधा सही सिस्टम पेज खोलता है, इसलिए सेटिंग्स में भटकना नहीं पड़ेगा।</string>
     <string name="memory_title">मेमोरी</string>
+    <string name="memory_profile_title">आपकी प्रोफ़ाइल</string>
+    <string name="memory_profile_body">नाम, शहर, भाषाएँ और एक छोटा नोट, जो जवाबों को निजी बनाते हैं।</string>
+    <string name="user_profile_title">आपकी प्रोफ़ाइल</string>
+    <string name="user_profile_intro">सिर्फ इस फ़ोन पर सेव होता है। सारथी इसे आपको संबोधित करने और जवाब ढालने के लिए इस्तेमाल करता है।</string>
+    <string name="user_profile_name">आपका नाम</string>
+    <string name="user_profile_city">शहर</string>
+    <string name="user_profile_languages">भाषाएँ</string>
+    <string name="user_profile_about">आपके बारे में</string>
+    <string name="user_profile_save">प्रोफ़ाइल सेव करें</string>
+    <string name="user_profile_saved">प्रोफ़ाइल सेव हो गई।</string>
+    <string name="user_profile_failed">आपकी प्रोफ़ाइल सेव नहीं हो सकी।</string>
     <string name="memory_edit">बदलें</string>
     <string name="memory_edit_title">मेमोरी बदलें</string>
     <string name="memory_edit_save">सेव करें</string>

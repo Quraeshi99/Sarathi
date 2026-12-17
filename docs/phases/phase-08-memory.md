@@ -1,6 +1,6 @@
 # Phase 8 — Persona, Memory, Threads and Scheduling
 
-**Status:** In progress — storage foundation, chat history, explicit memory, automatic extraction, conflict resolution, retrieval, session summaries, soul rules, permissions and prompt context assembly landed; profile editor, export, threads and scheduling pending
+**Status:** In progress — storage foundation, chat history, explicit memory, automatic extraction, conflict resolution, retrieval, session summaries, soul rules, permissions, prompt context assembly and the user profile editor landed; export, threads and scheduling pending
 **Depends on:** Phase 7
 **Outcome:** A persistent, local-only personal assistant: named persona, chat history, main and side threads, long-term memory, and scheduled reminders and tasks.
 
@@ -47,7 +47,7 @@
 - [x] Build the memory manager grouped by category with search, pin, delete and a confirmed delete-all.
 - [x] Add in-place editing of an existing memory (same redaction and length rules as new memories; rejected edits keep the old text).
 - [x] Build the assistant identity editor with live preview and a Soul rules list backed by local storage.
-- [ ] Build a separate user profile editor.
+- [x] Build a separate user profile editor (Settings > Memory opens a dedicated screen for preferred name, city, languages and a short about note; saves keep the latest assistant identity and the prompt receives a user profile block).
 - [x] Route explicit "remember" notes automatically: rules about the assistant itself go to the Soul store and facts about the user go to memory, each with its own confirmation reply.
 - [x] Add a Settings > Permissions screen with live status and one-tap in-app request or exact system page for screen control, microphone, notifications and display over other apps.
 - [x] Implement memory delete-all with confirmation and verified removal.

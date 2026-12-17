@@ -12,7 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -45,12 +47,14 @@ import com.quraeshi.sarathi.core.designsystem.theme.SarathiTheme
 @Composable
 fun MemoryRoute(
     onBack: () -> Unit,
+    onOpenProfile: () -> Unit,
     viewModel: MemoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     MemoryScreen(
         state = state,
         onBack = onBack,
+        onOpenProfile = onOpenProfile,
         onQueryChange = viewModel::onQueryChange,
         onTogglePin = viewModel::togglePin,
         onDelete = viewModel::delete,
@@ -74,6 +78,7 @@ fun MemoryRoute(
 fun MemoryScreen(
     state: MemoryUiState,
     onBack: () -> Unit,
+    onOpenProfile: () -> Unit,
     onQueryChange: (String) -> Unit,
     onTogglePin: (MemoryItem) -> Unit,
     onDelete: (MemoryItem) -> Unit,
@@ -117,6 +122,7 @@ fun MemoryScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
         ) {
+            UserProfileCard(onClick = onOpenProfile)
             AutoMemoryCard(
                 enabled = state.automaticMemory,
                 onChange = onAutomaticMemoryChange,
@@ -176,6 +182,53 @@ fun MemoryScreen(
                 }
             },
         )
+    }
+}
+
+/** Opens the separate editor for the user's own name, city, languages and note. */
+@Composable
+private fun UserProfileCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = SarathiDimens.SpacingMd, vertical = SarathiDimens.SpacingXs),
+            horizontalArrangement = Arrangement.spacedBy(SarathiDimens.SpacingMd),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Person,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.memory_profile_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.memory_profile_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -448,6 +501,7 @@ internal fun MemoryScreenPreview() {
                         ),
                 ),
             onBack = {},
+            onOpenProfile = {},
             onQueryChange = {},
             onTogglePin = {},
             onDelete = {},

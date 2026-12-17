@@ -29,6 +29,9 @@ data class AssistantProfile(
     val tone: AssistantTone = AssistantTone.FRIENDLY,
     val customInstructions: String = "",
     val userPreferredName: String = "",
+    val userCity: String = "",
+    val userLanguages: String = "",
+    val userAbout: String = "",
 ) {
     /** Name used in prompts and UI after trimming and applying the fallback. */
     val resolvedAssistantName: String
@@ -36,6 +39,11 @@ data class AssistantProfile(
 
     companion object {
         const val DEFAULT_ASSISTANT_NAME = "Sarathi"
+
+        /** Profile fields are short context, not an essay; the editor and store share these limits. */
+        const val MAX_USER_CITY_CHARS = 60
+        const val MAX_USER_LANGUAGES_CHARS = 120
+        const val MAX_USER_ABOUT_CHARS = 300
 
         val Default = AssistantProfile()
     }

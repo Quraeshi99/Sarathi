@@ -40,6 +40,7 @@ class MemoryScreenTest {
                 MemoryScreen(
                     state = MemoryUiState(items = listOf(coffee), automaticMemory = true),
                     onBack = {},
+                    onOpenProfile = {},
                     onQueryChange = {},
                     onTogglePin = {},
                     onDelete = {},
@@ -71,6 +72,7 @@ class MemoryScreenTest {
                 MemoryScreen(
                     state = MemoryUiState(items = listOf(coffee)),
                     onBack = {},
+                    onOpenProfile = {},
                     onQueryChange = {},
                     onTogglePin = {},
                     onDelete = { item -> deletedId = item.id },
@@ -111,6 +113,7 @@ class MemoryScreenTest {
                             automaticMemory = false,
                         ),
                     onBack = {},
+                    onOpenProfile = {},
                     onQueryChange = {},
                     onTogglePin = {},
                     onDelete = {},

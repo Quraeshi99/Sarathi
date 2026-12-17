@@ -105,6 +105,17 @@
     <string name="permissions_overlay_body">Lets the live control bubble appear while another app is open.</string>
     <string name="permissions_note">Android does not let an app switch a permission off on its own. Each button opens the exact system page, so you never have to hunt through Settings.</string>
     <string name="memory_title">Memory</string>
+    <string name="memory_profile_title">Your profile</string>
+    <string name="memory_profile_body">Name, city, languages and a short note used to personalize replies.</string>
+    <string name="user_profile_title">Your profile</string>
+    <string name="user_profile_intro">Saved only on this phone. Sarathi uses it to address you and tailor replies.</string>
+    <string name="user_profile_name">Your name</string>
+    <string name="user_profile_city">City</string>
+    <string name="user_profile_languages">Languages</string>
+    <string name="user_profile_about">About you</string>
+    <string name="user_profile_save">Save profile</string>
+    <string name="user_profile_saved">Profile saved.</string>
+    <string name="user_profile_failed">Could not save your profile.</string>
     <string name="memory_edit">Edit</string>
     <string name="memory_edit_title">Edit memory</string>
     <string name="memory_edit_save">Save</string>

@@ -59,6 +59,7 @@ import com.quraeshi.sarathi.feature.settings.ScreenDebugRoute
 import com.quraeshi.sarathi.feature.settings.SettingsPlaceholderScreen
 import com.quraeshi.sarathi.feature.settings.SettingsScreen
 import com.quraeshi.sarathi.feature.settings.SettingsSection
+import com.quraeshi.sarathi.feature.settings.UserProfileRoute
 import com.quraeshi.sarathi.service.accessibility.AccessibilitySettings
 
 /** Root navigation shell for the application. */
@@ -187,7 +188,14 @@ private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     }
 
     composable(Routes.MEMORY) {
-        MemoryRoute(onBack = { navController.popBackStack() })
+        MemoryRoute(
+            onBack = { navController.popBackStack() },
+            onOpenProfile = { navController.navigate(Routes.USER_PROFILE) },
+        )
+    }
+
+    composable(Routes.USER_PROFILE) {
+        UserProfileRoute(onBack = { navController.popBackStack() })
     }
 
     composable(Routes.PERMISSIONS) {
@@ -305,6 +313,7 @@ private object Routes {
     const val SCREEN_DEBUG = "settings/screen-debug"
     const val APPEARANCE = "settings/appearance"
     const val MEMORY = "settings/memory"
+    const val USER_PROFILE = "settings/user-profile"
     const val PERMISSIONS = "settings/permissions"
     const val SECTION_ARGUMENT = "section"
     const val SETTINGS_SECTION = "settings/section/{$SECTION_ARGUMENT}"

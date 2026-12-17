@@ -29,6 +29,54 @@ class ContextAssemblerTest {
     }
 
     @Test
+    fun `user profile fields reach the prompt`() {
+        val prompt =
+            ContextAssembler
+                .assemble(
+                    ContextRequest(
+                        persona =
+                            AssistantProfile(
+                                userPreferredName = "Alex",
+                                userCity = "Pune",
+                                userLanguages = "Hindi, English",
+                                userAbout = "Works night shifts.",
+                            ),
+                    ),
+                ).systemPrompt
+
+        assertTrue(prompt.contains("User profile:"), prompt)
+        assertTrue(prompt.contains("Lives in: Pune"), prompt)
+        assertTrue(prompt.contains("Languages: Hindi, English"), prompt)
+        assertTrue(prompt.contains("About: Works night shifts."), prompt)
+    }
+
+    @Test
+    fun `a blank user profile adds no lines`() {
+        val prompt =
+            ContextAssembler
+                .assemble(ContextRequest(persona = AssistantProfile(userCity = " ", userAbout = " ")))
+                .systemPrompt
+
+        assertFalse(prompt.contains("User profile:"), prompt)
+        assertFalse(prompt.contains("Lives in:"), prompt)
+        assertFalse(prompt.contains("About:"), prompt)
+    }
+
+    @Test
+    fun `a long user profile field is bounded`() {
+        val prompt =
+            ContextAssembler
+                .assemble(
+                    ContextRequest(
+                        persona = AssistantProfile(userAbout = "a".repeat(ContextAssembler.MAX_USER_ABOUT_CHARS + 50)),
+                    ),
+                ).systemPrompt
+
+        assertTrue(prompt.contains("a".repeat(ContextAssembler.MAX_USER_ABOUT_CHARS)), prompt)
+        assertFalse(prompt.contains("a".repeat(ContextAssembler.MAX_USER_ABOUT_CHARS + 1)), prompt)
+    }
+
+    @Test
     fun `a cleared assistant name falls back to the default`() {
         val prompt =
             ContextAssembler

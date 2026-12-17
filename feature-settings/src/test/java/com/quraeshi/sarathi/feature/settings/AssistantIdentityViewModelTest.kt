@@ -1,9 +1,19 @@
 package com.quraeshi.sarathi.feature.settings
 
+import com.quraeshi.sarathi.core.data.db.MemoryCategory
+import com.quraeshi.sarathi.core.data.db.SessionOutcome
+import com.quraeshi.sarathi.core.data.repository.ConversationRepository
+import com.quraeshi.sarathi.core.data.repository.ConversationSummary
+import com.quraeshi.sarathi.core.data.repository.MemoryItem
+import com.quraeshi.sarathi.core.data.repository.MemoryRepository
+import com.quraeshi.sarathi.core.data.repository.PersonaRepository
+import com.quraeshi.sarathi.core.data.repository.RememberResult
 import com.quraeshi.sarathi.core.data.repository.SettingsRepository
 import com.quraeshi.sarathi.core.data.repository.SoulNote
 import com.quraeshi.sarathi.core.data.repository.SoulRepository
 import com.quraeshi.sarathi.core.data.repository.SoulResult
+import com.quraeshi.sarathi.core.data.repository.StoredMessage
+import com.quraeshi.sarathi.core.data.repository.StoredStep
 import com.quraeshi.sarathi.core.model.domain.AvatarChoice
 import com.quraeshi.sarathi.core.model.domain.RoutingMode
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
@@ -18,6 +28,9 @@ import com.quraeshi.sarathi.core.model.settings.UserSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -34,6 +47,17 @@ class AssistantIdentityViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private lateinit var repository: FakeSettingsRepository
     private val soulRepository = FakeSoulRepository()
+    private val memoryRepository = FakeMemoryRepository()
+    private val conversationRepository = FakeConversationRepository()
+
+    private fun viewModel(): AssistantIdentityViewModel =
+        AssistantIdentityViewModel(
+            settingsRepository = repository,
+            personaRepository = FakePersonaRepository(repository),
+            soulRepository = soulRepository,
+            memoryRepository = memoryRepository,
+            conversationRepository = conversationRepository,
+        )
 
     @BeforeEach
     fun setUp() {
@@ -59,7 +83,7 @@ class AssistantIdentityViewModelTest {
 
     @Test
     fun `stored profile is loaded into state`() {
-        val viewModel = AssistantIdentityViewModel(repository, soulRepository)
+        val viewModel = viewModel()
 
         assertFalse(viewModel.uiState.value.loading)
         assertEquals("Nova", viewModel.uiState.value.profile.assistantName)
@@ -69,7 +93,7 @@ class AssistantIdentityViewModelTest {
     @Test
     fun `edits are kept in state until saved`() =
         runTest {
-            val viewModel = AssistantIdentityViewModel(repository, soulRepository)
+            val viewModel = viewModel()
 
             viewModel.onAssistantNameChange("Saathi")
             viewModel.onRoleSelected(AssistantRole.COMPANION)
@@ -93,7 +117,7 @@ class AssistantIdentityViewModelTest {
     @Test
     fun `custom instructions and preferred name persist on save`() =
         runTest {
-            val viewModel = AssistantIdentityViewModel(repository, soulRepository)
+            val viewModel = viewModel()
 
             viewModel.onUserPreferredNameChange("Sam")
             viewModel.onCustomInstructionsChange("Always answer briefly")
@@ -107,10 +131,38 @@ class AssistantIdentityViewModelTest {
         }
 
     @Test
+    fun `persona and soul rules appear in the context preview`() =
+        runTest {
+            soulRepository.add("Always reply in Hindi")
+            memoryRepository.remember("Likes filter coffee", MemoryCategory.PREFERENCE)
+            val viewModel = viewModel()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.contextPreview.contains("You are Nova, a coach."), state.contextPreview)
+            assertTrue(state.contextPreview.contains("Always reply in Hindi"), state.contextPreview)
+            assertTrue(state.contextPreview.contains("Likes filter coffee"), state.contextPreview)
+            assertTrue(state.contextTokens > 0)
+        }
+
+    @Test
+    fun `an unsaved edit is reflected in the preview`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.onAssistantNameChange("Saathi")
+
+            assertTrue(
+                viewModel.uiState.value.contextPreview
+                    .contains("You are Saathi,"),
+                viewModel.uiState.value.contextPreview,
+            )
+        }
+
+    @Test
     fun `soul rules are listed and can be deleted`() =
         runTest {
             soulRepository.add("Always reply in Hindi")
-            val viewModel = AssistantIdentityViewModel(repository, soulRepository)
+            val viewModel = viewModel()
 
             val listed = viewModel.uiState.value.soulNotes
             assertEquals(listOf("Always reply in Hindi"), listed.map { note -> note.text })
@@ -123,6 +175,87 @@ class AssistantIdentityViewModelTest {
             )
             assertEquals(listOf(listed.single().id), soulRepository.forgotten)
         }
+}
+
+private class FakePersonaRepository(
+    private val settings: FakeSettingsRepository,
+) : PersonaRepository {
+    override fun observePersona(): Flow<AssistantProfile> =
+        settings.settings.map { snapshot -> snapshot.assistantProfile }
+
+    override suspend fun persona(): AssistantProfile = observePersona().first()
+}
+
+private class FakeMemoryRepository : MemoryRepository {
+    private val rows = MutableStateFlow<List<MemoryItem>>(emptyList())
+    private var nextId = 1L
+
+    override fun observeMemories(): Flow<List<MemoryItem>> = rows
+
+    override fun search(query: String): Flow<List<MemoryItem>> = rows
+
+    override suspend fun remember(
+        text: String,
+        category: MemoryCategory,
+        sourceSessionId: Long?,
+        expiresAt: Long?,
+    ): RememberResult {
+        val item =
+            MemoryItem(
+                id = nextId++,
+                category = category,
+                text = text,
+                pinned = false,
+                createdAt = nextId,
+                expiresAt = expiresAt,
+                sourceSessionId = sourceSessionId,
+            )
+        rows.update { current -> listOf(item) + current }
+        return RememberResult.Stored(item = item, redacted = false)
+    }
+
+    override suspend fun setPinned(
+        id: Long,
+        pinned: Boolean,
+    ) = Unit
+
+    override suspend fun forget(id: Long) = Unit
+
+    override suspend fun forgetAll() = Unit
+
+    override suspend fun count(): Int = rows.value.size
+}
+
+private class FakeConversationRepository : ConversationRepository {
+    override fun observeMessages(sessionId: Long): Flow<List<StoredMessage>> = flowOf(emptyList())
+
+    override fun observeConversations(limit: Int): Flow<List<ConversationSummary>> = flowOf(emptyList())
+
+    override suspend fun latestSessionId(): Long? = null
+
+    override suspend fun startSession(): Long = 1
+
+    override suspend fun appendUserMessage(
+        sessionId: Long,
+        text: String,
+    ) = Unit
+
+    override suspend fun appendAssistantMessage(
+        sessionId: Long,
+        text: String,
+    ) = Unit
+
+    override suspend fun appendStep(
+        sessionId: Long,
+        step: StoredStep,
+    ) = Unit
+
+    override suspend fun finishSession(
+        sessionId: Long,
+        outcome: SessionOutcome,
+    ) = Unit
+
+    override suspend fun deleteSession(sessionId: Long) = Unit
 }
 
 private class FakeSoulRepository : SoulRepository {

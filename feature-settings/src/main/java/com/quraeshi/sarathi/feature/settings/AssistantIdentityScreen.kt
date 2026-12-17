@@ -41,6 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -246,7 +248,68 @@ fun AssistantIdentityScreen(
                     Text(stringResource(R.string.settings_identity_save))
                 }
             }
+            Spacer(Modifier.height(SarathiDimens.SpacingMd))
+            ContextPreviewCard(state)
             Spacer(Modifier.height(SarathiDimens.SpacingLg))
+        }
+    }
+}
+
+/**
+ * Shows the prompt the model will receive, so a soul rule can be checked as soon as it is added.
+ * It is built locally from the same assembler the provider call will use.
+ */
+@Composable
+private fun ContextPreviewCard(state: AssistantIdentityUiState) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(
+            modifier = Modifier.padding(SarathiDimens.SpacingMd),
+            verticalArrangement = Arrangement.spacedBy(SarathiDimens.SpacingXs),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_identity_context_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.settings_identity_context_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (state.contextPreview.isBlank()) {
+                Text(
+                    text = stringResource(R.string.settings_identity_context_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Text(
+                    text = state.contextPreview,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 12,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text =
+                        stringResource(
+                            R.string.settings_identity_context_tokens,
+                            state.contextTokens,
+                            state.contextBudget,
+                        ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (state.contextTrimmed > 0) {
+                    Text(
+                        text = stringResource(R.string.settings_identity_context_trimmed, state.contextTrimmed),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

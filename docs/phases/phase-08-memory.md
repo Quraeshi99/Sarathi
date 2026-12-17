@@ -1,6 +1,6 @@
 # Phase 8 — Persona, Memory, Threads and Scheduling
 
-**Status:** In progress — storage foundation, chat history and explicit memory landed; persona, automatic extraction, threads and scheduling pending
+**Status:** In progress — storage foundation, chat history, explicit memory, soul rules, permissions and prompt context assembly landed; automatic extraction, session summaries, threads and scheduling pending
 **Depends on:** Phase 7
 **Outcome:** A persistent, local-only personal assistant: named persona, chat history, main and side threads, long-term memory, and scheduled reminders and tasks.
 
@@ -16,22 +16,24 @@
 
 ### Storage foundation
 
-- [ ] Define Room entities for sessions, messages, actions, memory items, and scheduled tasks with indices and foreign keys.
+- [x] Define Room entities for sessions, messages, agent steps, memory items and soul notes with indices and foreign keys.
+- [ ] Define the scheduled tasks entity with its indices and foreign keys (part of the scheduler slice).
 - [x] Add `threadType` (`MAIN` or `SIDE`), title, and summary to sessions.
 - [x] Add category, pinned flag, source session, timestamps, and optional expiry to memory items.
 - [ ] Implement DAOs with paging for session lists, messages, memory lists, and scheduled tasks (the session and memory lists are limited, not paged yet).
 - [x] Implement migrations from version 1 onward and export the schema directory (version 2 adds `memory_items`, version 3 adds `soul_notes`, with JVM migration tests on real SQLite).
 - [x] Implement repository interfaces in `:core-data` and Room implementations with injected dispatchers.
-- [ ] Add unit tests for CRUD, ordering, paging boundaries, cascade delete, and migration.
+- [x] Add unit tests for CRUD, ordering, cascade delete and migration (conversation, memory, soul and both migrations are covered on the JVM).
+- [ ] Add unit tests for paging boundaries and for the scheduled task store.
 - [x] Verify Room databases and DataStore files are excluded from cloud backup (`android:allowBackup="false"`).
 
 ### Persona and context
 
-- [ ] Wire `AssistantProfile` from Phase 2 into a `PersonaRepository` with default fallback.
-- [ ] Build a prompt context assembler combining assistant persona, user profile, retrieved memory, and recent active-thread messages.
-- [ ] Enforce a fixed context token budget with deterministic truncation order.
-- [ ] Add unit tests proving assistant name, role, tone, custom instructions, and user preferred name reach conversation and action prompts.
-- [ ] Add unit tests proving side-thread messages do not leak into main-thread context.
+- [x] Wire `AssistantProfile` from Phase 2 into a `PersonaRepository` with default fallback.
+- [x] Build a prompt context assembler combining assistant persona, soul rules, pinned memory and recent active-thread messages.
+- [x] Enforce a fixed context token budget with deterministic truncation order.
+- [x] Add unit tests proving assistant name, role, tone, custom instructions, user preferred name and soul rules reach the assembled prompt.
+- [ ] Add unit tests proving side-thread messages do not leak into main-thread context (lands with the thread slice).
 
 ### Memory
 
@@ -42,11 +44,14 @@
 - [ ] Resolve memory conflicts using pinned priority and recency; add tests for update and conflict cases.
 - [ ] Implement retrieval by pinned status, category, recency, and keyword within a token budget.
 - [ ] Add a setting to disable automatic memory while keeping explicit memory available.
-- [ ] Build the memory manager grouped by category with search, edit, pin, and delete (list, search, pin, delete and delete-all are built; in-place edit is not).
-- [ ] Build assistant and user profile screens backed by local storage (the assistant identity editor and a Soul rules list are in place; a separate user profile editor is pending).
+- [x] Build the memory manager grouped by category with search, pin, delete and a confirmed delete-all.
+- [ ] Add in-place editing of an existing memory.
+- [x] Build the assistant identity editor with live preview and a Soul rules list backed by local storage.
+- [ ] Build a separate user profile editor.
 - [x] Route explicit "remember" notes automatically: rules about the assistant itself go to the Soul store and facts about the user go to memory, each with its own confirmation reply.
 - [x] Add a Settings > Permissions screen with live status and one-tap in-app request or exact system page for screen control, microphone, notifications and display over other apps.
-- [ ] Implement delete-all with confirmation and verified removal from all related tables.
+- [x] Implement memory delete-all with confirmation and verified removal.
+- [ ] Verify delete-all removes related rows from every table that references memory or conversations (cascade is covered for conversations; a cross-table audit test is pending).
 - [ ] Implement export of memory and chat history to a user-chosen file after explicit confirmation.
 - [ ] Add unit and UI tests for extraction, retrieval ranking, redaction, deletion, and export (the intent parser and the redactor have JVM tests; the memory screen, ranking and export do not yet).
 

@@ -82,6 +82,11 @@
     <string name="settings_identity_soul_rules_hint">What Sarathi is told about itself. Say "remember you are ..." in the chat and it lands here.</string>
     <string name="settings_identity_soul_rules_empty">No rules yet.</string>
     <string name="settings_identity_soul_delete">Delete rule</string>
+    <string name="settings_identity_context_title">What Sarathi sends with every message</string>
+    <string name="settings_identity_context_hint">Persona, soul rules, pinned memory and recent messages, trimmed to a fixed budget. This is built on the phone.</string>
+    <string name="settings_identity_context_empty">Nothing to send yet. Add a soul rule or send a message.</string>
+    <string name="settings_identity_context_tokens">%1$d of %2$d tokens</string>
+    <string name="settings_identity_context_trimmed">%1$d items were trimmed to fit the budget.</string>
     <string name="settings_section_permissions">Permissions</string>
     <string name="settings_section_permissions_description">Turn screen control, microphone, notifications and overlay on or off in one place.</string>
     <string name="permissions_title">Permissions</string>

@@ -81,6 +81,11 @@
     <string name="settings_identity_soul_rules_hint">Sarathi को अपने बारे में जो बताया जाता है। चैट में "remember you are ..." कहें, वह यहां आ जाएगा।</string>
     <string name="settings_identity_soul_rules_empty">अभी कोई नियम नहीं।</string>
     <string name="settings_identity_soul_delete">नियम हटाएं</string>
+    <string name="settings_identity_context_title">हर संदेश के साथ Sarathi क्या भेजता है</string>
+    <string name="settings_identity_context_hint">पहचान, सोल के नियम, पिन की गई मेमोरी और हाल की बातें, तय सीमा में काटकर। यह सब फोन पर ही बनता है।</string>
+    <string name="settings_identity_context_empty">अभी भेजने के लिए कुछ नहीं। एक सोल नियम जोड़ें या संदेश भेजें।</string>
+    <string name="settings_identity_context_tokens">%1$d में से %2$d टोकन</string>
+    <string name="settings_identity_context_trimmed">सीमा में फिट करने के लिए %1$d चीजें काटी गईं।</string>
     <string name="settings_section_permissions">अनुमतियां</string>
     <string name="settings_section_permissions_description">स्क्रीन नियंत्रण, माइक, नोटिफिकेशन और ओवरले एक ही जगह से चालू या बंद करें।</string>
     <string name="permissions_title">अनुमतियां</string>

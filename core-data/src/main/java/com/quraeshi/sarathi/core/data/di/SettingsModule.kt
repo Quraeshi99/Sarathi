@@ -7,7 +7,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.quraeshi.sarathi.core.data.repository.DataStorePersonaRepository
 import com.quraeshi.sarathi.core.data.repository.DataStoreSettingsRepository
+import com.quraeshi.sarathi.core.data.repository.PersonaRepository
 import com.quraeshi.sarathi.core.data.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
@@ -41,4 +43,8 @@ abstract class SettingsBindingModule {
     @Binds
     @Singleton
     abstract fun bindSettingsRepository(implementation: DataStoreSettingsRepository): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPersonaRepository(implementation: DataStorePersonaRepository): PersonaRepository
 }

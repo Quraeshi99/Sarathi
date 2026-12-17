@@ -38,6 +38,7 @@ The provider's own privacy policy governs how it handles that data. Users choose
 - **Screen capture:** starts only after the system consent dialog, with a persistent notification, and stops when the task or session ends.
 - **Display over other apps:** shows the floating assistant and stop control.
 - **Notifications:** shows the foreground session notification on Android 13 and later.
+- **Biometric:** unlocks the local credential vault with a fingerprint, face, or the device screen lock; no biometric data is stored by Sarathi.
 - **Internet:** communicates with the provider chosen by the user.
 
 Full details are in `docs/POLICY_NOTES.md`.
@@ -54,6 +55,8 @@ Full details are in `docs/POLICY_NOTES.md`.
 - No data is retained by the developer because none is received.
 
 ## 5. Platform limitations
+
+The credential vault is stored in the app's no-backup encrypted directory and is protected by a biometric or device-credential prompt plus local retry limits; screenshots are blocked on the vault screen. Anyone who knows the device unlock code can open the vault, and the vault does not protect against a rooted or compromised device.
 
 Android prevents capture of protected screens (for example banking and payment apps) and blocks accessibility on some password fields and system dialogs. Sarathi stops and informs the user when it encounters a protected screen. It does not attempt to bypass these restrictions.
 

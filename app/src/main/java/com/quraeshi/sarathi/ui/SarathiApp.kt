@@ -54,14 +54,17 @@ import com.quraeshi.sarathi.feature.settings.AboutScreen
 import com.quraeshi.sarathi.feature.settings.AppearanceRoute
 import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
 import com.quraeshi.sarathi.feature.settings.MemoryRoute
+import com.quraeshi.sarathi.feature.settings.ModelsRoute
 import com.quraeshi.sarathi.feature.settings.PermissionsRoute
 import com.quraeshi.sarathi.feature.settings.PrivacyRoute
+import com.quraeshi.sarathi.feature.settings.ProvidersRoute
 import com.quraeshi.sarathi.feature.settings.ScheduledRoute
 import com.quraeshi.sarathi.feature.settings.ScreenDebugRoute
 import com.quraeshi.sarathi.feature.settings.SettingsPlaceholderScreen
 import com.quraeshi.sarathi.feature.settings.SettingsScreen
 import com.quraeshi.sarathi.feature.settings.SettingsSection
 import com.quraeshi.sarathi.feature.settings.UserProfileRoute
+import com.quraeshi.sarathi.feature.settings.VaultRoute
 import com.quraeshi.sarathi.service.accessibility.AccessibilitySettings
 
 /** Root navigation shell for the application. */
@@ -177,6 +180,12 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
                     SettingsSection.SCHEDULED -> navController.navigate(Routes.SCHEDULED)
 
                     SettingsSection.PRIVACY -> navController.navigate(Routes.PRIVACY)
+
+                    SettingsSection.PROVIDERS -> navController.navigate(Routes.PROVIDERS)
+
+                    SettingsSection.MODELS -> navController.navigate(Routes.MODELS)
+
+                    SettingsSection.VAULT -> navController.navigate(Routes.VAULT)
                     else -> navController.navigate(Routes.settingsSection(section.name))
                 }
             },
@@ -218,6 +227,18 @@ private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
 
     composable(Routes.PRIVACY) {
         PrivacyRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.PROVIDERS) {
+        ProvidersRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.MODELS) {
+        ModelsRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.VAULT) {
+        VaultRoute(onBack = { navController.popBackStack() })
     }
 
     composable(Routes.ABOUT) {
@@ -327,6 +348,9 @@ private object Routes {
     const val SCREEN_DEBUG = "settings/screen-debug"
     const val SCHEDULED = "settings/scheduled"
     const val PRIVACY = "settings/privacy"
+    const val PROVIDERS = "settings/providers"
+    const val MODELS = "settings/models"
+    const val VAULT = "settings/vault"
     const val APPEARANCE = "settings/appearance"
     const val MEMORY = "settings/memory"
     const val USER_PROFILE = "settings/user-profile"

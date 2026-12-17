@@ -218,7 +218,8 @@ class RoomScheduledTaskRepository
                 val existing =
                     dao.all()
                 if (existing.any { task ->
-                        task.status == TaskStatus.ACTIVE.name && task.triggerAt == triggerAt &&
+                        task.status == TaskStatus.ACTIVE.name &&
+                            task.triggerAt == triggerAt &&
                             task.title.equals(cleaned, ignoreCase = true)
                     }
                 ) {

@@ -42,6 +42,15 @@ Out of scope:
 
 The app has no backend, so there is no server-side attack surface owned by the project.
 
+### Credential vault threat model and limitations
+
+- Vault files and API keys are encrypted with AES-256-GCM keys held in Android Keystore under versioned aliases and written only to the app's no-backup directory with atomic replacement.
+- Unlocking the vault requires biometric or device-credential authentication; repeated app-level failures trigger a local cool-down, and system lockout errors are mirrored into that cool-down.
+- The vault screen sets `FLAG_SECURE`, and vault data is outside Room, DataStore, exports, prompts, memory, and transcripts.
+- Protected against: casual device inspection, backup extraction, screenshot capture on the vault screen, and accidental exposure through provider requests or logs.
+- Not protected against: a rooted or compromised device, a knowledgeable user who can unlock the phone, or a malicious accessibility service with equal or higher privilege. Secrets are still decrypted in process memory while a fill runs, so memory-dump attacks are out of scope.
+- The brokered fill model refuses unattended runs, untrusted prompt contexts, target mismatches, and fills without user approval or a limited session grant; wiring into the accessibility executor is tracked in Phase 9.
+
 ## 4. Safety guard requirements
 
 The following are security-relevant and must have tests:

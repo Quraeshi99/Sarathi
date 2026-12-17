@@ -184,7 +184,8 @@ Adapters: Gemini Live, OpenAI Realtime, OpenRouter, OpenAI-compatible custom end
 
 ### 5.12 Credential vault
 
-- `CredentialVault` interface in `core-model`; implementation in `core-data` uses Android Keystore-backed AES-GCM storage separate from Room memory and DataStore settings.
+- Implemented now: `CredentialEntry`, `CredentialPolicy`, `CredentialBroker`, `CredentialFillRequestCodec`, and `VaultLockoutPolicy` in `core-model`; `EncryptedCredentialVault` in `core-data` stores one encrypted `vault.dat` under `noBackupFilesDir/secrets` with atomic writes and fail-closed corruption handling; Settings > Credential vault uses `BiometricPrompt` (biometric or device credential) with local failure limits, `FLAG_SECURE`, and add/edit/delete/lock/clear-all. The accessibility executor does not yet call the broker.
+- Design target: `CredentialVault` interface in `core-model`; implementation in `core-data` uses Android Keystore-backed AES-GCM storage separate from Room memory and DataStore settings.
 - Entry metadata: id, label, username or identifier, package name, website domain or origin, notes, timestamps. Secret field is stored encrypted and never exposed to UI state or logs.
 - `VaultGate` requires biometric or device credential authentication before secret retrieval or vault editing; the vault screen sets `FLAG_SECURE`.
 - The planner can emit only a `use_credential` intent with entry id, target package or domain, and field role. The safety guard verifies target binding and user approval, then the executor asks the vault to fill the focused field without returning the secret to the caller.

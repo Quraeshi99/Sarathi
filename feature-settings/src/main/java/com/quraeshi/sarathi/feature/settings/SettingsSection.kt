@@ -50,6 +50,11 @@ enum class SettingsSection(
         descriptionRes = R.string.settings_section_models_description,
         icon = Icons.Filled.Star,
     ),
+    VAULT(
+        titleRes = R.string.settings_section_vault,
+        descriptionRes = R.string.settings_section_vault_description,
+        icon = Icons.Filled.Lock,
+    ),
     AVATAR(
         titleRes = R.string.settings_section_avatar,
         descriptionRes = R.string.settings_section_avatar_description,

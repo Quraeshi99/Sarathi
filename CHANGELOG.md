@@ -8,6 +8,7 @@ The format follows Keep a Changelog and the project uses semantic versioning.
 
 ### Added
 
+- Memory editing: any saved memory can be edited in place from Settings > Memory; edits pass through the same redaction and length rules, rejected or secret-only edits keep the old text with an inline reason, and a failed write keeps the draft open. `281` JVM unit tests.
 - Session summaries: finishing a conversation writes a bounded local summary of the user's distinct requests (maximum `180` characters, three requests listed, extras counted) onto the session row; the summarizer is an interface so a provider-written summary can replace it later and fall back to this local one. `273` JVM unit tests.
 - Transcript redaction: every user and assistant message passes through a shared secret masker before it is stored, so passwords, OTPs, API keys, tokens and card numbers never reach the conversation table or the conversation title; short replies and long messages are kept intact because the memory length and rejection rules do not apply to chat. `263` JVM unit tests.
 - Context assembly: `PersonaRepository` exposes the assistant profile with the default fallback, and `ContextAssembler` builds each prompt from the persona, soul rules, pinned memory, recent conversation turns and remaining memory inside a fixed `1200`-token budget with deterministic truncation, reporting what was left out. Settings > Soul shows a live preview of the exact prompt and its token count. `254` JVM unit tests.

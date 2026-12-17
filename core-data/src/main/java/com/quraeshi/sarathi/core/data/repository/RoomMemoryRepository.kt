@@ -62,6 +62,22 @@ class RoomMemoryRepository
             )
         }
 
+        override suspend fun edit(
+            id: Long,
+            text: String,
+        ): MemoryEditResult {
+            val redaction = redactor.redact(text)
+            if (redaction.status == RedactionStatus.REJECTED) {
+                return MemoryEditResult.Rejected
+            }
+            val changed = withContext(io) { dao.updateContent(id, redaction.text) }
+            return if (changed > 0) {
+                MemoryEditResult.Updated(redacted = redaction.status == RedactionStatus.REDACTED)
+            } else {
+                MemoryEditResult.NotFound
+            }
+        }
+
         override suspend fun setPinned(
             id: Long,
             pinned: Boolean,

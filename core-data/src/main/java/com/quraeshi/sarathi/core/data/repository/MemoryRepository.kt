@@ -26,6 +26,20 @@ sealed interface RememberResult {
     data object Rejected : RememberResult
 }
 
+/** Outcome of editing an existing memory in place. */
+sealed interface MemoryEditResult {
+    /** The new text was stored, possibly with secret-looking parts masked. */
+    data class Updated(
+        val redacted: Boolean,
+    ) : MemoryEditResult
+
+    /** Nothing usable was left after masking, so the old text was kept. */
+    data object Rejected : MemoryEditResult
+
+    /** No memory with that id exists any more. */
+    data object NotFound : MemoryEditResult
+}
+
 /**
  * Durable facts about the user, kept on this phone only.
  *
@@ -38,6 +52,12 @@ interface MemoryRepository {
 
     /** Case-insensitive text search over stored memories. */
     fun search(query: String): Flow<List<MemoryItem>>
+
+    /** Replaces the text of one existing memory after the same cleaning as [remember]. */
+    suspend fun edit(
+        id: Long,
+        text: String,
+    ): MemoryEditResult
 
     /** Cleans and stores one memory, rejecting text that is empty or entirely sensitive. */
     suspend fun remember(

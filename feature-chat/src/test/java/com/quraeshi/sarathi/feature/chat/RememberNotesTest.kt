@@ -1,6 +1,7 @@
 package com.quraeshi.sarathi.feature.chat
 
 import com.quraeshi.sarathi.core.data.db.MemoryCategory
+import com.quraeshi.sarathi.core.data.repository.MemoryEditResult
 import com.quraeshi.sarathi.core.data.repository.MemoryItem
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import com.quraeshi.sarathi.core.data.repository.RememberIntentParser
@@ -153,6 +154,11 @@ class RememberNotesTest {
                 )
             }
         }
+
+        override suspend fun edit(
+            id: Long,
+            text: String,
+        ): MemoryEditResult = MemoryEditResult.NotFound
 
         override suspend fun setPinned(
             id: Long,

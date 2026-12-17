@@ -4,6 +4,7 @@ import com.quraeshi.sarathi.core.data.db.MemoryCategory
 import com.quraeshi.sarathi.core.data.db.SessionOutcome
 import com.quraeshi.sarathi.core.data.repository.ConversationRepository
 import com.quraeshi.sarathi.core.data.repository.ConversationSummary
+import com.quraeshi.sarathi.core.data.repository.MemoryEditResult
 import com.quraeshi.sarathi.core.data.repository.MemoryItem
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import com.quraeshi.sarathi.core.data.repository.PersonaRepository
@@ -215,6 +216,11 @@ private class FakeMemoryRepository : MemoryRepository {
         rows.update { current -> listOf(item) + current }
         return RememberResult.Stored(item = item, redacted = false)
     }
+
+    override suspend fun edit(
+        id: Long,
+        text: String,
+    ): MemoryEditResult = MemoryEditResult.NotFound
 
     override suspend fun setPinned(
         id: Long,

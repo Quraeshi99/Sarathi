@@ -45,7 +45,7 @@
 - [ ] Implement retrieval by pinned status, category, recency, and keyword within a token budget.
 - [ ] Add a setting to disable automatic memory while keeping explicit memory available.
 - [x] Build the memory manager grouped by category with search, pin, delete and a confirmed delete-all.
-- [ ] Add in-place editing of an existing memory.
+- [x] Add in-place editing of an existing memory (same redaction and length rules as new memories; rejected edits keep the old text).
 - [x] Build the assistant identity editor with live preview and a Soul rules list backed by local storage.
 - [ ] Build a separate user profile editor.
 - [x] Route explicit "remember" notes automatically: rules about the assistant itself go to the Soul store and facts about the user go to memory, each with its own confirmation reply.

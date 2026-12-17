@@ -2,6 +2,7 @@ package com.quraeshi.sarathi.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.quraeshi.sarathi.core.data.repository.MemoryEditResult
 import com.quraeshi.sarathi.core.data.repository.MemoryItem
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,6 +25,10 @@ data class MemoryUiState(
     val query: String = "",
     val items: List<MemoryItem> = emptyList(),
     val confirmDeleteAll: Boolean = false,
+    val editing: MemoryItem? = null,
+    val editText: String = "",
+    val editRejected: Boolean = false,
+    val editFailed: Boolean = false,
 )
 
 /**
@@ -41,6 +47,7 @@ class MemoryViewModel
     ) : ViewModel() {
         private val query = MutableStateFlow("")
         private val confirmDeleteAll = MutableStateFlow(false)
+        private val edit = MutableStateFlow<EditState?>(null)
 
         private val results =
             query.flatMapLatest { text ->
@@ -48,8 +55,16 @@ class MemoryViewModel
             }
 
         val state: StateFlow<MemoryUiState> =
-            combine(query, results, confirmDeleteAll) { text, items, confirm ->
-                MemoryUiState(query = text, items = items, confirmDeleteAll = confirm)
+            combine(query, results, confirmDeleteAll, edit) { text, items, confirm, editing ->
+                MemoryUiState(
+                    query = text,
+                    items = items,
+                    confirmDeleteAll = confirm,
+                    editing = editing?.item,
+                    editText = editing?.text.orEmpty(),
+                    editRejected = editing?.rejected == true,
+                    editFailed = editing?.failed == true,
+                )
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS),
@@ -80,4 +95,38 @@ class MemoryViewModel
             confirmDeleteAll.value = false
             viewModelScope.launch { memories.forgetAll() }
         }
+
+        /** Opens the editor with the current text of [item]. */
+        fun onEditRequested(item: MemoryItem) {
+            edit.value = EditState(item = item, text = item.text)
+        }
+
+        /** Keeps the draft; a previous error clears as soon as the user changes the text. */
+        fun onEditTextChange(value: String) {
+            edit.update { state -> state?.copy(text = value, rejected = false, failed = false) }
+        }
+
+        fun onEditDismissed() {
+            edit.value = null
+        }
+
+        /** Saves the draft through the redacting repository and closes on success. */
+        fun onEditSave() {
+            val current = edit.value ?: return
+            viewModelScope.launch {
+                val result = runCatching { memories.edit(current.item.id, current.text) }.getOrNull()
+                when (result) {
+                    is MemoryEditResult.Updated, MemoryEditResult.NotFound -> edit.value = null
+                    MemoryEditResult.Rejected -> edit.update { state -> state?.copy(rejected = true) }
+                    null -> edit.update { state -> state?.copy(failed = true) }
+                }
+            }
+        }
+
+        private data class EditState(
+            val item: MemoryItem,
+            val text: String,
+            val rejected: Boolean = false,
+            val failed: Boolean = false,
+        )
     }

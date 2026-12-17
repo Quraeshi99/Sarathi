@@ -105,6 +105,12 @@
     <string name="permissions_overlay_body">Lets the live control bubble appear while another app is open.</string>
     <string name="permissions_note">Android does not let an app switch a permission off on its own. Each button opens the exact system page, so you never have to hunt through Settings.</string>
     <string name="memory_title">Memory</string>
+    <string name="memory_edit">Edit</string>
+    <string name="memory_edit_title">Edit memory</string>
+    <string name="memory_edit_save">Save</string>
+    <string name="memory_edit_cancel">Cancel</string>
+    <string name="memory_edit_rejected">Nothing usable is left to save; secret-like parts are removed.</string>
+    <string name="memory_edit_failed">Could not save that change.</string>
     <string name="memory_back">Back</string>
     <string name="memory_search_placeholder">Search memories</string>
     <string name="memory_empty_title">Nothing saved yet</string>

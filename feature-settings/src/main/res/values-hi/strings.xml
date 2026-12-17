@@ -104,6 +104,12 @@
     <string name="permissions_overlay_body">किसी और ऐप के खुले रहते लाइव कंट्रोल बबल दिखाने देता है।</string>
     <string name="permissions_note">Android किसी ऐप को अपने आप अनुमति बंद करने नहीं देता। हर बटन सीधा सही सिस्टम पेज खोलता है, इसलिए सेटिंग्स में भटकना नहीं पड़ेगा।</string>
     <string name="memory_title">मेमोरी</string>
+    <string name="memory_edit">बदलें</string>
+    <string name="memory_edit_title">मेमोरी बदलें</string>
+    <string name="memory_edit_save">सेव करें</string>
+    <string name="memory_edit_cancel">रद्द करें</string>
+    <string name="memory_edit_rejected">सेव करने लायक कुछ नहीं बचा; गुप्त जैसे हिस्से हटा दिए जाते हैं।</string>
+    <string name="memory_edit_failed">वह बदलाव सेव नहीं हो सका।</string>
     <string name="memory_back">वापस</string>
     <string name="memory_search_placeholder">मेमोरी खोजें</string>
     <string name="memory_empty_title">अभी कुछ सेव नहीं है</string>

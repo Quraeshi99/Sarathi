@@ -56,6 +56,10 @@ fun MemoryRoute(
         onDeleteAllRequested = viewModel::onDeleteAllRequested,
         onDeleteAllDismissed = viewModel::onDeleteAllDismissed,
         onDeleteAllConfirmed = viewModel::onDeleteAllConfirmed,
+        onEditRequested = viewModel::onEditRequested,
+        onEditTextChange = viewModel::onEditTextChange,
+        onEditDismissed = viewModel::onEditDismissed,
+        onEditSave = viewModel::onEditSave,
     )
 }
 
@@ -74,6 +78,10 @@ fun MemoryScreen(
     onDeleteAllRequested: () -> Unit,
     onDeleteAllDismissed: () -> Unit,
     onDeleteAllConfirmed: () -> Unit,
+    onEditRequested: (MemoryItem) -> Unit,
+    onEditTextChange: (String) -> Unit,
+    onEditDismissed: () -> Unit,
+    onEditSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -129,10 +137,20 @@ fun MemoryScreen(
                     items = state.items,
                     onTogglePin = onTogglePin,
                     onDelete = onDelete,
+                    onEdit = onEditRequested,
                     modifier = Modifier.weight(1f),
                 )
             }
         }
+    }
+
+    if (state.editing != null) {
+        EditMemoryDialog(
+            state = state,
+            onTextChange = onEditTextChange,
+            onDismiss = onEditDismissed,
+            onSave = onEditSave,
+        )
     }
 
     if (state.confirmDeleteAll) {
@@ -154,11 +172,64 @@ fun MemoryScreen(
     }
 }
 
+/** Edits one memory in place; rejection keeps the dialog open with an explanation. */
+@Composable
+private fun EditMemoryDialog(
+    state: MemoryUiState,
+    onTextChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onSave: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.memory_edit_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(SarathiDimens.SpacingXs)) {
+                OutlinedTextField(
+                    value = state.editText,
+                    onValueChange = onTextChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    isError = state.editRejected || state.editFailed,
+                )
+                if (state.editRejected) {
+                    Text(
+                        text = stringResource(R.string.memory_edit_rejected),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (state.editFailed) {
+                    Text(
+                        text = stringResource(R.string.memory_edit_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onSave,
+                enabled = state.editText.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.memory_edit_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.memory_edit_cancel))
+            }
+        },
+    )
+}
+
 @Composable
 private fun MemoryList(
     items: List<MemoryItem>,
     onTogglePin: (MemoryItem) -> Unit,
     onDelete: (MemoryItem) -> Unit,
+    onEdit: (MemoryItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -184,7 +255,12 @@ private fun MemoryList(
                     )
                 }
                 items(items = entries, key = { item -> item.id }) { item ->
-                    MemoryRow(item = item, onTogglePin = onTogglePin, onDelete = onDelete)
+                    MemoryRow(
+                        item = item,
+                        onTogglePin = onTogglePin,
+                        onDelete = onDelete,
+                        onEdit = onEdit,
+                    )
                 }
             }
         }
@@ -196,6 +272,7 @@ private fun MemoryRow(
     item: MemoryItem,
     onTogglePin: (MemoryItem) -> Unit,
     onDelete: (MemoryItem) -> Unit,
+    onEdit: (MemoryItem) -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -220,6 +297,9 @@ private fun MemoryRow(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
+            TextButton(onClick = { onEdit(item) }) {
+                Text(stringResource(R.string.memory_edit))
+            }
             IconButton(onClick = { onTogglePin(item) }) {
                 Icon(
                     imageVector = Icons.Filled.Star,
@@ -325,6 +405,10 @@ internal fun MemoryScreenPreview() {
             onDeleteAllRequested = {},
             onDeleteAllDismissed = {},
             onDeleteAllConfirmed = {},
+            onEditRequested = {},
+            onEditTextChange = {},
+            onEditDismissed = {},
+            onEditSave = {},
         )
     }
 }

@@ -1,6 +1,7 @@
 package com.quraeshi.sarathi.feature.settings
 
 import com.quraeshi.sarathi.core.data.db.MemoryCategory
+import com.quraeshi.sarathi.core.data.repository.MemoryEditResult
 import com.quraeshi.sarathi.core.data.repository.MemoryItem
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import com.quraeshi.sarathi.core.data.repository.RememberResult
@@ -126,6 +127,97 @@ class MemoryViewModelTest {
             job.cancel()
         }
 
+    @Test
+    fun `editing opens with the current text and saves the new text`() =
+        runTest(dispatcher) {
+            val repository = FakeMemoryRepository(listOf(coffee(), pune()))
+            val viewModel = MemoryViewModel(repository)
+            val job = launch(dispatcher) { viewModel.state.collect {} }
+
+            viewModel.onEditRequested(coffee())
+            assertEquals(
+                1L,
+                viewModel.state.value.editing
+                    ?.id,
+            )
+            assertEquals("I like filter coffee", viewModel.state.value.editText)
+
+            viewModel.onEditTextChange("I like black coffee")
+            viewModel.onEditSave()
+
+            assertTrue(viewModel.state.value.editing == null)
+            assertEquals(listOf(1L to "I like black coffee"), repository.editCalls)
+            assertEquals(
+                listOf("I like black coffee", "Lives in Pune"),
+                viewModel.state.value.items
+                    .map { it.text },
+            )
+            job.cancel()
+        }
+
+    @Test
+    fun `a rejected edit keeps the dialog open and explains why`() =
+        runTest(dispatcher) {
+            val repository = FakeMemoryRepository(listOf(coffee(), pune()))
+            val viewModel = MemoryViewModel(repository)
+            val job = launch(dispatcher) { viewModel.state.collect {} }
+
+            viewModel.onEditRequested(coffee())
+            viewModel.onEditTextChange("ok")
+            viewModel.onEditSave()
+
+            assertEquals(
+                1L,
+                viewModel.state.value.editing
+                    ?.id,
+            )
+            assertTrue(viewModel.state.value.editRejected)
+            assertFalse(viewModel.state.value.editFailed)
+
+            viewModel.onEditTextChange("I like black coffee")
+            assertFalse(viewModel.state.value.editRejected)
+            job.cancel()
+        }
+
+    @Test
+    fun `a failed edit keeps the dialog open without losing the draft`() =
+        runTest(dispatcher) {
+            val repository = FakeMemoryRepository(listOf(coffee(), pune()))
+            repository.editFailure = true
+            val viewModel = MemoryViewModel(repository)
+            val job = launch(dispatcher) { viewModel.state.collect {} }
+
+            viewModel.onEditRequested(coffee())
+            viewModel.onEditTextChange("I like black coffee")
+            viewModel.onEditSave()
+
+            assertTrue(viewModel.state.value.editFailed)
+            assertEquals("I like black coffee", viewModel.state.value.editText)
+            job.cancel()
+        }
+
+    @Test
+    fun `dismissing the editor discards the draft`() =
+        runTest(dispatcher) {
+            val repository = FakeMemoryRepository(listOf(coffee(), pune()))
+            val viewModel = MemoryViewModel(repository)
+            val job = launch(dispatcher) { viewModel.state.collect {} }
+
+            viewModel.onEditRequested(coffee())
+            viewModel.onEditTextChange("draft")
+            viewModel.onEditDismissed()
+
+            assertTrue(viewModel.state.value.editing == null)
+            assertTrue(repository.editCalls.isEmpty())
+            assertEquals(
+                "I like filter coffee",
+                viewModel.state.value.items
+                    .first()
+                    .text,
+            )
+            job.cancel()
+        }
+
     private fun coffee() =
         MemoryItem(
             id = 1,
@@ -154,7 +246,9 @@ class MemoryViewModelTest {
         private val rows = MutableStateFlow(initial)
         val pinCalls = mutableListOf<Pair<Long, Boolean>>()
         val forgotten = mutableListOf<Long>()
+        val editCalls = mutableListOf<Pair<Long, String>>()
         var clearCount = 0
+        var editFailure = false
 
         override fun observeMemories(): Flow<List<MemoryItem>> = rows
 
@@ -169,6 +263,35 @@ class MemoryViewModelTest {
             sourceSessionId: Long?,
             expiresAt: Long?,
         ): RememberResult = RememberResult.Rejected
+
+        override suspend fun edit(
+            id: Long,
+            text: String,
+        ): MemoryEditResult {
+            editCalls += id to text
+            if (editFailure) error("disk full")
+            val items = rows.value
+            val existing = items.firstOrNull { item -> item.id == id }
+            val result =
+                when {
+                    existing == null -> {
+                        MemoryEditResult.NotFound
+                    }
+
+                    text.trim().length < 3 -> {
+                        MemoryEditResult.Rejected
+                    }
+
+                    else -> {
+                        rows.value =
+                            items.map { item ->
+                                if (item.id == existing.id) item.copy(text = text.trim()) else item
+                            }
+                        MemoryEditResult.Updated(redacted = false)
+                    }
+                }
+            return result
+        }
 
         override suspend fun setPinned(
             id: Long,

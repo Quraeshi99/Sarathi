@@ -38,6 +38,12 @@ interface MemoryDao {
     @Query("SELECT COUNT(*) FROM memory_items")
     suspend fun count(): Int
 
+    @Query("UPDATE memory_items SET content = :content WHERE id = :id")
+    suspend fun updateContent(
+        id: Long,
+        content: String,
+    ): Int
+
     @Query("UPDATE memory_items SET pinned = :pinned WHERE id = :id")
     suspend fun setPinned(
         id: Long,

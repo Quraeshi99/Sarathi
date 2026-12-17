@@ -42,6 +42,17 @@ internal class FakeMemoryDao : MemoryDao {
 
     override suspend fun count(): Int = rows.value.size
 
+    override suspend fun updateContent(
+        id: Long,
+        content: String,
+    ): Int {
+        val exists = rows.value.any { item -> item.id == id }
+        if (exists) {
+            rows.update { items -> items.map { item -> if (item.id == id) item.copy(content = content) else item } }
+        }
+        return if (exists) 1 else 0
+    }
+
     override suspend fun setPinned(
         id: Long,
         pinned: Boolean,

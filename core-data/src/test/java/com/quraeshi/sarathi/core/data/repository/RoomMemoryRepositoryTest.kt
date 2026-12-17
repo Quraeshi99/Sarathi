@@ -102,6 +102,58 @@ class RoomMemoryRepositoryTest {
         }
 
     @Test
+    fun `editing replaces the text and keeps the category and pin`() =
+        runTest {
+            val stored =
+                repository.remember("Lives in Pune", MemoryCategory.IDENTITY) as RememberResult.Stored
+            repository.setPinned(stored.item.id, true)
+
+            val result = repository.edit(stored.item.id, "  Lives in Mumbai  ")
+
+            assertEquals(MemoryEditResult.Updated(redacted = false), result)
+            val edited = repository.observeMemories().first().single()
+            assertEquals("Lives in Mumbai", edited.text)
+            assertEquals(MemoryCategory.IDENTITY, edited.category)
+            assertTrue(edited.pinned)
+        }
+
+    @Test
+    fun `editing masks secrets before saving`() =
+        runTest {
+            val stored = repository.remember("Lives in Pune") as RememberResult.Stored
+
+            val result = repository.edit(stored.item.id, "Use token abcdef1234567890abcdef1234 daily")
+
+            assertEquals(MemoryEditResult.Updated(redacted = true), result)
+            val edited = repository.observeMemories().first().single()
+            assertTrue(edited.text.contains("[redacted]"), edited.text)
+            assertFalse(edited.text.contains("abcdef1234567890abcdef1234"))
+        }
+
+    @Test
+    fun `editing a blank or secret-only text is rejected and keeps the old text`() =
+        runTest {
+            val stored = repository.remember("Lives in Pune") as RememberResult.Stored
+
+            assertEquals(MemoryEditResult.Rejected, repository.edit(stored.item.id, "   "))
+            assertEquals(MemoryEditResult.Rejected, repository.edit(stored.item.id, "ok"))
+            assertEquals(
+                "Lives in Pune",
+                repository
+                    .observeMemories()
+                    .first()
+                    .single()
+                    .text,
+            )
+        }
+
+    @Test
+    fun `editing a missing memory reports not found`() =
+        runTest {
+            assertEquals(MemoryEditResult.NotFound, repository.edit(999L, "Lives in Mumbai"))
+        }
+
+    @Test
     fun `forgetting one memory leaves the others in place`() =
         runTest {
             val first = repository.remember("First fact") as RememberResult.Stored

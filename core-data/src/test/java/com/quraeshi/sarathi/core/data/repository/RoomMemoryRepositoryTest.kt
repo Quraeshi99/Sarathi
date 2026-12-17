@@ -1,6 +1,7 @@
 package com.quraeshi.sarathi.core.data.repository
 
 import com.quraeshi.sarathi.core.data.db.MemoryCategory
+import com.quraeshi.sarathi.core.data.db.MemoryItemEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -99,6 +100,109 @@ class RoomMemoryRepositoryTest {
             val found = repository.search("pune").first()
 
             assertEquals(listOf("Current fact about Pune"), found.map { item -> item.text })
+        }
+
+    @Test
+    fun `an exact duplicate is not stored twice and returns the existing item`() =
+        runTest {
+            val first = repository.remember("Lives in Pune") as RememberResult.Stored
+
+            val second = repository.remember("  lives   in PUNE!!!  ")
+
+            assertTrue(second is RememberResult.Stored)
+            assertEquals(first.item.id, (second as RememberResult.Stored).item.id)
+            assertEquals(1, dao.stored.size)
+        }
+
+    @Test
+    fun `a newer value replaces an older unpinned value for the same fact`() =
+        runTest {
+            repository.remember("I live in Pune", MemoryCategory.IDENTITY)
+
+            val result = repository.remember("I live in Mumbai", MemoryCategory.IDENTITY)
+
+            assertTrue(result is RememberResult.Stored)
+            assertEquals(listOf("I live in Mumbai"), dao.stored.map { item -> item.content })
+            assertEquals(1, dao.stored.size)
+        }
+
+    @Test
+    fun `a pinned value wins over a newer conflicting value`() =
+        runTest {
+            val old = repository.remember("Lives in Pune", MemoryCategory.IDENTITY) as RememberResult.Stored
+            repository.setPinned(old.item.id, true)
+
+            val result = repository.remember("I live in Mumbai", MemoryCategory.IDENTITY)
+
+            assertTrue(result is RememberResult.Conflict)
+            assertEquals("Lives in Pune", (result as RememberResult.Conflict).kept.text)
+            assertEquals(listOf("Lives in Pune"), dao.stored.map { item -> item.content })
+        }
+
+    @Test
+    fun `the newest pinned conflict is the one reported as kept`() =
+        runTest {
+            dao.insert(
+                MemoryItemEntity(
+                    category = MemoryCategory.IDENTITY,
+                    content = "Lives in Pune",
+                    pinned = true,
+                    createdAt = 100,
+                ),
+            )
+            dao.insert(
+                MemoryItemEntity(
+                    category = MemoryCategory.IDENTITY,
+                    content = "Lives in Delhi",
+                    pinned = true,
+                    createdAt = 300,
+                ),
+            )
+
+            val result = repository.remember("I live in Mumbai", MemoryCategory.IDENTITY)
+
+            assertTrue(result is RememberResult.Conflict)
+            assertEquals("Lives in Delhi", (result as RememberResult.Conflict).kept.text)
+        }
+
+    @Test
+    fun `multi-valued facts in the same category do not conflict`() =
+        runTest {
+            repository.remember("I like filter coffee", MemoryCategory.PREFERENCE)
+            repository.remember("I like green tea", MemoryCategory.PREFERENCE)
+
+            assertEquals(2, dao.stored.size)
+        }
+
+    @Test
+    fun `different single-valued facts coexist`() =
+        runTest {
+            repository.remember("My name is Alex", MemoryCategory.IDENTITY)
+            repository.remember("I live in Pune", MemoryCategory.IDENTITY)
+
+            assertEquals(2, dao.stored.size)
+        }
+
+    @Test
+    fun `expired memories do not conflict with a new value`() =
+        runTest {
+            repository.remember("I live in Pune", MemoryCategory.IDENTITY, expiresAt = 999)
+
+            repository.remember("I live in Mumbai", MemoryCategory.IDENTITY)
+
+            val active = repository.observeMemories().first()
+            assertEquals(listOf("I live in Mumbai"), active.map { item -> item.text })
+        }
+
+    @Test
+    fun `retrieval reads active memories within the budget`() =
+        runTest {
+            repository.remember("I like filter coffee")
+            repository.remember("Expired fact", expiresAt = 999)
+
+            val retrieved = repository.retrieve(MemoryQuery(text = "coffee", budgetTokens = 10))
+
+            assertEquals(listOf("I like filter coffee"), retrieved.items.map { item -> item.text })
         }
 
     @Test

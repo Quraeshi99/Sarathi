@@ -1,6 +1,6 @@
 # Phase 8 — Persona, Memory, Threads and Scheduling
 
-**Status:** In progress — storage foundation, chat history, explicit memory, soul rules, permissions and prompt context assembly landed; automatic extraction, session summaries, threads and scheduling pending
+**Status:** In progress — storage foundation, chat history, explicit memory, automatic extraction, conflict resolution, retrieval, session summaries, soul rules, permissions and prompt context assembly landed; profile editor, export, threads and scheduling pending
 **Depends on:** Phase 7
 **Outcome:** A persistent, local-only personal assistant: named persona, chat history, main and side threads, long-term memory, and scheduled reminders and tasks.
 
@@ -41,8 +41,8 @@
 - [x] Redact API keys, passwords and secret-shaped values before any memory, soul or transcript write (screen snapshots already drop protected field text).
 - [x] Generate a bounded session summary after a session ends (deterministic local summarizer stored on the session row; it is also the fallback for the provider-written summary planned for the provider phase).
 - [x] Extract durable memory items by category: identity, preference, relationship, routine, task, fact (conservative offline pattern extractor wired into the chat send path, skipping commands, questions, greetings and long paragraphs).
-- [ ] Resolve memory conflicts using pinned priority and recency; add tests for update and conflict cases.
-- [ ] Implement retrieval by pinned status, category, recency, and keyword within a token budget.
+- [x] Resolve memory conflicts using pinned priority and recency; add tests for update and conflict cases (single-valued fact slots replace unpinned older values, pinned values win and are reported as a conflict, and exact duplicates are skipped).
+- [x] Implement retrieval by pinned status, category, recency, and keyword within a token budget (`MemoryRetriever`, shared `TokenEstimator` with the prompt assembler, and `MemoryRepository.retrieve`).
 - [x] Add a setting to disable automatic memory while keeping explicit memory available (Settings > Memory switch; explicit "remember ..." notes bypass the switch).
 - [x] Build the memory manager grouped by category with search, pin, delete and a confirmed delete-all.
 - [x] Add in-place editing of an existing memory (same redaction and length rules as new memories; rejected edits keep the old text).
@@ -53,7 +53,8 @@
 - [x] Implement memory delete-all with confirmation and verified removal.
 - [ ] Verify delete-all removes related rows from every table that references memory or conversations (cascade is covered for conversations; a cross-table audit test is pending).
 - [ ] Implement export of memory and chat history to a user-chosen file after explicit confirmation.
-- [ ] Add unit and UI tests for extraction, retrieval ranking, redaction, deletion, and export (the intent parser and the redactor have JVM tests; the memory screen, ranking and export do not yet).
+- [x] Add unit and UI tests for extraction, retrieval ranking, redaction, and deletion (extractor, retriever, repository and view model JVM tests plus a memory screen instrumentation test covering list rendering, the automatic memory switch, delete actions and rejected edits).
+- [ ] Add unit and UI tests for export.
 
 ### Chat history and threads
 

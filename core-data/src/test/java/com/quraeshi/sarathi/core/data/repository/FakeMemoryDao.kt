@@ -40,6 +40,13 @@ internal class FakeMemoryDao : MemoryDao {
             }
         }
 
+    override suspend fun active(now: Long): List<MemoryItemEntity> =
+        rows.value.filter { item -> item.expiresAt == null || item.expiresAt > now }
+
+    override suspend fun deleteByIds(ids: List<Long>) {
+        rows.update { items -> items.filterNot { item -> item.id in ids } }
+    }
+
     override suspend fun count(): Int = rows.value.size
 
     override suspend fun updateContent(

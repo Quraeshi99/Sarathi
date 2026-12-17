@@ -58,6 +58,10 @@ class RememberNotes
             return when (result) {
                 is RememberResult.Stored -> Outcome(saved = true, reply = strings.memorySaved(result.redacted))
                 RememberResult.Rejected -> Outcome(saved = false, reply = strings.memoryRejected())
+                is RememberResult.Conflict -> {
+                    Outcome(saved = false, reply = strings.memoryConflict(result.kept.text))
+                }
+
                 null -> Outcome(saved = false, reply = strings.memoryFailed())
             }
         }

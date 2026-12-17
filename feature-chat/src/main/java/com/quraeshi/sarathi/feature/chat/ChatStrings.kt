@@ -26,6 +26,8 @@ interface ChatStrings {
 
     fun memoryFailed(): String
 
+    fun memoryConflict(kept: String): String
+
     fun soulSaved(redacted: Boolean): String
 
     fun soulFailed(): String
@@ -52,6 +54,8 @@ class AndroidChatStrings
         override fun memoryRejected(): String = context.getString(R.string.chat_memory_rejected)
 
         override fun memoryFailed(): String = context.getString(R.string.chat_memory_failed)
+
+        override fun memoryConflict(kept: String): String = context.getString(R.string.chat_memory_conflict, kept)
 
         override fun soulSaved(redacted: Boolean): String =
             context.getString(

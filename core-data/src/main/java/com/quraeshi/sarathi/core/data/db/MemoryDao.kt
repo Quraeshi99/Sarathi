@@ -35,6 +35,18 @@ interface MemoryDao {
         now: Long,
     ): Flow<List<MemoryItemEntity>>
 
+    /** One-shot active read used when resolving duplicates and conflicts on insert. */
+    @Query(
+        """
+        SELECT * FROM memory_items
+         WHERE expiresAt IS NULL OR expiresAt > :now
+        """,
+    )
+    suspend fun active(now: Long): List<MemoryItemEntity>
+
+    @Query("DELETE FROM memory_items WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+
     @Query("SELECT COUNT(*) FROM memory_items")
     suspend fun count(): Int
 

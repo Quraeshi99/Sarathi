@@ -44,22 +44,92 @@ class RoomMemoryRepository
             expiresAt: Long?,
         ): RememberResult {
             val redaction = redactor.redact(text)
-            if (redaction.status == RedactionStatus.REJECTED) {
-                return RememberResult.Rejected
+            return if (redaction.status == RedactionStatus.REJECTED) {
+                RememberResult.Rejected
+            } else {
+                withContext(io) {
+                    storeCleaned(redaction, category, sourceSessionId, expiresAt)
+                }
             }
-            val entity =
-                MemoryItemEntity(
-                    category = category,
-                    content = redaction.text,
-                    sourceSessionId = sourceSessionId,
-                    createdAt = clock.now(),
-                    expiresAt = expiresAt,
+        }
+
+        /** Resolves duplicates and single-valued conflicts, then inserts when the new text wins. */
+        private suspend fun storeCleaned(
+            redaction: RedactionResult,
+            category: MemoryCategory,
+            sourceSessionId: Long?,
+            expiresAt: Long?,
+        ): RememberResult {
+            val now = clock.now()
+            val active = dao.active(now)
+            val cleaned = redaction.text
+            val normalized = normalizeMemoryText(cleaned)
+            val duplicate = active.firstOrNull { item -> normalizeMemoryText(item.content) == normalized }
+            return if (duplicate != null) {
+                RememberResult.Stored(
+                    item = duplicate.toItem(),
+                    redacted = redaction.status == RedactionStatus.REDACTED,
                 )
-            val id = withContext(io) { dao.insert(entity) }
-            return RememberResult.Stored(
-                item = entity.copy(id = id).toItem(),
-                redacted = redaction.status == RedactionStatus.REDACTED,
-            )
+            } else {
+                storeAfterConflictCheck(
+                    redaction = redaction,
+                    normalized = normalized,
+                    active = active,
+                    category = category,
+                    sourceSessionId = sourceSessionId,
+                    expiresAt = expiresAt,
+                    now = now,
+                )
+            }
+        }
+
+        private suspend fun storeAfterConflictCheck(
+            redaction: RedactionResult,
+            normalized: String,
+            active: List<MemoryItemEntity>,
+            category: MemoryCategory,
+            sourceSessionId: Long?,
+            expiresAt: Long?,
+            now: Long,
+        ): RememberResult {
+            val slot = memorySlot(redaction.text)
+            val conflicts =
+                if (slot == null) {
+                    emptyList()
+                } else {
+                    active.filter { item ->
+                        normalizeMemoryText(item.content) != normalized && memorySlot(item.content) == slot
+                    }
+                }
+            val pinned =
+                conflicts
+                    .filter { item -> item.pinned }
+                    .sortedWith(
+                        compareByDescending<MemoryItemEntity> { item ->
+                            item.createdAt
+                        }.thenByDescending { it.id },
+                    )
+            return if (pinned.isNotEmpty()) {
+                RememberResult.Conflict(kept = pinned.first().toItem())
+            } else {
+                val staleIds = conflicts.map { item -> item.id }
+                if (staleIds.isNotEmpty()) {
+                    dao.deleteByIds(staleIds)
+                }
+                val entity =
+                    MemoryItemEntity(
+                        category = category,
+                        content = redaction.text,
+                        sourceSessionId = sourceSessionId,
+                        createdAt = now,
+                        expiresAt = expiresAt,
+                    )
+                val id = dao.insert(entity)
+                RememberResult.Stored(
+                    item = entity.copy(id = id).toItem(),
+                    redacted = redaction.status == RedactionStatus.REDACTED,
+                )
+            }
         }
 
         override suspend fun edit(

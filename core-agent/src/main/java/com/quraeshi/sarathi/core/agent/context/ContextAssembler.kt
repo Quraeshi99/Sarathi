@@ -1,5 +1,6 @@
 package com.quraeshi.sarathi.core.agent.context
 
+import com.quraeshi.sarathi.core.common.text.TokenEstimator
 import com.quraeshi.sarathi.core.model.profile.AssistantProfile
 
 /**
@@ -33,7 +34,6 @@ object ContextAssembler {
     /** Names are short; anything longer is a paste accident. */
     const val MAX_NAME_CHARS = 60
 
-    private const val CHARS_PER_TOKEN = 4
     private const val PERCENT_DIVISOR = 100
     private const val LINE_OVERHEAD_TOKENS = 1
     private const val PERSONA_BUDGET_PERCENT = 40
@@ -48,7 +48,7 @@ object ContextAssembler {
     private val WHITESPACE = Regex("\\s+")
 
     /** Rough token count for mixed English and Hinglish text, rounded up. */
-    fun estimateTokens(text: String): Int = (text.length + CHARS_PER_TOKEN - 1) / CHARS_PER_TOKEN
+    fun estimateTokens(text: String): Int = TokenEstimator.estimate(text)
 
     /** Builds the prompt and reports what did not fit. */
     fun assemble(request: ContextRequest): AssembledContext {
@@ -145,7 +145,7 @@ object ContextAssembler {
         val cap = budget * PERSONA_BUDGET_PERCENT / PERCENT_DIVISOR
         val text = builder.toString()
         return if (estimateTokens(text) > cap) {
-            text.take(cap * CHARS_PER_TOKEN - ELLIPSIS.length).trimEnd() + ELLIPSIS
+            text.take(cap * TokenEstimator.CHARS_PER_TOKEN - ELLIPSIS.length).trimEnd() + ELLIPSIS
         } else {
             text
         }
@@ -253,7 +253,7 @@ object ContextAssembler {
     ): String {
         val trimmed = prompt.trimEnd()
         if (estimateTokens(trimmed) <= budget) return trimmed
-        val cut = trimmed.take(budget * CHARS_PER_TOKEN)
+        val cut = trimmed.take(budget * TokenEstimator.CHARS_PER_TOKEN)
         val lastNewline = cut.lastIndexOf('\n')
         return if (lastNewline > 0) cut.take(lastNewline).trimEnd() else cut.trimEnd()
     }

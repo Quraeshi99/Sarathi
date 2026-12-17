@@ -90,6 +90,25 @@ class AutoMemoryRecorderTest {
         }
 
     @Test
+    fun `a pinned conflict is not reported as stored`() =
+        runTest {
+            val kept =
+                MemoryItem(
+                    id = 9,
+                    category = MemoryCategory.IDENTITY,
+                    text = "Lives in Pune",
+                    pinned = true,
+                    createdAt = 0,
+                    expiresAt = null,
+                    sourceSessionId = null,
+                )
+            val memories = FakeMemoryRepository(result = RememberResult.Conflict(kept))
+            val recorder = AutoMemoryRecorder(MemoryExtractor(), memories, FakeSettingsRepository(enabled = true))
+
+            assertFalse(recorder.record("I live in Mumbai", sessionId = 7L))
+        }
+
+    @Test
     fun `a failing settings read counts as disabled and never throws`() =
         runTest {
             val memories = FakeMemoryRepository()

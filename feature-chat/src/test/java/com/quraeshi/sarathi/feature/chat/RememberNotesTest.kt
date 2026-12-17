@@ -87,6 +87,19 @@ class RememberNotesTest {
         }
 
     @Test
+    fun `a pinned conflict is reported with the kept text`() =
+        runTest {
+            val pinned = FakeMemoryRepository(conflict = true)
+            val request = notes().requestIn("remember that I live in Mumbai")
+            val routed = RememberNotes(pinned, soul, parser, strings)
+
+            val outcome = routed.save(requireNotNull(request), sessionId = 1)
+
+            assertFalse(outcome.saved)
+            assertEquals("conflict:Lives in Pune", outcome.reply)
+        }
+
+    @Test
     fun `a memory failure is reported instead of pretending`() =
         runTest {
             val failing = FakeMemoryRepository(failure = true)
@@ -115,6 +128,7 @@ class RememberNotesTest {
     private class FakeMemoryRepository(
         private val reject: Boolean = false,
         private val failure: Boolean = false,
+        private val conflict: Boolean = false,
     ) : MemoryRepository {
         var lastSourceSessionId: Long? = null
         var lastCategory: MemoryCategory? = null
@@ -136,7 +150,20 @@ class RememberNotesTest {
             lastSourceSessionId = sourceSessionId
             lastCategory = category
             remembered += text
-            return if (reject) {
+            return if (conflict) {
+                RememberResult.Conflict(
+                    kept =
+                        MemoryItem(
+                            id = 9,
+                            category = MemoryCategory.IDENTITY,
+                            text = "Lives in Pune",
+                            pinned = true,
+                            createdAt = 0,
+                            expiresAt = null,
+                            sourceSessionId = null,
+                        ),
+                )
+            } else if (reject) {
                 RememberResult.Rejected
             } else {
                 RememberResult.Stored(
@@ -210,6 +237,8 @@ class RememberNotesTest {
         override fun memoryRejected(): String = "rejected"
 
         override fun memoryFailed(): String = "failed"
+
+        override fun memoryConflict(kept: String): String = "conflict:$kept"
 
         override fun soulSaved(redacted: Boolean): String = if (redacted) "soul-saved-redacted" else "soul-saved"
 

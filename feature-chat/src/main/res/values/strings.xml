@@ -34,6 +34,7 @@
     <string name="chat_memory_saved_redacted">Saved to memory. I masked the secret-looking parts first.</string>
     <string name="chat_memory_rejected">Nothing was saved: the note was empty or only a secret.</string>
     <string name="chat_memory_failed">I could not save that to memory.</string>
+    <string name="chat_memory_conflict">Not saved: a pinned memory already says: %1$s. Unpin or edit it first.</string>
     <string name="chat_soul_saved">Added to my soul.</string>
     <string name="chat_soul_saved_redacted">Added to my soul. I masked the secret-looking parts first.</string>
     <string name="chat_soul_failed">I could not add that to my soul.</string>

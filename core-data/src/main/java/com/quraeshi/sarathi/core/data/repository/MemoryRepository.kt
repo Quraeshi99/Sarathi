@@ -2,6 +2,7 @@ package com.quraeshi.sarathi.core.data.repository
 
 import com.quraeshi.sarathi.core.data.db.MemoryCategory
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 /** One memory item as the UI reads it. */
 data class MemoryItem(
@@ -24,6 +25,14 @@ sealed interface RememberResult {
 
     /** Nothing was stored because the text was empty or entirely sensitive. */
     data object Rejected : RememberResult
+
+    /**
+     * The new text names the same single-valued fact as a pinned memory, so the pinned one stays
+     * and nothing was written.
+     */
+    data class Conflict(
+        val kept: MemoryItem,
+    ) : RememberResult
 }
 
 /** Outcome of editing an existing memory in place. */
@@ -59,7 +68,20 @@ interface MemoryRepository {
         text: String,
     ): MemoryEditResult
 
-    /** Cleans and stores one memory, rejecting text that is empty or entirely sensitive. */
+    /**
+     * Picks memories for one prompt by category, pinned status, keyword overlap, recency and id
+     * within [MemoryQuery.budgetTokens]. Defaults to reading the active memories from this store.
+     */
+    suspend fun retrieve(query: MemoryQuery): RetrievedMemories =
+        MemoryRetriever.retrieve(observeMemories().first(), query)
+
+    /**
+     * Cleans and stores one memory, rejecting text that is empty or entirely sensitive.
+     *
+     * An exact duplicate (ignoring case and spacing) is not stored twice. A different value for a
+     * single-valued fact replaces unpinned older values, while a pinned value wins and is returned
+     * as [RememberResult.Conflict].
+     */
     suspend fun remember(
         text: String,
         category: MemoryCategory = MemoryCategory.FACT,

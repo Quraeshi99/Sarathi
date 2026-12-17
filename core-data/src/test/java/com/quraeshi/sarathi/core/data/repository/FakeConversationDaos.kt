@@ -30,6 +30,11 @@ internal class FakeMessageDao : MessageDao {
                 .sortedWith(compareBy({ it.createdAt }, { it.id })),
         )
 
+    override suspend fun messagesForSession(sessionId: Long): List<MessageEntity> =
+        messages
+            .filter { message -> message.sessionId == sessionId }
+            .sortedWith(compareBy({ it.createdAt }, { it.id }))
+
     override suspend fun countForSession(sessionId: Long): Int =
         messages.count { message -> message.sessionId == sessionId }
 }
@@ -71,8 +76,9 @@ internal class FakeSessionDao(
         id: Long,
         endedAt: Long,
         outcome: SessionOutcome,
+        summary: String?,
     ) {
-        replace(id) { session -> session.copy(endedAt = endedAt, outcome = outcome) }
+        replace(id) { session -> session.copy(endedAt = endedAt, outcome = outcome, summary = summary) }
     }
 
     override suspend fun delete(id: Long) {

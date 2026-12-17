@@ -39,11 +39,12 @@ interface SessionDao {
         title: String,
     )
 
-    @Query("UPDATE sessions SET endedAt = :endedAt, outcome = :outcome WHERE id = :id")
+    @Query("UPDATE sessions SET endedAt = :endedAt, outcome = :outcome, summary = :summary WHERE id = :id")
     suspend fun setOutcome(
         id: Long,
         endedAt: Long,
         outcome: SessionOutcome,
+        summary: String?,
     )
 
     @Query("DELETE FROM sessions WHERE id = :id")

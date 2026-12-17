@@ -37,6 +37,7 @@ class RoomConversationRepository
         private val stepDao: StepDao,
         private val clock: ConversationClock,
         private val transcriptRedactor: TranscriptRedactor,
+        private val summarizer: SessionSummarizer,
         @IoDispatcher private val io: CoroutineDispatcher,
     ) : ConversationRepository {
         override fun observeMessages(sessionId: Long): Flow<List<StoredMessage>> =
@@ -117,7 +118,10 @@ class RoomConversationRepository
             sessionId: Long,
             outcome: SessionOutcome,
         ) {
-            withContext(io) { sessionDao.setOutcome(sessionId, clock.now(), outcome) }
+            withContext(io) {
+                val stored = messageDao.messagesForSession(sessionId).map(MessageEntity::toStored)
+                sessionDao.setOutcome(sessionId, clock.now(), outcome, summarizer.summarize(stored))
+            }
         }
 
         override suspend fun deleteSession(sessionId: Long) {

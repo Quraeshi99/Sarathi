@@ -11,10 +11,12 @@ import com.quraeshi.sarathi.core.data.db.SessionDao
 import com.quraeshi.sarathi.core.data.db.SoulDao
 import com.quraeshi.sarathi.core.data.db.StepDao
 import com.quraeshi.sarathi.core.data.repository.ConversationRepository
+import com.quraeshi.sarathi.core.data.repository.LocalSessionSummarizer
 import com.quraeshi.sarathi.core.data.repository.MemoryRepository
 import com.quraeshi.sarathi.core.data.repository.RoomConversationRepository
 import com.quraeshi.sarathi.core.data.repository.RoomMemoryRepository
 import com.quraeshi.sarathi.core.data.repository.RoomSoulRepository
+import com.quraeshi.sarathi.core.data.repository.SessionSummarizer
 import com.quraeshi.sarathi.core.data.repository.SoulRepository
 import dagger.Binds
 import dagger.Module
@@ -71,4 +73,8 @@ abstract class DatabaseBindingModule {
     @Binds
     @Singleton
     abstract fun bindSoulRepository(implementation: RoomSoulRepository): SoulRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSessionSummarizer(implementation: LocalSessionSummarizer): SessionSummarizer
 }

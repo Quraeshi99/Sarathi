@@ -27,6 +27,7 @@ class RoomConversationRepositoryTest {
             stepDao = steps,
             clock = { clockValue++ },
             transcriptRedactor = TranscriptRedactor(),
+            summarizer = LocalSessionSummarizer(),
             io = UnconfinedTestDispatcher(),
         )
 
@@ -198,6 +199,43 @@ class RoomConversationRepositoryTest {
                     .single()
                     .text,
             )
+        }
+
+    @Test
+    fun `finishing a session stores a summary of its requests`() =
+        runTest {
+            val id = repository.startSession()
+            repository.appendUserMessage(id, "open settings")
+            repository.appendUserMessage(id, "search for battery")
+
+            repository.finishSession(id, SessionOutcome.COMPLETED)
+
+            val stored = sessions.sessions.single { it.id == id }
+            assertEquals("User asked: open settings; search for battery", stored.summary)
+            assertEquals(SessionOutcome.COMPLETED, stored.outcome)
+        }
+
+    @Test
+    fun `finishing a session without user messages leaves the summary null`() =
+        runTest {
+            val id = repository.startSession()
+
+            repository.finishSession(id, SessionOutcome.CANCELLED)
+
+            assertNull(sessions.sessions.single { it.id == id }.summary)
+        }
+
+    @Test
+    fun `a masked secret never reaches the session summary`() =
+        runTest {
+            val id = repository.startSession()
+            repository.appendUserMessage(id, "my password is hunter2")
+
+            repository.finishSession(id, SessionOutcome.COMPLETED)
+
+            val summary = sessions.sessions.single { it.id == id }.summary
+            assertNotNull(summary)
+            assertFalse("hunter2" in summary.orEmpty(), summary.orEmpty())
         }
 
     @Test

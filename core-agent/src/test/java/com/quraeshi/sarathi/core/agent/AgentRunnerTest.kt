@@ -11,6 +11,7 @@ import com.quraeshi.sarathi.core.model.action.AgentAction
 import com.quraeshi.sarathi.core.model.action.NodeBounds
 import com.quraeshi.sarathi.core.model.action.NodeSnapshot
 import com.quraeshi.sarathi.core.model.action.ScreenSnapshot
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -291,6 +292,58 @@ class AgentRunnerTest {
             val record = events.filterIsInstance<AgentEvent.Completed>().single().record
             assertTrue(record.durationMillis > 0)
             assertTrue(record.startedAtMillis > 0)
+        }
+
+    @Test
+    fun `preflight refuses to run when accessibility is unavailable`() =
+        runTest {
+            val planner = ScriptedPlanner.of(ActionPlan(AgentAction.Wait(10)))
+            val executor = FakeExecutor()
+            val availability =
+                object : AgentAvailability {
+                    override val connected = MutableStateFlow(false)
+                }
+
+            val events =
+                AgentRunner(
+                    planner = planner,
+                    safetyGuard = DefaultSafetyGuard(),
+                    executor = executor,
+                    observer = FakeObserver(),
+                    cancellation = cancellation,
+                    availability = availability,
+                ).run("wait").toList()
+
+            assertTrue(executor.executed.isEmpty())
+            assertTrue(planner.recordedContexts.isEmpty())
+            val failed = assertInstanceOf(AgentEvent.Failed::class.java, events.last())
+            assertEquals(AgentRunner.AVAILABILITY_UNAVAILABLE, failed.reason)
+        }
+
+    @Test
+    fun `time budget stops a planner that keeps requesting work`() =
+        runTest {
+            val planner = ScriptedPlanner(List(50) { Outcome.Success(ActionPlan(AgentAction.Wait(10))) })
+            val executor = FakeExecutor()
+            var now = 0L
+            val clock = {
+                now += 1L
+                now
+            }
+
+            val events =
+                AgentRunner(
+                    planner = planner,
+                    safetyGuard = DefaultSafetyGuard(),
+                    executor = executor,
+                    observer = FakeObserver(),
+                    cancellation = cancellation,
+                    clock = clock,
+                ).run("wait", AgentConfig(maxSteps = 50, maxDurationMillis = 5L)).toList()
+
+            assertTrue(executor.executed.size < 50)
+            val failed = assertInstanceOf(AgentEvent.Failed::class.java, events.last())
+            assertTrue(failed.reason.contains("took too long"))
         }
 
     private fun runner(

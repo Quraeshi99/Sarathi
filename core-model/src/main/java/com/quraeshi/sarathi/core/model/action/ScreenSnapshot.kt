@@ -70,6 +70,13 @@ data class ScreenSnapshot(
     val isSensitive: Boolean
         get() = isSecure || hasPasswordField
 
+    /** True when visible, non-password text looks like an instruction aimed at the model. */
+    val hasInjectionLikeText: Boolean
+        get() =
+            nodes.any { node ->
+                !node.password && ScreenContentGuard.looksLikePromptInjection(node.label())
+            }
+
     /**
      * Compact, token-bounded rendering for providers. Password nodes and their text are excluded,
      * and the whole output is capped so a huge screen cannot blow up a request.
@@ -94,13 +101,17 @@ data class ScreenSnapshot(
         return builder.toString().trimEnd()
     }
 
+    /** Provider-facing rendering that marks all screen text as untrusted data. */
+    fun toPromptText(maxChars: Int = DEFAULT_MAX_CHARS): String =
+        ScreenContentGuard.quoteUntrusted(toCompactText(maxChars))
+
     private fun NodeSnapshot.compactLine(): String? {
         if (isProtected) {
             return null
         }
         return buildString {
             append('[').append(index).append("] ")
-            append(label().take(MAX_LABEL_CHARS))
+            append(ScreenContentGuard.sanitizeLabel(label()))
             if (editable) append(" (editable)")
             if (clickable) append(" (clickable)")
             if (scrollable) append(" (scrollable)")

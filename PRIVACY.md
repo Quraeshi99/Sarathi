@@ -41,7 +41,7 @@ The provider's own privacy policy governs how it handles that data. Users choose
 - **Biometric:** unlocks the local credential vault with a fingerprint, face, or the device screen lock; no biometric data is stored by Sarathi.
 - **Internet:** communicates with the provider chosen by the user.
 
-Full details are in `docs/POLICY_NOTES.md`.
+Settings > What leaves your phone shows the same data-flow summary inside the app. Full details are in `docs/POLICY_NOTES.md`.
 
 ## 4. User control
 

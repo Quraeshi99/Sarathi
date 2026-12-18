@@ -23,6 +23,7 @@ class AgentRunner(
     private val executor: ActionExecutor,
     private val observer: ScreenObserver,
     private val cancellation: AgentCancellation = AgentCancellation(),
+    private val availability: AgentAvailability? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     @Suppress("LongMethod", "ReturnCount", "CyclomaticComplexMethod", "NestedBlockDepth")
@@ -33,6 +34,10 @@ class AgentRunner(
     ): Flow<AgentEvent> =
         flow {
             emit(AgentEvent.Started(intent))
+            if (availability != null && !availability.connected.value) {
+                emit(AgentEvent.Failed(AVAILABILITY_UNAVAILABLE, 0))
+                return@flow
+            }
             val history = mutableListOf<StepRecord>()
             var consecutiveFailures = 0
             var lastFailure: String? = null
@@ -215,4 +220,9 @@ class AgentRunner(
             startedAtMillis = startedAtMillis,
             durationMillis = durationMillis,
         )
+
+    companion object {
+        const val AVAILABILITY_UNAVAILABLE =
+            "Turn on the Sarathi accessibility service before starting a task."
+    }
 }

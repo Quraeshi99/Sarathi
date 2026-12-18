@@ -15,8 +15,8 @@ Sarathi is built phase by phase. Each phase has a dedicated checklist with small
 | 6 | Overlay assistant | Not started | [phase-06-overlay.md](phases/phase-06-overlay.md) |
 | 7 | Avatar system | Not started | [phase-07-avatar.md](phases/phase-07-avatar.md) |
 | 8 | Persona, memory, threads and scheduling | In progress (local storage and chat history) | [phase-08-memory.md](phases/phase-08-memory.md) |
-| 9 | Providers, BYOK and credential vault | Not started | [phase-09-providers.md](phases/phase-09-providers.md) |
-| 10 | Safety, privacy, polish | Not started | [phase-10-safety-polish.md](phases/phase-10-safety-polish.md) |
+| 9 | Providers, BYOK and credential vault | In progress (registry, keys, routing UI, vault foundation; adapters and fill wiring open) | [phase-09-providers.md](phases/phase-09-providers.md) |
+| 10 | Safety, privacy, polish | In progress (safety hardening and data-flow screen; device checks open) | [phase-10-safety-polish.md](phases/phase-10-safety-polish.md) |
 | 11 | Beta and release | Not started | [phase-11-beta-release.md](phases/phase-11-beta-release.md) |
 
 ## Working a phase

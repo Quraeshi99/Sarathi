@@ -122,11 +122,12 @@ class RoomLocalDataExporter
                             }
                         }
                     }
-                Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), root)
+                PRETTY_JSON.encodeToString(JsonObject.serializer(), root)
             }
 
         private companion object {
             const val EXPORT_APP_NAME = "Sarathi"
             const val EXPORT_SCHEMA_VERSION = 1
+            val PRETTY_JSON = Json { prettyPrint = true }
         }
     }

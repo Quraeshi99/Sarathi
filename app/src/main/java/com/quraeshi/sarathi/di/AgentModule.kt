@@ -58,6 +58,7 @@ object AgentModule {
         executor: ActionExecutor,
         observer: ScreenObserver,
         cancellation: AgentCancellation,
+        availability: AgentAvailability,
     ): AgentRunner =
         AgentRunner(
             planner = planner,
@@ -65,5 +66,6 @@ object AgentModule {
             executor = executor,
             observer = observer,
             cancellation = cancellation,
+            availability = availability,
         )
 }

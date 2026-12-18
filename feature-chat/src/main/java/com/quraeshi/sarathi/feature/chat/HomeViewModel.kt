@@ -128,7 +128,7 @@ class HomeViewModel
                     currentSessionId = sessionId
                     history.appendUserMessage(sessionId, intent)
                     autoMemory.record(intent, sessionId)
-                    if (!_state.value.accessibilityEnabled) {
+                    if (!_state.value.accessibilityEnabled || !availability.connected.value) {
                         finish(strings.accessibilityOff(), SessionOutcome.FAILED)
                         return@launch
                     }

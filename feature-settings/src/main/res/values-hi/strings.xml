@@ -216,4 +216,24 @@
     <string name="privacy_notice_prune_incomplete">सिर्फ़ बिना पिन वाली यादों से साइज़ सीमा तक नहीं पहुँच सके। पिन वाली यादें बचाई गईं।</string>
     <string name="privacy_cancel">रद्द करें</string>
     <string name="privacy_ok">ठीक है</string>
+
+    <string name="settings_section_data_flow">फोन से बाहर क्या जाता है</string>
+    <string name="settings_section_data_flow_description">प्रदाताओं को क्या भेजा जाता है और क्या फोन पर ही रहता है, इसका सीधा सार</string>
+    <string name="data_flow_title">फोन से बाहर क्या जाता है</string>
+    <string name="data_flow_intro">Sarathi का कोई डेवलपर सर्वर नहीं है। यह सिर्फ़ आपके चुने मॉडल प्रदाता से बात करता है और आपका डेटा तब तक इसी फोन पर रखता है जब तक आप कोई अनुरोध शुरू न करें।</string>
+    <string name="data_flow_leaves_title">सिर्फ़ प्रदाता इस्तेमाल करने पर भेजा जाता है</string>
+    <string name="data_flow_leaves_1">आपकी कमांड, हाल की बातचीत का संदर्भ और ज़रूरी मेमोरी।</string>
+    <string name="data_flow_leaves_2">लाइव सेशन में आवाज़ और काम को देखने की ज़रूरत होने पर स्क्रीन के फ्रेम।</string>
+    <string name="data_flow_leaves_3">प्रदाता के अनुरोध हेडर में आपकी API key।</string>
+    <string name="data_flow_local_title">यह फोन कभी नहीं छोड़ता</string>
+    <string name="data_flow_local_1">चैट ट्रांसक्रिप्ट, मेमोरी, प्रोफ़ाइल और शेड्यूल किए काम।</string>
+    <string name="data_flow_local_2">API keys और क्रेडेंशियल वॉल्ट, ऐप की निजी बैकअप-रहित स्टोरेज में एन्क्रिप्ट होकर।</string>
+    <string name="data_flow_local_3">एक्सेसिबिलिटी स्क्रीन स्नैपशॉट सिर्फ़ मेमोरी में रहते हैं; संपर्क, SMS, कॉल लॉग और लोकेशन कभी नहीं मांगे जाते।</string>
+    <string name="data_flow_exports_title">निर्यात आपकी मंज़ूरी से</string>
+    <string name="data_flow_exports_body">सेटिंग्स &gt; गोपनीयता और डेटा सिर्फ़ आपकी पुष्टि और जगह चुनने के बाद सादी JSON फ़ाइल लिखता है। कुछ अपलोड नहीं होता।</string>
+    <string name="data_flow_vault_title">क्रेडेंशियल वॉल्ट</string>
+    <string name="data_flow_vault_body">वॉल्ट की प्रविष्टियां प्रदाता अनुरोध, प्रॉम्प्ट, मेमोरी, लॉग या निर्यात में कभी नहीं जातीं।</string>
+    <string name="data_flow_providers_title">अभी प्रदाता ट्रैफ़िक</string>
+    <string name="data_flow_providers_body">अभी सिर्फ़ कनेक्शन टेस्ट GET {endpoint}/models करता है, जिसमें key सिर्फ़ auth हेडर में जाती है, URL में नहीं।</string>
+    <string name="data_flow_never">कोई एनालिटिक्स, टेलीमेट्री या क्रैश-रिपोर्टिंग SDK शामिल नहीं है।</string>
 </resources>

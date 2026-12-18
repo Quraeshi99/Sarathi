@@ -53,6 +53,7 @@ import com.quraeshi.sarathi.feature.onboarding.OnboardingRoute
 import com.quraeshi.sarathi.feature.settings.AboutScreen
 import com.quraeshi.sarathi.feature.settings.AppearanceRoute
 import com.quraeshi.sarathi.feature.settings.AssistantIdentityRoute
+import com.quraeshi.sarathi.feature.settings.DataFlowScreen
 import com.quraeshi.sarathi.feature.settings.MemoryRoute
 import com.quraeshi.sarathi.feature.settings.ModelsRoute
 import com.quraeshi.sarathi.feature.settings.PermissionsRoute
@@ -181,6 +182,8 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
 
                     SettingsSection.PRIVACY -> navController.navigate(Routes.PRIVACY)
 
+                    SettingsSection.DATA_FLOW -> navController.navigate(Routes.DATA_FLOW)
+
                     SettingsSection.PROVIDERS -> navController.navigate(Routes.PROVIDERS)
 
                     SettingsSection.MODELS -> navController.navigate(Routes.MODELS)
@@ -193,6 +196,7 @@ private fun NavGraphBuilder.topLevelGraph(navController: NavHostController) {
     }
 }
 
+@Suppress("LongMethod")
 private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     composable(Routes.ASSISTANT_IDENTITY) {
         AssistantIdentityRoute(onBack = { navController.popBackStack() })
@@ -227,6 +231,10 @@ private fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
 
     composable(Routes.PRIVACY) {
         PrivacyRoute(onBack = { navController.popBackStack() })
+    }
+
+    composable(Routes.DATA_FLOW) {
+        DataFlowScreen(onBack = { navController.popBackStack() })
     }
 
     composable(Routes.PROVIDERS) {
@@ -348,6 +356,7 @@ private object Routes {
     const val SCREEN_DEBUG = "settings/screen-debug"
     const val SCHEDULED = "settings/scheduled"
     const val PRIVACY = "settings/privacy"
+    const val DATA_FLOW = "settings/data-flow"
     const val PROVIDERS = "settings/providers"
     const val MODELS = "settings/models"
     const val VAULT = "settings/vault"

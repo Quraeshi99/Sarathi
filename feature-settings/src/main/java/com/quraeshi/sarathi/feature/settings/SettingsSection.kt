@@ -80,6 +80,11 @@ enum class SettingsSection(
         descriptionRes = R.string.settings_section_privacy_description,
         icon = Icons.Filled.Info,
     ),
+    DATA_FLOW(
+        titleRes = R.string.settings_section_data_flow,
+        descriptionRes = R.string.settings_section_data_flow_description,
+        icon = Icons.Filled.Info,
+    ),
     ABOUT(
         titleRes = R.string.settings_section_about,
         descriptionRes = R.string.settings_section_about_description,

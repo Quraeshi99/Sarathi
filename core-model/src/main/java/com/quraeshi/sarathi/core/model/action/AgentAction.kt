@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+
 package com.quraeshi.sarathi.core.model.action
 
 import kotlinx.serialization.SerialName

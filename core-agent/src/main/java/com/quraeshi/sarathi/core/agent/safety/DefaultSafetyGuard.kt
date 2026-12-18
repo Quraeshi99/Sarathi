@@ -1,5 +1,6 @@
 package com.quraeshi.sarathi.core.agent.safety
 
+import com.quraeshi.sarathi.core.model.action.ActionBounds
 import com.quraeshi.sarathi.core.model.action.ActionTarget
 import com.quraeshi.sarathi.core.model.action.AgentAction
 import com.quraeshi.sarathi.core.model.action.KeyAction
@@ -31,11 +32,17 @@ class DefaultSafetyGuard(
         return when (action) {
             is AgentAction.Tap -> evaluateTarget(action.target, snapshot)
             is AgentAction.LongPress -> evaluateTarget(action.target, snapshot)
+            is AgentAction.Swipe ->
+                if (inBounds(action.from.x, action.from.y) && inBounds(action.to.x, action.to.y)) {
+                    SafetyDecision.Allow
+                } else {
+                    SafetyDecision.Reject("The gesture coordinates are outside the screen.")
+                }
+
             is AgentAction.TypeText -> evaluateTyping(action, snapshot)
             is AgentAction.PressKey -> evaluateKey(action)
             is AgentAction.OpenApp,
             is AgentAction.Scroll,
-            is AgentAction.Swipe,
             is AgentAction.Wait,
             is AgentAction.AskUser,
             is AgentAction.Done,
@@ -90,14 +97,17 @@ class DefaultSafetyGuard(
                 }
             }
 
-            is ActionTarget.Coordinates -> {
-                val node = snapshot.nodeAt(target.x, target.y)
-                if (node?.password == true) {
-                    SafetyDecision.Block("This target is a password field and cannot be automated.")
+            is ActionTarget.Coordinates ->
+                if (!inBounds(target.x, target.y)) {
+                    SafetyDecision.Reject("The tap coordinates are outside the screen.")
                 } else {
-                    evaluateLabel(node?.label())
+                    val node = snapshot.nodeAt(target.x, target.y)
+                    if (node?.password == true) {
+                        SafetyDecision.Block("This target is a password field and cannot be automated.")
+                    } else {
+                        evaluateLabel(node?.label())
+                    }
                 }
-            }
 
             ActionTarget.Focused -> {
                 val node = snapshot.nodes.firstOrNull { it.focused }
@@ -108,6 +118,11 @@ class DefaultSafetyGuard(
                 }
             }
         }
+
+    private fun inBounds(
+        x: Int,
+        y: Int,
+    ): Boolean = x in 0..ActionBounds.DEFAULT_MAX_COORDINATE && y in 0..ActionBounds.DEFAULT_MAX_COORDINATE
 
     private fun evaluateLabel(label: String?): SafetyDecision {
         val keyword = riskyIntent.match(label)

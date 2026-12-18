@@ -322,4 +322,24 @@
     <string name="vault_app_target">App: %1$s</string>
     <string name="vault_website_target">Website: %1$s</string>
     <string name="vault_security_note">Screenshots are blocked on this screen. Fills require your approval and are refused for scheduled runs and untrusted prompts.</string>
+
+    <string name="settings_section_data_flow">What leaves your phone</string>
+    <string name="settings_section_data_flow_description">A plain summary of what goes to providers and what stays local</string>
+    <string name="data_flow_title">What leaves your phone</string>
+    <string name="data_flow_intro">Sarathi has no developer server. It talks only to the model provider you configure and keeps your data on this device unless you start a request.</string>
+    <string name="data_flow_leaves_title">Sent only when you use a provider</string>
+    <string name="data_flow_leaves_1">Your command, recent conversation context and relevant memory.</string>
+    <string name="data_flow_leaves_2">Voice audio during a live session and screen frames when a task needs vision.</string>
+    <string name="data_flow_leaves_3">Your provider API key in that provider&#8217;s request header.</string>
+    <string name="data_flow_local_title">Never leaves this phone</string>
+    <string name="data_flow_local_1">Chat transcripts, memory items, profiles and scheduled tasks.</string>
+    <string name="data_flow_local_2">API keys and credential vault entries, stored encrypted in the app&#8217;s private no-backup storage.</string>
+    <string name="data_flow_local_3">Accessibility screen snapshots stay in memory; contacts, SMS, call logs and location are never requested.</string>
+    <string name="data_flow_exports_title">Exports are manual</string>
+    <string name="data_flow_exports_body">Settings &gt; Privacy and data writes a plain JSON file only after you confirm and pick the destination. Nothing is uploaded.</string>
+    <string name="data_flow_vault_title">Credential vault</string>
+    <string name="data_flow_vault_body">Vault entries are never included in provider requests, prompts, memory, logs or exports.</string>
+    <string name="data_flow_providers_title">Current provider traffic</string>
+    <string name="data_flow_providers_body">Today the only network call is the connection test to {endpoint}/models, which sends the key in the auth header and never in the URL.</string>
+    <string name="data_flow_never">No analytics, telemetry or crash-reporting SDK is included.</string>
 </resources>

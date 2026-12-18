@@ -120,6 +120,71 @@ class DefaultSafetyGuardTest {
     }
 
     @Test
+    fun `out of bounds tap and swipe coordinates are rejected`() {
+        assertInstanceOf(
+            SafetyDecision.Reject::class.java,
+            guard.evaluate(AgentAction.Tap(ActionTarget.Coordinates(-1, 10)), snapshot()),
+        )
+        assertInstanceOf(
+            SafetyDecision.Reject::class.java,
+            guard.evaluate(AgentAction.Tap(ActionTarget.Coordinates(10, 99_999)), snapshot()),
+        )
+        assertInstanceOf(
+            SafetyDecision.Reject::class.java,
+            guard.evaluate(
+                AgentAction.Swipe(
+                    from =
+                        com.quraeshi.sarathi.core.model.action
+                            .Point(-5, 10),
+                    to =
+                        com.quraeshi.sarathi.core.model.action
+                            .Point(100, 100),
+                ),
+                snapshot(),
+            ),
+        )
+    }
+
+    @Test
+    fun `risky action classes require confirmation`() {
+        listOf(
+            "Pay now",
+            "UPI transfer",
+            "Delete account",
+            "Erase data",
+            "Uninstall app",
+            "Allow permission",
+            "Grant access",
+            "Sign in",
+            "Change password",
+            "Install update",
+            "Call mom",
+            "Report user",
+            "Place order",
+            "Subscribe",
+        ).forEach { label ->
+            val decision =
+                guard.evaluate(
+                    AgentAction.Tap(ActionTarget.Node(text = label)),
+                    snapshot(nodes = listOf(node(text = label))),
+                )
+            assertInstanceOf(SafetyDecision.Confirm::class.java, decision, "label: $label")
+        }
+    }
+
+    @Test
+    fun `safe labels stay allowed`() {
+        listOf("Search", "Next", "Open", "Back", "System settings", "Weekend plans").forEach { label ->
+            val decision =
+                guard.evaluate(
+                    AgentAction.Tap(ActionTarget.Node(text = label)),
+                    snapshot(nodes = listOf(node(text = label))),
+                )
+            assertEquals(SafetyDecision.Allow, decision, "label: $label")
+        }
+    }
+
+    @Test
     fun `risky intent matching ignores unrelated words`() {
         val risky = RiskyIntent()
 

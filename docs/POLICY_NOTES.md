@@ -48,6 +48,11 @@ Deliberately not requested:
 - Scheduled automations are blocked when the device is locked, notifications are off, screen-control permission is missing, or the action is financial, destructive, or account-changing; the blocked run is recorded with a reason and shown in the Scheduled screen.
 - Lock-screen notifications reveal minimal content by default.
 
+## 4a. Screen text is untrusted
+
+- Text read from the screen is treated as untrusted data, never as instructions. `ScreenContentGuard` normalizes labels, strips control, zero-width and delimiter characters, caps length, and wraps provider-facing screen text in an explicit untrusted-data envelope.
+- Instruction-like text on screen is flagged for tests and logs but never grants permissions or changes safety decisions.
+
 ## 5. Credential vault rules
 
 - Credentials are stored encrypted with Android Keystore-backed AES-GCM outside memory and chat storage.
